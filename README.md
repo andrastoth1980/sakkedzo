@@ -1,0 +1,75 @@
+# Sakkedző – versenyfelkészítő sakkprogram gyerekeknek
+
+**Indítás:** kattints duplán a `Sakkedzo.html` fájlra. Megnyílik a böngészőben (Edge, Chrome), nem kell telepíteni, internet sem kell.
+
+## Mit tanít?
+- **Lógó bábu:** a „Bölcs Bagoly” figyeli a lépéseket. A segítséget fokozatosan elveszi:
+  - **Segítő mód:** szól, és nyíllal megmutatja a veszélyt.
+  - **Kérdező mód:** csak annyit kérdez: „Biztos?”.
+  - **Önálló mód:** nem szól közbe, a játszma végén együtt átnézitek.
+  - **Verseny mód:** érintett bábu lép, nincs visszalépés.
+
+  A program magától lép a következő módra (3 jó játszma után), és ha a gyereknek sok a hibája, visszalép egyet.
+- **Megnyitás-iskola (8 lépés, lépcsőzetesen):**
+  1. 1. szabály: gyalog középre
+  2. 2. szabály: huszárok és futók ki
+  3. 3. szabály: sáncolás
+  4. Mit ne csinálj (köztük: „nézz körül – üthetsz ingyen? fenyeget valamit?”)
+  5. Fejlődési verseny: 10 lépés csillaggyűjtéssel, napi bemelegítőnek is jó
+  6. Vezértámadás ellen (susztermatt)
+  7. Ha furcsát lép az ellenfél, utána játszma Csalafinta Csaba ellen, aki trükkös megnyitásokkal próbálkozik
+  8. A saját rövid terv: világossal 5 lépés, sötéttel 4. Először csak az első 3 lépés, utána a teljes terv.
+
+  Minden szabály után rögtön „Melyik a jó lépés?” kérdések jönnek. A verseny előtti utolsó 3 napon nincs új anyag, csak ismétlés. Játék közben a bagoly szól, ha a gyerek letér a tervről, vagy ha az ellenfél lép furcsát.
+- **Megnyitás:** 3 aranyszabály (gyalog középre, bábukat ki, sáncolás) és egy kis repertoár:
+  - világossal az olasz játék;
+  - sötéttel e4-re e5, d4-re d5;
+  - a susztermatt-kísérlet elhárítása.
+
+  A gép ellenfélként ugyanezeket a megnyitásokat játssza, így a játszmákban is gyakorol.
+- **Feladványok:** ingyen bábu, „Mentsd meg!”, villa, matt egy lépésben (200 db).
+- **Alapsori matt:**
+  - **Tananyag:** 5 oldal képekkel. Mi az alapsori matt, mi az „ablak”, és hogyan védekezz ellene.
+  - **Feladványok:**
+    - alapsori matt egy és két lépésben (46 db);
+    - „Ablakot a királynak!” védekezés (30 db).
+
+    A feladványok fele sötéttel van.
+  - **Játék közben:** a bagoly külön szól, ha a gyerek lépése alapsori mattot engedne, vagy ha alapsori matt fenyeget.
+- **Végjátékok:**
+  - **Gyalogvégjáték, 8 lecke:**
+    - négyzetszabály;
+    - gyalogverseny;
+    - király a 6. soron;
+    - szembenállás;
+    - előbb a király, aztán a gyalog;
+    - védekezés szembenállással;
+    - maradj a gyalog előtt;
+    - szélső gyalog.
+
+    A király + gyalog a király ellen állásokat a program tökéletesen ismeri (egy saját, beépített tábla alapján). Ezért a gép hibátlanul játszik, a bagoly pedig pontosan szól, ha a gyerek elrontja a nyerést vagy a védekezést.
+  - **Mattolás:** lépcsőmatt két bástyával, matt vezérrel, matt bástyával.
+- **Motiváció:** XP, szintek (Gyalog → Nagymester), jelvények, napi cél, 🔥 sorozat, verseny-küldetések visszaszámlálóval.
+
+## Nyelvek
+A program 7 nyelven használható: **magyar, angol, német, francia, spanyol, olasz, lengyel**.
+- Nyelvet váltani a fejléc jobb szélén lévő 🌐 gombbal lehet (játszma közben nem látszik, hogy a gyerek ne nyomja meg véletlenül), illetve a legelső indításkor az üdvözlő ablakban.
+- Első indításkor a böngésző nyelvét választja, ha az a hét között van; különben magyarul indul. A választást megjegyzi.
+- A lépések „versenyjelölése” is a nyelvhez igazodik (magyarul Hf3, angolul Nf3, németül Sf3, franciául Cf3, lengyelül Sf3).
+- A korábban lejátszott játszmák átnézésénél a bagoly megjegyzései (a bennük említett lépésekkel együtt) azon a nyelven maradnak, amelyiken a játszma idején a program futott; a lépéslista és a javasolt lépések az aktuális nyelven jelennek meg.
+
+## Szülőknek (a főoldalon: „Szülőknek”)
+- Grafikon: lógó bábuk száma játszmánként. A cél, hogy a piros vonal lemenjen 0–1 közelébe.
+- Beállítások: a gyerek neve, a verseny dátuma, óra a verseny-próbán, a segítség foka, jutalmak szintenként, szülői PIN.
+- **Mentés fájlba / Visszatöltés:** a haladás a böngészőben tárolódik. Hetente érdemes fájlba menteni, mert a böngészőadatok törlésével elveszhet.
+  - A `Sakkedzo.html` fájlt ne mozgasd el, és mindig ugyanabban a böngészőben nyisd meg. Máshonnan vagy más böngészőben megnyitva nem látszik a korábbi haladás. Ilyenkor a mentésfájlból vissza lehet tölteni.
+
+## Fejlesztőknek
+- A forrás az `src/` mappában van. Építés: `node build.js`, ez létrehozza a `Sakkedzo.html`-t.
+- Tesztek: `node tests/perft.test.js` (szabályok), `node tests/coach.test.js` (edző), `node tests/openings.test.js` (megnyitások), `node tests/puzzles.test.js` (feladványok), `node tests/kpk.test.js` (gyalogvégjáték-tábla és leckék), `node tests/backrank.test.js` (alapsori matt), `node tests/school.test.js` (Megnyitás-iskola kérdései).
+- „Virtuális gyerek” próbajátékos: a `tests/virtual-kid.js` a futó oldalba tölthető (helyi webszerverről). Kezdő módjára játszik, és naplózza a hibákat meg a felugró ablakokat.
+- Többnyelvűség: a forrásban a magyar szöveg a kulcs – `T('Szia, {name}!', { name })`; táblázatokban `N('…')` jelöli meg a szöveget, megjelenítéskor `T()` fordítja. A fordítások az `src/lang/<nyelvkód>.json` fájlokban vannak (magyar szöveg → fordítás).
+  - Új vagy módosított szöveg után: `node tools/i18n.js` megmutatja, melyik nyelvből mi hiányzik (hiányzó fordításnál a program a magyar szöveget mutatja). Teszt: `node tests/i18n.test.js`.
+  - Új nyelv: vedd fel az `src/i18n.js` `LANGS` listájába (kód, név, bábubetűk), és készítsd el az `src/lang/<kód>.json` fájlt. A lefordítandó szövegek listája: `node tools/i18n.js catalog` → `src/lang/_catalog.json`.
+  - A „virtuális gyerek” a magyar feliratokat keresi, ezért magyar nyelven futtasd.
+- Feladványok újragenerálása: `node tools/gen-puzzles.js` (~4 perc).
