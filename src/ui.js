@@ -72,76 +72,9 @@
   const STORE_KEY = 'sakkedzo-v1';
   let storageOk = true;
 
-  function defaultState() {
-    return {
-      v: 1, created: today(), xp: 0,
-      phase: 'A', phaseStats: { games: 0, good: 0, bad: 0 },
-      badges: {},
-      stats: { games: 0, wins: 0, draws: 0, losses: 0, puzzles: 0, puzzlesFirst: 0,
-        byTheme: { ingyen: 0, mentsd: 0, villa: 0, matt1: 0, alapsor: 0, ablak: 0, mixed: 0 }, castles: 0, freeTaken: 0,
-        selfSaved: 0, unassistedSaves: 0, saved: 0, endgames: {}, pawnEnd: {}, tourney: 0 },
-      history: [],
-      solved: {},
-      openings: {},
-      daily: { date: '', puzzles: 0, games: 0, done: false },
-      streak: { count: 0, last: '', jokerWeek: '' },
-      training: { date: '', step: 0, puzzles: 0 },
-      reviewPractice: {},
-      kinder: { stars: 0, moves: {}, speakWas: false },
-      levelWins: {},
-      rec: { bot: 1, w: 0, l: 0 },
-      settings: { sound: true, speak: false, tournamentDate: '', rewards: {}, clock: '15+5', pin: '', childName: '', autoPhase: true, notation: 'simple', lang: '', mode: 'school' },
-      currentGame: null,
-      seen: {},
-      lastExport: ''
-    };
-  }
-  function merge(def, s) {
-    if (!s || typeof s !== 'object' || Array.isArray(def)) return s === undefined ? def : s;
-    const out = Array.isArray(s) ? s : Object.assign({}, s);
-    for (const k of Object.keys(def)) {
-      if (!(k in s)) out[k] = def[k];
-      else if (def[k] && typeof def[k] === 'object' && !Array.isArray(def[k]) && s[k] && typeof s[k] === 'object') out[k] = merge(def[k], s[k]);
-    }
-    return out;
-  }
-  function isObj(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
-  /* A mentésből (fájlból) érkező értékek típusa egyezzen az alapértékekével: ahol szám, szöveg vagy
-     igen/nem a helyes, ott más nem maradhat (különben hibás fájl elronthatná a megjelenítést). */
-  const numOk = v => typeof v === 'number' && isFinite(v);
-  function coerce(def, s) {
-    for (const k of Object.keys(def)) {
-      const d = def[k], v = s[k];
-      if (isObj(d)) { if (!isObj(v)) s[k] = d; else coerce(d, v); }
-      else if (typeof d === 'number') { if (!numOk(v)) s[k] = d; }
-      else if (typeof d === 'string' || typeof d === 'boolean') { if (typeof v !== typeof d) s[k] = d; }
-    }
-    return s;
-  }
-  const numMap = o => { for (const k of Object.keys(o)) if (!numOk(o[k])) delete o[k]; };
-  function tidy(st) {
-    coerce(defaultState(), st);
-    numMap(st.levelWins); numMap(st.stats.endgames); numMap(st.stats.pawnEnd); numMap(st.stats.byTheme);
-    for (const k of Object.keys(defaultState().stats.byTheme)) if (!numOk(st.stats.byTheme[k])) st.stats.byTheme[k] = 0;
-    for (const id of Object.keys(st.openings)) {
-      const o = st.openings[id];
-      if (!isObj(o)) { delete st.openings[id]; continue; }
-      for (const f of ['done', 'clean', 'introDone', 'introClean', 'len']) if (o[f] !== undefined && !numOk(o[f])) o[f] = 0;
-      if (o.last !== undefined && typeof o.last !== 'string') delete o.last;
-    }
-    for (const id of Object.keys(st.badges)) if (typeof st.badges[id] !== 'string') st.badges[id] = today();
-    for (const k of Object.keys(st.kinder.moves)) if (typeof st.kinder.moves[k] !== 'boolean') delete st.kinder.moves[k];
-    if (st.settings.mode !== 'kinder') st.settings.mode = 'school';
-    st.kinder.stars = Math.max(0, Math.floor(st.kinder.stars));
-    for (const r of Object.keys(st.settings.rewards)) if (typeof st.settings.rewards[r] !== 'string') delete st.settings.rewards[r];
-    return st;
-  }
-  /* Mentésből érkező játszmák ellenőrzése: hibás kezdőállással vagy ismeretlen ellenféllel ne akadjon el a program. */
-  const fenOk = f => { try { return typeof f === 'string' && !!new SE.Position(f); } catch (e) { return false; } };
-  const histOk = h => isObj(h) && Array.isArray(h.moves) && Array.isArray(h.records) && h.records.every(r => isObj(r) && numOk(r.ply)) &&
-    numOk(h.id) && numOk(h.blunders) && (h.missed === undefined || numOk(h.missed)) && fenOk(h.startFen);
-  const gameOk = g => isObj(g) && Array.isArray(g.moves) && fenOk(g.startFen === undefined ? SE.START_FEN : g.startFen) && (g.kid === 'w' || g.kid === 'b') &&
-    Number.isInteger(g.bot) && g.bot >= 1 && g.bot <= 6;
+  const SV = SE.makeSave({ Position: SE.Position, START_FEN: SE.START_FEN, today });
+  const { defaultState, merge, isObj, numOk, tidy, validSave, sanitize } = SV;
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORE_KEY);
@@ -208,28 +141,6 @@
     if (lockIsOther(readLock())) { becomeStale(); return false; }
     try { localStorage.setItem(STORE_KEY, JSON.stringify(S.state)); storageOk = true; return true; } catch (e) { storageOk = false; return false; }
   }
-  function validSave(o) {
-    if (!isObj(o) || o.v !== 1 || typeof o.xp !== 'number' || !isFinite(o.xp)) return false;
-    if (o.history !== undefined && !Array.isArray(o.history)) return false;
-    for (const k of ['stats', 'settings', 'badges', 'solved', 'openings', 'daily', 'streak', 'levelWins', 'rec', 'phaseStats', 'training', 'reviewPractice']) {
-      if (o[k] !== undefined && !isObj(o[k])) return false;
-    }
-    if (o.phase !== undefined && !['A', 'B', 'C', 'D'].includes(o.phase)) return false;
-    if (o.currentGame !== null && o.currentGame !== undefined && !gameOk(o.currentGame)) return false;
-    return (o.history || []).every(histOk);
-  }
-  /* Sérült mentés esetén a hibás részeket eldobjuk, a jókat megtartjuk (ne vesszen el minden). */
-  function sanitize(o) {
-    const out = Object.assign({}, o);
-    if (typeof out.xp !== 'number' || !isFinite(out.xp)) out.xp = 0;
-    for (const k of ['stats', 'settings', 'badges', 'solved', 'openings', 'daily', 'streak', 'levelWins', 'rec', 'phaseStats', 'training', 'reviewPractice']) {
-      if (out[k] !== undefined && !isObj(out[k])) delete out[k];
-    }
-    if (!['A', 'B', 'C', 'D'].includes(out.phase)) delete out.phase;
-    out.history = Array.isArray(out.history) ? out.history.filter(histOk) : [];
-    if (out.currentGame !== null && out.currentGame !== undefined && !gameOk(out.currentGame)) out.currentGame = null;
-    return out;
-  }
   let gen = 0;  // állapot-„generáció”: törlés vagy visszatöltés után a régi ünneplések elmaradnak
   function replaceState(obj) { if (!validSave(obj)) throw new Error('Hibás mentés'); S.state = tidy(merge(defaultState(), obj)); gen++; save(); }
   function resetState() { S.state = defaultState(); S.state.settings.lang = SE.lang(); gen++; save(); }
@@ -263,7 +174,7 @@
   function modal(o) {
     const ov = document.createElement('div');
     ov.className = 'overlay';
-    ov.innerHTML = `<div class="modal ${o.cls || ''}" role="dialog" aria-modal="true">${o.title ? `<h2>${kidText(o.title)}</h2>` : ''}<div class="mbody">${kidText(o.body || '')}</div><div class="mbtns"></div></div>`;
+    ov.innerHTML = `<div class="modal ${o.cls || ''}" role="dialog" aria-modal="true">${o.title ? `<h2>${figs(kidText(o.title))}</h2>` : ''}<div class="mbody">${figs(kidText(o.body || ''))}</div><div class="mbtns"></div></div>`;
     const box = $('.mbtns', ov);
     const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
     (o.buttons || [{ label: T('Rendben') }]).forEach(b => {
@@ -341,7 +252,7 @@
     const before = levelIndex(S.state.xp);
     S.state.xp += n;
     save();
-    if (!quiet) toast(`+${n} XP · ${reason}`, 'xp');
+    if (!quiet && S.state.settings.mode !== 'kinder') toast(`+${n} XP · ${reason}`, 'xp');
     const after = levelIndex(S.state.xp);
     if (hooks.onXP) hooks.onXP();
     if (after > before) celebrate(() => levelUp(after));
@@ -349,7 +260,7 @@
   /* Ünneplő ablakok (szintlépés, jelvény) sorban, egyszerre csak egy – és csak ha nincs más ablak nyitva. */
   const celebrations = [];
   let pumping = false;
-  function celebrate(fn) { celebrations.push({ fn, gen }); if (!pumping) { pumping = true; setTimeout(pumpCelebrations, 900); } }
+  function celebrate(fn) { if (S.state.settings.mode === 'kinder') return; celebrations.push({ fn, gen }); if (!pumping) { pumping = true; setTimeout(pumpCelebrations, 900); } }
   function pumpCelebrations() {
     if (!celebrations.length) { pumping = false; return; }
     if (document.querySelector('.overlay') || hooks.deferCelebrations?.()) { setTimeout(pumpCelebrations, 500); return; }
@@ -634,6 +545,7 @@
       this.drag = null;
       if (!d.ghost) return;
       d.ghost.remove();
+      if (!this.interactive) { this.render(); return; }   // közben vége lett a játszmának / letiltották a táblát
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const cell = el && el.closest && el.closest('.sq');
       const t = cell && this.wrap.contains(cell) ? +cell.dataset.sq : -1;
@@ -655,7 +567,7 @@
   }
 
   Object.assign(SE, {
-    $, $$, esc, today, daysBetween, isoWeek, GLYPH, pieceHtml, figs, kidText,
+    $, $$, esc, today, daysBetween, isoWeek, GLYPH, pieceHtml, figs, kidText, kidHtml: s => figs(kidText(s)),
     S, save, replaceState, resetState, validSave, defaultState, storageOk: () => storageOk,
     sound, modal, toast, choosePromotion,
     LEVELS, levelIndex, addXP, celebrate, hooks, touchDaily, checkDaily, streakNow,

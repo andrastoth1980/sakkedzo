@@ -997,5 +997,18 @@
  "🧸 Óvodás – képekkel, felolvasással": "🧸 Kindergarten – mit Bildern und Vorlesen",
  "🎒 Iskolás – olvasóknak": "🎒 Schule – für Kinder, die lesen können",
  "Iskolás": "Schule",
- "Óvodás (olvasás nélkül)": "Kindergarten (ohne Lesen)"
+ "Óvodás (olvasás nélkül)": "Kindergarten (ohne Lesen)",
+ "Nincs hang?": "Keine Stimme?",
+ "Segítség: Szülőknek → Beállítások → Nincs hang?": "Hilfe: Für Eltern → Einstellungen → Keine Stimme?",
+ "Felolvasás – hangok": "Vorlesen – Stimmen",
+ "Talált hangok ehhez a nyelvhez ({lang}):": "Gefundene Stimmen für diese Sprache ({lang}):",
+ "☁️ = internetet kérő hang": "☁️ = eine Stimme, die Internet braucht",
+ "A felolvasáshoz a böngésző az eszközön lévő hangot használja; a program nem tartalmaz hangfájlt. Ha egy nyelvhez nincs hang, azt az eszközön kell telepíteni (nem a programban), utána indítsd újra a böngészőt:": "Zum Vorlesen nutzt der Browser eine auf dem Gerät installierte Stimme; die App enthält keine Audiodateien. Gibt es für eine Sprache keine Stimme, muss sie auf dem Gerät installiert werden (nicht in der App); danach den Browser neu starten:",
+ "<b>Windows 11:</b> Beállítások → Idő és nyelv → Beszéd → Hangok kezelése → Hangok hozzáadása, és válaszd ki a nyelvet. (Régebbi Windowson: Idő és nyelv → Nyelv, és a nyelvhez a „Beszéd” csomagot kell hozzáadni.) Az Edge böngésző emellett jó minőségű, internetes hangokat is kínál.": "<b>Windows 11:</b> Einstellungen → Zeit & Sprache → Sprache → Stimmen verwalten → Stimmen hinzufügen, und die Sprache auswählen. (Bei älterem Windows: Zeit & Sprache → Sprache, und für die Sprache das Paket „Sprachausgabe“ hinzufügen.) Der Edge-Browser bietet zusätzlich gute Online-Stimmen.",
+ "<b>Android:</b> Beállítások → Rendszer (vagy Általános kezelés) → Nyelv és bevitel → Szövegfelolvasó kimenet → a motor mellett a fogaskerék → Hangadatok telepítése, és a nyelv kiválasztása.": "<b>Android:</b> Einstellungen → System (oder Allgemeine Verwaltung) → Sprache & Eingabe → Sprachausgabe → das Zahnrad neben der Engine → Sprachdaten installieren, und die Sprache auswählen.",
+ "<b>iPhone / iPad:</b> Beállítások → Kisegítő lehetőségek → Felolvasott tartalom → Hangok → a nyelv kiválasztása és a hang letöltése.": "<b>iPhone / iPad:</b> Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → die Sprache auswählen und die Stimme laden.",
+ "<b>Mac:</b> Rendszerbeállítások → Kisegítő lehetőségek → Felolvasott tartalom → Rendszerhang → Hangok kezelése…": "<b>Mac:</b> Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte → Systemstimme → Stimmen verwalten …",
+ "A menük neve a készülék és a rendszer verziója szerint kicsit eltérhet.": "Die Menünamen können je nach Gerät und Systemversion leicht abweichen.",
+ "🔊 Próbahang": "🔊 Stimme testen",
+ "Szia! Én vagyok a bagoly.": "Hallo! Ich bin die Eule."
 }

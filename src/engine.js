@@ -91,7 +91,7 @@
       if (cs.includes('Q') && this.board[0x04] === mk(KING, WHITE) && this.board[0x00] === mk(ROOK, WHITE)) this.castling |= WQ;
       if (cs.includes('k') && this.board[0x74] === mk(KING, BLACK) && this.board[0x77] === mk(ROOK, BLACK)) this.castling |= BK;
       if (cs.includes('q') && this.board[0x74] === mk(KING, BLACK) && this.board[0x70] === mk(ROOK, BLACK)) this.castling |= BQ;
-      this.ep = (parts[3] && parts[3] !== '-') ? sqIndex(parts[3]) : -1;
+      this.ep = (parts[3] && /^[a-h][36]$/.test(parts[3])) ? sqIndex(parts[3]) : -1;
       this.halfmove = parseInt(parts[4] || '0', 10) || 0;
       this.fullmove = parseInt(parts[5] || '1', 10) || 1;
     }
@@ -669,8 +669,9 @@
         if (v > alpha) alpha = v;
       }
       if (!complete) {
-        // részleges iteráció: csak akkor fogadjuk el, ha az előző legjobb lépést már végignéztük és van jobb
-        if (iterBest && best && iterBest.score > best.score && iterBest.move !== best.move) best = iterBest;
+        // részleges iteráció: az előző legjobb lépést (a sor elején áll) már ebben a mélységben is végignéztük; ha a most talált legjobb más lépés,
+        // az legalább olyan jó (az előző lépés új, mélyebb értéke lehet rosszabb, mint a régi sekély pontszáma – ezért nem a régi pontszámhoz mérjük)
+        if (iterBest && best && iterBest.move !== best.move) best = iterBest;
         if (!best) best = iterBest;
         break;
       }

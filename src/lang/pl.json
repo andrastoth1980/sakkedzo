@@ -997,5 +997,18 @@
  "🧸 Óvodás – képekkel, felolvasással": "🧸 Przedszkole – z obrazkami i czytaniem na głos",
  "🎒 Iskolás – olvasóknak": "🎒 Szkoła – dla dzieci, które umieją czytać",
  "Iskolás": "Szkoła",
- "Óvodás (olvasás nélkül)": "Przedszkole (bez czytania)"
+ "Óvodás (olvasás nélkül)": "Przedszkole (bez czytania)",
+ "Nincs hang?": "Brak głosu?",
+ "Segítség: Szülőknek → Beállítások → Nincs hang?": "Pomoc: Dla rodziców → Ustawienia → Brak głosu?",
+ "Felolvasás – hangok": "Czytanie na głos – głosy",
+ "Talált hangok ehhez a nyelvhez ({lang}):": "Znalezione głosy dla tego języka ({lang}):",
+ "☁️ = internetet kérő hang": "☁️ = głos wymagający internetu",
+ "A felolvasáshoz a böngésző az eszközön lévő hangot használja; a program nem tartalmaz hangfájlt. Ha egy nyelvhez nincs hang, azt az eszközön kell telepíteni (nem a programban), utána indítsd újra a böngészőt:": "Do czytania na głos przeglądarka używa głosu zainstalowanego na urządzeniu; aplikacja nie zawiera plików audio. Jeśli dla danego języka nie ma głosu, trzeba go zainstalować na urządzeniu (nie w aplikacji), a potem uruchomić przeglądarkę ponownie:",
+ "<b>Windows 11:</b> Beállítások → Idő és nyelv → Beszéd → Hangok kezelése → Hangok hozzáadása, és válaszd ki a nyelvet. (Régebbi Windowson: Idő és nyelv → Nyelv, és a nyelvhez a „Beszéd” csomagot kell hozzáadni.) Az Edge böngésző emellett jó minőségű, internetes hangokat is kínál.": "<b>Windows 11:</b> Ustawienia → Czas i język → Mowa → Zarządzaj głosami → Dodaj głosy i wybierz język. (W starszym Windows: Czas i język → Język, i dodaj pakiet „Mowa” dla danego języka.) Przeglądarka Edge oferuje też dobre głosy internetowe.",
+ "<b>Android:</b> Beállítások → Rendszer (vagy Általános kezelés) → Nyelv és bevitel → Szövegfelolvasó kimenet → a motor mellett a fogaskerék → Hangadatok telepítése, és a nyelv kiválasztása.": "<b>Android:</b> Ustawienia → System (lub Zarządzanie ogólne) → Język i wprowadzanie → Zamiana tekstu na mowę → koło zębate przy silniku → Zainstaluj dane głosowe i wybierz język.",
+ "<b>iPhone / iPad:</b> Beállítások → Kisegítő lehetőségek → Felolvasott tartalom → Hangok → a nyelv kiválasztása és a hang letöltése.": "<b>iPhone / iPad:</b> Ustawienia → Dostępność → Czytane treści → Głosy → wybierz język i pobierz głos.",
+ "<b>Mac:</b> Rendszerbeállítások → Kisegítő lehetőségek → Felolvasott tartalom → Rendszerhang → Hangok kezelése…": "<b>Mac:</b> Ustawienia systemowe → Dostępność → Czytane treści → Głos systemowy → Zarządzaj głosami…",
+ "A menük neve a készülék és a rendszer verziója szerint kicsit eltérhet.": "Nazwy menu mogą się nieco różnić w zależności od urządzenia i wersji systemu.",
+ "🔊 Próbahang": "🔊 Wypróbuj głos",
+ "Szia! Én vagyok a bagoly.": "Cześć! Jestem sową."
 }

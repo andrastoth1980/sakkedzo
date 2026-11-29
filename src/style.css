@@ -178,6 +178,7 @@ main#view {
 /* ---------- tábla ---------- */
 .game { display: grid; grid-template-columns: minmax(0, auto) minmax(280px, 1fr); gap: 22px; align-items: start; }
 .boardhost { width: max(300px, min(calc(100vw - 380px), calc(100vh - 190px), 660px)); padding: 10px; }
+@supports (height: 100dvh) { .boardhost { width: max(300px, min(calc(100vw - 380px), calc(100dvh - 190px), 660px)); } }
 .overlay.blocker { z-index: 200; }
 .board {
   position: relative; width: 100%; aspect-ratio: 1; display: grid;
@@ -359,6 +360,7 @@ table.tbl th { color: var(--muted); font-size: .82rem; text-transform: uppercase
   .game { grid-template-columns: minmax(0, 1fr); }
   .game > div { min-width: 0; }
   .boardhost { width: max(min(100%, 260px), min(100%, calc(100vh - 160px), 660px)); margin: 0 auto; padding: 8px; }
+  @supports (height: 100dvh) { .boardhost { width: max(min(100%, 260px), min(100%, calc(100dvh - 160px), 660px)); } }
   .board { box-shadow: 0 0 0 2px var(--frame-d), 0 0 0 7px var(--frame), 0 0 0 8px var(--frame-d), 0 10px 22px rgba(60, 35, 10, .3); }
   .hero-owl { width: 60px; height: 60px; font-size: 2rem; }
   .hero h1 { font-size: 1.5rem; }

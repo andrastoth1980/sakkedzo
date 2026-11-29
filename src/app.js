@@ -65,6 +65,7 @@
   let activeGame = null;
   SE.hooks.deferCelebrations = () => activeGame && activeGame.mode === 'tournament' && !activeGame.over;
   function go(fn, ...args) {
+    document.body.classList.toggle('kinder', kinder());   // törlés / visszatöltés után is a mentett módnak megfelelő kinézet
     if (activeGame && !activeGame.over) persist(activeGame);
     cleanup.forEach(f => { try { f(); } catch (e) { /* */ } });
     cleanup = [];
@@ -486,6 +487,8 @@
     if (ms == null) return null;
     return Math.max(0, ms - (g.clockStart != null && kid === kidClockActive(g) ? now - g.clockStart : 0));
   }
+  /* A gép elemzésének ideje (a lépés után, szinkron) ne a gyerek óráját fogyassza. */
+  function refundClock(g, t0) { if (g.clockStart != null) g.clockStart += Date.now() - t0; }
   function settleClock(g, increment = 0, now = Date.now()) {
     if (g.clockMs == null) return;
     const kid = kidClockActive(g);
@@ -625,8 +628,10 @@
     if (checkFlag(g)) return;
     if (g.mode === 'pawn') return onKidPawnMove(g, m);
     const pos = g.pos;
+    const tAnalysis = Date.now();
     if (!g.an) g.an = SE.analyzeTurn(pos);
     const cls = SE.classifyMove(pos, m, g.an);
+    refundClock(g, tAnalysis);
     const ph = g.phase;
     const bad = cls.kind === 'blunder' || cls.kind === 'stalemate';
     const fast = g.turnStart && Date.now() - g.turnStart < 3000 && g.moves.length >= 8;
@@ -798,7 +803,9 @@
     recordSafeMove(g, m, cls);
     g.rethinkPly = null;
     if (cls.kind === 'blunder' || cls.kind === 'stalemate') {
+      const tExplain = Date.now();
       ex = ex || SE.explainBlunder(pos, m);
+      refundClock(g, tExplain);
       g.records.push({ ply, kind: cls.kind === 'stalemate' ? 'stalemate' : 'blunder', san, played: uci, text: SE.explainText(ex, m), best: an.bestUci, bestSan: an.bestSan, reply: ex.replyUci, replySan: ex.replySan, sq: ex.sq });
     } else if (cls.kind === 'missed' || cls.kind === 'missedMate') {
       g.records.push({ ply, kind: cls.kind, san, played: uci, text: SE.missedText(an), best: an.bestUci, bestSan: an.bestSan });
@@ -991,7 +998,7 @@
     const res = status.winner === -1 ? 'draw' : status.winner === g.kidColor ? 'win' : 'loss';
     const kidMoves = countKidMoves(g);
     const blunders = g.records.filter(r => r.kind === 'blunder').length + (g.undone || 0);
-    const finished = status.reason !== 'resign' && status.reason !== 'flag' && status.reason !== 'flagdraw';
+    const finished = status.reason !== 'resign' && !((status.reason === 'flag' || status.reason === 'flagdraw') && status.flagged === g.kidColor);
     // csak a „valódi” játszma számít (legalább 6 saját lépés, vagy győzelem)
     const qualifying = kidMoves >= 6 || res === 'win';
     const missed = g.records.filter(r => r.kind === 'missed' || r.kind === 'missedMate').length;
@@ -1204,7 +1211,7 @@
       const b = document.createElement('button');
       b.className = 'moment ' + r.kind;
       b.dataset.i = i;
-      b.innerHTML = `<b>${LABEL[r.kind] || ''}</b> <span class="muted small">${T('{n}. lépés', { n: Math.floor(r.ply / 2) + 1 })}${r.san ? ': ' + SE.kidText(esc(sans[r.ply] || r.san)) : ''}</span>`;
+      b.innerHTML = `<b>${LABEL[r.kind] || ''}</b> <span class="muted small">${T('{n}. lépés', { n: Math.floor(r.ply / 2) + 1 })}${r.san ? ': ' + SE.kidHtml(esc(sans[r.ply] || r.san)) : ''}</span>`;
       b.onclick = () => {
         if (exercise && r.ply === exercise.record.ply && !h.practiced) startRetry();
         else show(r.ply, r);
@@ -1329,7 +1336,7 @@
       const el = document.createElement('button');
       el.className = 'tile' + (isNext ? ' big' : '');
       const info = s.desc ? T(s.desc) : T('{a} oldal + {b} kérdés', { a: (s.pages || []).length, b: (s.quiz || []).length });
-      el.innerHTML = `<span class="ico">${unl ? s.icon : '🔒'}</span><span class="t">${esc(/^\d/.test(T(s.name)) ? T(s.name) : (i + 1) + '. ' + T(s.name))}</span><span class="d">${SE.kidText(esc(info))}</span>
+      el.innerHTML = `<span class="ico">${unl ? s.icon : '🔒'}</span><span class="t">${esc(/^\d/.test(T(s.name)) ? T(s.name) : (i + 1) + '. ' + T(s.name))}</span><span class="d">${SE.kidHtml(esc(info))}</span>
         <span>${done ? ('<span class="tag green">' + T('✅ Kész – ismételheted') + '</span>') : isNext ? ('<span class="tag">' + T('▶ Ez következik') + '</span>') : unl ? '' : ('<span class="tag blue">' + T('Előbb az előző lépés') + '</span>')}</span>`;
       el.onclick = () => { if (!unl) { toast(T('Előbb az előző lépést fejezd be! 🔒')); return; } openStep(s, {}); };
       $('#steps').appendChild(el);
@@ -1388,9 +1395,10 @@
       <div class="game"><div><div class="boardhost" id="bh"></div></div>
       <div class="side"><div class="card"><b>${kid === WHITE ? T('♔ Világos lép') : T('♚ Sötét lép')}</b> · ${T('{a}/{b}. kérdés', { a: qi + 1, b: step.quiz.length })}<br>${esc(T(Q.q || N('Melyik a legjobb lépés?')))}</div>
         <div id="opts" class="opts"></div>
-        <div class="coach"><span class="owl">🦉</span><div class="bubble" id="bubble">${T('Nézd meg a három színes nyilat a táblán, és válassz!')}</div></div>
+        <div class="coach"><span class="owl">🦉</span><div class="bubble" id="bubble"></div></div>
         <div class="row" id="qnext"></div></div></div>`;
     view().appendChild(c);
+    setBubble(T('Nézd meg a három színes nyilat a táblán, és válassz!'), '');
     const board = new Board($('#bh'));
     cleanup.push(() => board.destroy());
     board.orient = kid;
@@ -1467,7 +1475,7 @@
     shortLines().forEach(l => {
       const el = document.createElement('button');
       el.className = 'tile';
-      el.innerHTML = `<span class="t">${esc(T(l.name))}</span><span class="d">${SE.kidText(esc(T(l.desc)))}</span><span>${starsHtml(lineStars(l.id))}</span>`;
+      el.innerHTML = `<span class="t">${esc(T(l.name))}</span><span class="d">${SE.kidHtml(esc(T(l.desc)))}</span><span>${starsHtml(lineStars(l.id))}</span>`;
       el.onclick = () => go(openingTrainer, l.id, { fromSchool: true });
       $('#lines').appendChild(el);
     });
@@ -1540,7 +1548,7 @@
     SE.OPENING_LINES.filter(l => l.side === side).sort((a, b) => (b.core ? 1 : 0) - (a.core ? 1 : 0)).forEach(l => {
       const el = document.createElement('button');
       el.className = 'tile';
-      el.innerHTML = `<span class="t">${esc(T(l.name))}</span><span class="d">${SE.kidText(esc(T(l.desc)))}</span><span>${starsHtml(lineStars(l.id))} ${l.core ? ('<span class="tag">' + T('⭐ Fontos a versenyre') + '</span>') : ''}</span>`;
+      el.innerHTML = `<span class="t">${esc(T(l.name))}</span><span class="d">${SE.kidHtml(esc(T(l.desc)))}</span><span>${starsHtml(lineStars(l.id))} ${l.core ? ('<span class="tag">' + T('⭐ Fontos a versenyre') + '</span>') : ''}</span>`;
       el.onclick = () => go(openingTrainer, l.id, {});
       box.appendChild(el);
     });
@@ -1776,7 +1784,7 @@
       const stp = steps[i];
       board.arrow(sq(stp.from), sq(stp.goal), 'green');
       board.render();
-      setBubble(T('Vidd ide! ⭐'), 'tip');
+      setBubble(stp.capture ? T('Most üsd le a fekete gyalogot! 🎯') : T('Vidd ide! ⭐'), 'tip');
     };
     const show = () => {
       const stp = steps[i];
@@ -1798,7 +1806,7 @@
         sound.wrong();
         board.setPos(stp.pos, null);
         board.lock = sq(stp.from);
-        setBubble(T('Szép lépés, de most a csillagra menj! ⭐'), 'tip');
+        setBubble(stp.capture ? T('Most üsd le a fekete gyalogot! 🎯') : T('Szép lépés, de most a csillagra menj! ⭐'), 'tip');
         return;
       }
       board.interactive = false;
@@ -2014,6 +2022,7 @@
       if (opts.practice) go(home);
       else go(puzzleRun, theme, Object.assign({}, opts, { exclude: p.id, forceId: null }));
     };
+    let stepWrong = 0;
     let step = 0;  // két lépéses mattnál: 0 = első lépés, 1 = a mattot adó lépés
     board.onMove = m => {
       if (done) return;
@@ -2027,6 +2036,7 @@
         sound.move();
         setBubble(T('✅ <b>{move}</b> – jó lépés! Most az ellenfél lép…', { move: esc(san1) }), 'good');
         step = 1;
+        stepWrong = 0;
         waiting = true;
         setTimeout(() => {
           if (!alive) return;
@@ -2079,6 +2089,7 @@
         };
       } else {
         wrong++;
+        stepWrong++;
         sound.wrong();
         let why = T('Nem egészen. Próbáld újra!');
         if (p.t === 'mentsd') {
@@ -2101,7 +2112,7 @@
           pos.undo();
         }
         board.setPos(pos, null);
-        if (wrong >= 2 && hintLevel < wrong) { showHint(); setBubble(esc(why) + '<br>' + (lastBubble ? lastBubble.text : ''), lastBubble ? lastBubble.kind : 'tip'); }
+        if (stepWrong >= 2 && hintLevel < stepWrong) { showHint(); setBubble(esc(why) + '<br>' + (lastBubble ? lastBubble.text : ''), lastBubble ? lastBubble.kind : 'tip'); }
         else setBubble(esc(why), 'tip');
       }
     };
@@ -2238,6 +2249,7 @@
         <label for="f-sound">${T('Hang')}</label><select id="f-sound"><option value="1" ${s.settings.sound ? 'selected' : ''}>${T('be')}</option><option value="0" ${s.settings.sound ? '' : 'selected'}>${T('ki')}</option></select>
         <label for="f-mode">${T('Mód')}</label><select id="f-mode"><option value="school" ${kinder() ? '' : 'selected'}>${T('Iskolás')}</option><option value="kinder" ${kinder() ? 'selected' : ''}>${T('Óvodás (olvasás nélkül)')}</option></select>
         <label for="f-speak">${T('Felolvasás')}</label><select id="f-speak"><option value="1" ${s.settings.speak ? 'selected' : ''}>${T('be')}</option><option value="0" ${s.settings.speak ? '' : 'selected'}>${T('ki')}</option></select>
+        <span></span>${SE.Speak.supported ? `<button type="button" class="btn small secondary" id="voicehelp">${T('Nincs hang?')}</button>` : '<span></span>'}
         <label for="f-phase">${T('Bagoly-segítség')}</label><select id="f-phase">${PHASE_ORDER.map(p => `<option value="${p}" ${s.phase === p ? 'selected' : ''}>${T(PHASES[p].name)}</option>`).join('')}</select>
         <label for="f-auto">${T('Automatikus fokozás')}</label><select id="f-auto"><option value="1" ${s.settings.autoPhase ? 'selected' : ''}>${T('igen (ajánlott)')}</option><option value="0" ${s.settings.autoPhase ? '' : 'selected'}>${T('nem')}</option></select>
         <label for="f-pin">${T('Szülői PIN (nem kötelező)')}</label><input id="f-pin" value="${esc(s.settings.pin)}" inputmode="numeric" placeholder="${esc(T('üresen hagyva nincs védelem'))}">
@@ -2252,6 +2264,7 @@
         <button class="btn danger" id="reset">${T('🗑️ Minden haladás törlése')}</button></div></div>`;
     view().appendChild(c);
     $$('[data-rev]', c).forEach(b => b.onclick = () => { const x = s.history.find(y => String(y.id) === b.dataset.rev); if (x) go(review, x); });
+    if ($('#voicehelp')) $('#voicehelp').onclick = voiceHelp;
     $('#savecfg').onclick = () => {
       s.settings.childName = $('#f-name').value.trim().slice(0, 30);
       s.settings.tournamentDate = $('#f-date').value;
@@ -2269,6 +2282,9 @@
       if (ph !== s.phase) { s.phase = ph; s.phaseStats = { games: 0, good: 0, bad: 0 }; }
       $$('[data-rw]', c).forEach(i => { const v = i.value.trim().slice(0, 60); if (v) s.settings.rewards[i.dataset.rw] = v; else delete s.settings.rewards[i.dataset.rw]; });
       save();
+      $('#f-speak').value = s.settings.speak ? '1' : '0';
+      $('#f-notation').value = s.settings.notation === 'standard' ? 'standard' : 'simple';
+      $('#f-mode').value = kinder() ? 'kinder' : 'school';
       toast(T('Beállítások elmentve ✅'));
       renderHeader();
     };
@@ -2342,6 +2358,25 @@
 
   /* ---------------- indulás ---------------- */
   /* A lépésjelölés szavai és betűi, a lap nyelve és címe a kiválasztott nyelven. */
+  /* „Nincs hang?” súgó: a nyelvhez talált hangok, próbahang és a telepítés lépései (a hangot az eszközön kell telepíteni, nem a programban). */
+  function voiceHelp() {
+    const L = SE.langInfo(), vs = SE.Speak.voicesFor(SE.lang());
+    const list = vs.map(v => `<li>${esc(v.name)}${v.local ? '' : ' ☁️'}</li>`).join('');
+    modal({
+      title: '🔊 ' + T('Felolvasás – hangok'),
+      body: `<p>${vs.length ? T('Talált hangok ehhez a nyelvhez ({lang}):', { lang: esc(L.name) }) : T('Ehhez a nyelvhez nincs felolvasó hang ezen az eszközön.')}</p>
+        ${list ? `<ul class="small">${list}</ul><p class="small muted">${T('☁️ = internetet kérő hang')}</p>` : ''}
+        <p>${T('A felolvasáshoz a böngésző az eszközön lévő hangot használja; a program nem tartalmaz hangfájlt. Ha egy nyelvhez nincs hang, azt az eszközön kell telepíteni (nem a programban), utána indítsd újra a böngészőt:')}</p>
+        <ul class="small">
+          <li>${T('<b>Windows 11:</b> Beállítások → Idő és nyelv → Beszéd → Hangok kezelése → Hangok hozzáadása, és válaszd ki a nyelvet. (Régebbi Windowson: Idő és nyelv → Nyelv, és a nyelvhez a „Beszéd” csomagot kell hozzáadni.) Az Edge böngésző emellett jó minőségű, internetes hangokat is kínál.')}</li>
+          <li>${T('<b>Android:</b> Beállítások → Rendszer (vagy Általános kezelés) → Nyelv és bevitel → Szövegfelolvasó kimenet → a motor mellett a fogaskerék → Hangadatok telepítése, és a nyelv kiválasztása.')}</li>
+          <li>${T('<b>iPhone / iPad:</b> Beállítások → Kisegítő lehetőségek → Felolvasott tartalom → Hangok → a nyelv kiválasztása és a hang letöltése.')}</li>
+          <li>${T('<b>Mac:</b> Rendszerbeállítások → Kisegítő lehetőségek → Felolvasott tartalom → Rendszerhang → Hangok kezelése…')}</li>
+        </ul>
+        <p class="small muted">${T('A menük neve a készülék és a rendszer verziója szerint kicsit eltérhet.')}</p>`,
+      buttons: [{ label: T('🔊 Próbahang'), cls: 'accent', keep: true, onClick: () => SE.Speak.say(T('Szia! Én vagyok a bagoly.'), SE.lang(), true) }, { label: T('Rendben') }]
+    });
+  }
   function syncLang() {
     const L = SE.langInfo();
     SE.setSanLocale({
@@ -2391,7 +2426,7 @@
   function boot() {
     SE.setNotation(st().settings.notation || 'simple');
     syncLang();
-    SE.Speak.onNoVoice = () => toast(T('Ehhez a nyelvhez nincs felolvasó hang ezen az eszközön.'));
+    SE.Speak.onNoVoice = () => toast(T('Ehhez a nyelvhez nincs felolvasó hang ezen az eszközön.') + ' ' + T('Segítség: Szülőknek → Beállítások → Nincs hang?'));
     document.body.classList.toggle('kinder', kinder());
     // óvodás módban a felugró ablakok szövegét is felolvassa a bagoly
     SE.onModal = ov => {

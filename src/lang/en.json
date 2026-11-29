@@ -997,5 +997,18 @@
  "🧸 Óvodás – képekkel, felolvasással": "🧸 Kindergarten – with pictures and read aloud",
  "🎒 Iskolás – olvasóknak": "🎒 School – for children who can read",
  "Iskolás": "School",
- "Óvodás (olvasás nélkül)": "Kindergarten (no reading)"
+ "Óvodás (olvasás nélkül)": "Kindergarten (no reading)",
+ "Nincs hang?": "No voice?",
+ "Segítség: Szülőknek → Beállítások → Nincs hang?": "Help: For parents → Settings → No voice?",
+ "Felolvasás – hangok": "Read aloud – voices",
+ "Talált hangok ehhez a nyelvhez ({lang}):": "Voices found for this language ({lang}):",
+ "☁️ = internetet kérő hang": "☁️ = a voice that needs internet",
+ "A felolvasáshoz a böngésző az eszközön lévő hangot használja; a program nem tartalmaz hangfájlt. Ha egy nyelvhez nincs hang, azt az eszközön kell telepíteni (nem a programban), utána indítsd újra a böngészőt:": "For reading aloud, the browser uses a voice that is installed on the device; the app contains no audio files. If there is no voice for a language, it has to be installed on the device (not in the app), and then you restart the browser:",
+ "<b>Windows 11:</b> Beállítások → Idő és nyelv → Beszéd → Hangok kezelése → Hangok hozzáadása, és válaszd ki a nyelvet. (Régebbi Windowson: Idő és nyelv → Nyelv, és a nyelvhez a „Beszéd” csomagot kell hozzáadni.) Az Edge böngésző emellett jó minőségű, internetes hangokat is kínál.": "<b>Windows 11:</b> Settings → Time & language → Speech → Manage voices → Add voices, and pick the language. (On older Windows: Time & language → Language, and add the “Speech” pack for the language.) The Edge browser also offers good-quality online voices.",
+ "<b>Android:</b> Beállítások → Rendszer (vagy Általános kezelés) → Nyelv és bevitel → Szövegfelolvasó kimenet → a motor mellett a fogaskerék → Hangadatok telepítése, és a nyelv kiválasztása.": "<b>Android:</b> Settings → System (or General management) → Language & input → Text-to-speech output → the gear next to the engine → Install voice data, and choose the language.",
+ "<b>iPhone / iPad:</b> Beállítások → Kisegítő lehetőségek → Felolvasott tartalom → Hangok → a nyelv kiválasztása és a hang letöltése.": "<b>iPhone / iPad:</b> Settings → Accessibility → Spoken Content → Voices → choose the language and download the voice.",
+ "<b>Mac:</b> Rendszerbeállítások → Kisegítő lehetőségek → Felolvasott tartalom → Rendszerhang → Hangok kezelése…": "<b>Mac:</b> System Settings → Accessibility → Spoken Content → System Voice → Manage Voices…",
+ "A menük neve a készülék és a rendszer verziója szerint kicsit eltérhet.": "The menu names may differ slightly depending on the device and system version.",
+ "🔊 Próbahang": "🔊 Test voice",
+ "Szia! Én vagyok a bagoly.": "Hi! I am the owl."
 }

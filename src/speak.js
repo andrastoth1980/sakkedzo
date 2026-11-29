@@ -69,6 +69,11 @@
       m.sort((a, b) => score(b) - score(a));
       return { voice: m[0], known: true };
     }
+    /* A nyelvhez talált hangok (a szülői „Nincs hang?” súgóhoz). */
+    API.voicesFor = function (code) {
+      if (!API.supported) return [];
+      return (synth.getVoices() || []).filter(v => norm(v.lang).slice(0, 2) === code).map(v => ({ name: v.name, lang: v.lang, local: !!v.localService }));
+    };
     API.stop = function () {
       clearTimeout(timer); timer = null; seq++;
       lastKey = ''; lastAt = 0;

@@ -17,7 +17,7 @@ for (const [code, arr] of Object.entries(packs.langs)) {
 }
 
 const parts = [
-  ['engine.js'], ['i18n.js'], ['speak.js'], ['kinder.js'], ['nyelvi táblák (src/lang/*.json)', langJs],
+  ['engine.js'], ['i18n.js'], ['speak.js'], ['kinder.js'], ['save.js'], ['nyelvi táblák (src/lang/*.json)', langJs],
   ['coach.js'], ['kpk.js'], ['openings.js'], ['puzzles.js'], ['puzzles-backrank.js'], ['school.js'], ['ui.js'], ['app.js']
 ];
 const js = parts.map(([name, code]) => `/* ===== ${name} ===== */\n${code === undefined ? src(name) : code}`).join('\n');

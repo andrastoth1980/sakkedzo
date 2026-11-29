@@ -81,6 +81,17 @@ A bagoly hangosan is elmondja, amit a buborékban ír. A program a böngésző b
 - A hang az eszközön múlik: az eszközön lévő hangot választja (internet nélkül is működik). Ha az adott nyelvhez nincs hang, a program szól erről, és nem olvas fel idegen kiejtéssel. Windowson a magyar hangot a Beállítások → Idő és nyelv → Nyelv és régió alatt lehet letölteni; telefonokon általában van.
 - A felolvasás csak a bagoly buborékát és a leckék szövegét érinti; a felugró ablakokat (üdvözlés, játszma vége) nem.
 
+### Nincs hang a nyelvhez?
+
+A felolvasás az **eszközön telepített** hangot használja (a böngésző beépített beszédmotorját); a program maga nem tartalmaz hangfájlt, ezért a hiányzó hangot az eszközön kell telepíteni, nem a programban. Utána indítsd újra a böngészőt.
+
+- **Megnézheted, mi van:** Szülőknek → Beállítások → **Nincs hang?** kilistázza az aktuális nyelvhez talált hangokat (a ☁️ internetet kérő hangot jelöl), és van próbahang gomb is.
+- **Windows 11:** Beállítások → Idő és nyelv → Beszéd → Hangok kezelése → Hangok hozzáadása, és válaszd ki a nyelvet. Régebbi Windowson: Idő és nyelv → Nyelv, és a nyelvhez a „Beszéd” csomagot kell hozzáadni. Az Edge böngésző jó minőségű, internetes hangokat is kínál (ezekhez internet kell).
+- **Android:** Beállítások → Rendszer (vagy Általános kezelés) → Nyelv és bevitel → Szövegfelolvasó kimenet → a motor mellett a fogaskerék → Hangadatok telepítése.
+- **iPhone / iPad:** Beállítások → Kisegítő lehetőségek → Felolvasott tartalom → Hangok → a nyelv kiválasztása és a hang letöltése.
+- **Mac:** Rendszerbeállítások → Kisegítő lehetőségek → Felolvasott tartalom → Rendszerhang → Hangok kezelése…
+- A menük neve a készülék és a rendszer verziója szerint kicsit eltérhet. Ha egy nyelvhez még mindig nincs hang, a program szól erről, és nem olvas fel idegen kiejtéssel; minden más hang nélkül is működik.
+
 ## Szülőknek (a főoldalon: „Szülőknek”)
 - Grafikon: lógó bábuk száma játszmánként. A cél, hogy a piros vonal lemenjen 0–1 közelébe.
 - Beállítások: a gyerek neve, a verseny dátuma, óra a verseny-próbán, a segítség foka, jutalmak szintenként, szülői PIN.
@@ -89,7 +100,7 @@ A bagoly hangosan is elmondja, amit a buborékban ír. A program a böngésző b
 
 ## Fejlesztőknek
 - A forrás az `src/` mappában van. Építés: `node build.js`, ez létrehozza a `Sakkedzo.html`-t.
-- Tesztek: `node tests/perft.test.js` (szabályok), `node tests/coach.test.js` (edző), `node tests/openings.test.js` (megnyitások), `node tests/puzzles.test.js` (feladványok), `node tests/kpk.test.js` (gyalogvégjáték-tábla és leckék), `node tests/backrank.test.js` (alapsori matt), `node tests/school.test.js` (Megnyitás-iskola kérdései), `node tests/speak.test.js` (felolvasás), `node tests/kinder.test.js` (óvodás mód lépésiskolája).
+- Tesztek: `node tests/perft.test.js` (szabályok), `node tests/coach.test.js` (edző), `node tests/openings.test.js` (megnyitások), `node tests/puzzles.test.js` (feladványok), `node tests/kpk.test.js` (gyalogvégjáték-tábla és leckék), `node tests/backrank.test.js` (alapsori matt), `node tests/school.test.js` (Megnyitás-iskola kérdései), `node tests/speak.test.js` (felolvasás), `node tests/save.test.js` (mentés-ellenőrzés), `node tests/kinder.test.js` (óvodás mód lépésiskolája).
 - „Virtuális gyerek” próbajátékos: a `tests/virtual-kid.js` a futó oldalba tölthető (helyi webszerverről). Kezdő módjára játszik, és naplózza a hibákat meg a felugró ablakokat.
 - Többnyelvűség: a forrásban a magyar szöveg a kulcs – `T('Szia, {name}!', { name })`; táblázatokban `N('…')` jelöli meg a szöveget, megjelenítéskor `T()` fordítja. A fordítások az `src/lang/<nyelvkód>.json` fájlokban vannak (magyar szöveg → fordítás).
   - Új vagy módosított szöveg után: `node tools/i18n.js` megmutatja, melyik nyelvből mi hiányzik (hiányzó fordításnál a program a magyar szöveget mutatja). Teszt: `node tests/i18n.test.js`.

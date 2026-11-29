@@ -88,6 +88,17 @@ The owl can also say out loud what it writes in the speech bubble. The app uses 
 - The voice depends on the device: the app picks a voice installed on the device (so it also works without internet). If there is no voice for the language, the app says so and does not read the text with a wrong accent. On Windows you can download a voice under Settings → Time & language → Language & region; phones usually have one.
 - Read aloud covers only the owl's bubble and the lesson text, not pop-up windows (welcome, end of game).
 
+### No voice for your language?
+
+Read aloud uses a voice that is **installed on the device** (the browser's built-in speech engine); the app itself contains no audio files, so a missing voice has to be installed on the device, not in the app. Then restart the browser.
+
+- **Check what you have:** For parents → Settings → **No voice?** lists the voices found for the current language (☁️ marks a voice that needs internet) and has a test button.
+- **Windows 11:** Settings → Time & language → Speech → Manage voices → Add voices, and pick the language. On older Windows: Time & language → Language, and add the "Speech" pack for the language. The Edge browser also offers good-quality online voices (these need internet).
+- **Android:** Settings → System (or General management) → Language & input → Text-to-speech output → the gear next to the engine → Install voice data.
+- **iPhone / iPad:** Settings → Accessibility → Spoken Content → Voices → choose the language and download the voice.
+- **Mac:** System Settings → Accessibility → Spoken Content → System Voice → Manage Voices…
+- The menu names differ a little between devices and system versions. If a language still has no voice, the app says so and stays silent instead of reading the text with a wrong accent; everything else works without sound.
+
 ## For parents (home screen: "For parents")
 
 - **Chart:** number of hanging pieces per game. The goal is for the red line to come down to 0–1.
@@ -98,7 +109,7 @@ The owl can also say out loud what it writes in the speech bubble. The app uses 
 ## For developers
 
 - The source is in `src/`. Build with `node build.js`; it creates `Sakkedzo.html` (and `Sakkedzo-online.html` for hosting inside a web page).
-- Tests: `node tests/perft.test.js` (rules), `node tests/coach.test.js` (coach), `node tests/openings.test.js` (openings), `node tests/puzzles.test.js` (puzzles), `node tests/kpk.test.js` (pawn endgame table and lessons), `node tests/backrank.test.js` (back-rank mate), `node tests/school.test.js` (Opening School questions), `node tests/i18n.test.js` (translations), `node tests/speak.test.js` (read aloud), `node tests/kinder.test.js` (Kindergarten mode lessons).
+- Tests: `node tests/perft.test.js` (rules), `node tests/coach.test.js` (coach), `node tests/openings.test.js` (openings), `node tests/puzzles.test.js` (puzzles), `node tests/kpk.test.js` (pawn endgame table and lessons), `node tests/backrank.test.js` (back-rank mate), `node tests/school.test.js` (Opening School questions), `node tests/i18n.test.js` (translations), `node tests/speak.test.js` (read aloud), `node tests/save.test.js` (save-file validation), `node tests/kinder.test.js` (Kindergarten mode lessons).
 - "Virtual kid" test player: `tests/virtual-kid.js` can be loaded into the running page (from a local web server). It plays like a beginner and logs mistakes and pop-up windows.
 - Internationalisation: **Hungarian is the source language and the key**: `T('Szia, {name}!', { name })`. In tables, `N('…')` only marks a text for extraction, and `T()` translates it when it is shown. Translations live in `src/lang/<code>.json` (Hungarian text → translation).
   - After adding or changing a text, `node tools/i18n.js` shows what is missing in each language (a missing translation falls back to Hungarian). Test: `node tests/i18n.test.js`.
