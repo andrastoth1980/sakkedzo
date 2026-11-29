@@ -1,84 +1,102 @@
-# Sakkedző – versenyfelkészítő sakkprogram gyerekeknek
+# Sakkedző – a chess coach for kids preparing for tournaments
 
-**Indítás:** kattints duplán a `Sakkedzo.html` fájlra. Megnyílik a böngészőben (Edge, Chrome), nem kell telepíteni, internet sem kell.
+**English** · [Magyar](README.hu.md)
 
-## Mit tanít?
-- **Lógó bábu:** a „Bölcs Bagoly” figyeli a lépéseket. A segítséget fokozatosan elveszi:
-  - **Segítő mód:** szól, és nyíllal megmutatja a veszélyt.
-  - **Kérdező mód:** csak annyit kérdez: „Biztos?”.
-  - **Önálló mód:** nem szól közbe, a játszma végén együtt átnézitek.
-  - **Verseny mód:** érintett bábu lép, nincs visszalépés.
+An offline chess trainer for children aged 8–9 who know how the pieces move but need help with their first moves and with leaving pieces hanging. It was built for a child's second tournament. The whole app is **one HTML file** that needs no installation and no internet.
 
-  A program magától lép a következő módra (3 jó játszma után), és ha a gyereknek sok a hibája, visszalép egyet.
-- **Megnyitás-iskola (8 lépés, lépcsőzetesen):**
-  1. 1. szabály: gyalog középre
-  2. 2. szabály: huszárok és futók ki
-  3. 3. szabály: sáncolás
-  4. Mit ne csinálj (köztük: „nézz körül – üthetsz ingyen? fenyeget valamit?”)
-  5. Fejlődési verseny: 10 lépés csillaggyűjtéssel, napi bemelegítőnek is jó
-  6. Vezértámadás ellen (susztermatt)
-  7. Ha furcsát lép az ellenfél, utána játszma Csalafinta Csaba ellen, aki trükkös megnyitásokkal próbálkozik
-  8. A saját rövid terv: világossal 5 lépés, sötéttel 4. Először csak az első 3 lépés, utána a teljes terv.
+**To start:** double-click `Sakkedzo.html`. It opens in your browser (Edge, Chrome, Safari, Firefox).
 
-  Minden szabály után rögtön „Melyik a jó lépés?” kérdések jönnek. A verseny előtti utolsó 3 napon nincs új anyag, csak ismétlés. Játék közben a bagoly szól, ha a gyerek letér a tervről, vagy ha az ellenfél lép furcsát.
-- **Megnyitás:** 3 aranyszabály (gyalog középre, bábukat ki, sáncolás) és egy kis repertoár:
-  - világossal az olasz játék;
-  - sötéttel e4-re e5, d4-re d5;
-  - a susztermatt-kísérlet elhárítása.
+The app speaks 7 languages (Hungarian, English, German, French, Spanish, Italian, Polish) and can read the coach's words aloud for children who cannot read yet.
 
-  A gép ellenfélként ugyanezeket a megnyitásokat játssza, így a játszmákban is gyakorol.
-- **Feladványok:** ingyen bábu, „Mentsd meg!”, villa, matt egy lépésben (200 db).
-- **Alapsori matt:**
-  - **Tananyag:** 5 oldal képekkel. Mi az alapsori matt, mi az „ablak”, és hogyan védekezz ellene.
-  - **Feladványok:**
-    - alapsori matt egy és két lépésben (46 db);
-    - „Ablakot a királynak!” védekezés (30 db).
+## What it teaches
 
-    A feladványok fele sötéttel van.
-  - **Játék közben:** a bagoly külön szól, ha a gyerek lépése alapsori mattot engedne, vagy ha alapsori matt fenyeget.
-- **Végjátékok:**
-  - **Gyalogvégjáték, 8 lecke:**
-    - négyzetszabály;
-    - gyalogverseny;
-    - király a 6. soron;
-    - szembenállás;
-    - előbb a király, aztán a gyalog;
-    - védekezés szembenállással;
-    - maradj a gyalog előtt;
-    - szélső gyalog.
+- **Hanging pieces:** the "Wise Owl" watches every move and gradually takes its help away:
+  - **Helper mode:** speaks up and shows the danger with an arrow.
+  - **Question mode:** only asks "Are you sure?".
+  - **Independent mode:** stays quiet; you review the game together afterwards.
+  - **Tournament mode:** touch-move rule, no taking moves back.
 
-    A király + gyalog a király ellen állásokat a program tökéletesen ismeri (egy saját, beépített tábla alapján). Ezért a gép hibátlanul játszik, a bagoly pedig pontosan szól, ha a gyerek elrontja a nyerést vagy a védekezést.
-  - **Mattolás:** lépcsőmatt két bástyával, matt vezérrel, matt bástyával.
-- **Motiváció:** XP, szintek (Gyalog → Nagymester), jelvények, napi cél, 🔥 sorozat, verseny-küldetések visszaszámlálóval.
+  The app moves up to the next mode by itself (after 3 good games) and steps back one if the child makes many mistakes.
+- **Opening School (8 steps, one after another):**
+  1. Rule 1: pawns to the centre
+  2. Rule 2: knights and bishops out
+  3. Rule 3: castle
+  4. What not to do (including "look around: can you capture something for free? is something under attack?")
+  5. Development Race: 10 moves with star collecting, also good as a daily warm-up
+  6. Against the early queen attack (scholar's mate)
+  7. When the opponent plays something odd, then a game against Tricky Tim, who tries tricky openings
+  8. The child's own short plan: 5 moves as White, 4 as Black. First only the first 3 moves, then the full plan.
 
-## Nyelvek
-A program 7 nyelven használható: **magyar, angol, német, francia, spanyol, olasz, lengyel**.
-- Nyelvet váltani a fejléc jobb szélén lévő 🌐 gombbal lehet (játszma közben nem látszik, hogy a gyerek ne nyomja meg véletlenül), illetve a legelső indításkor az üdvözlő ablakban.
-- Első indításkor a böngésző nyelvét választja, ha az a hét között van; különben magyarul indul. A választást megjegyzi.
-- A lépések „versenyjelölése” is a nyelvhez igazodik (magyarul Hf3, angolul Nf3, németül Sf3, franciául Cf3, lengyelül Sf3).
-- A korábban lejátszott játszmák átnézésénél a bagoly megjegyzései (a bennük említett lépésekkel együtt) azon a nyelven maradnak, amelyiken a játszma idején a program futott; a lépéslista és a javasolt lépések az aktuális nyelven jelennek meg.
+  Each rule is followed right away by "Which move is good?" questions. In the last 3 days before the tournament there is no new material, only revision. During games the owl speaks up when the child leaves the plan or the opponent plays something odd.
+- **Openings:** 3 golden rules (pawns to the centre, pieces out, castle) and a small repertoire:
+  - the Italian Game as White;
+  - as Black, ...e5 against e4 and ...d5 against d4;
+  - defending against the scholar's mate attempt.
 
-## Felolvasás (olvasni még nem tudó gyerekeknek)
+  The computer opponent plays the same openings, so the child practises them in real games too.
+- **Puzzles:** free piece, "Save it!", fork, mate in one (200 puzzles).
+- **Back-rank mate:**
+  - **Lesson:** 5 illustrated pages. What a back-rank mate is, what a "window" (luft) is and how to defend.
+  - **Puzzles:**
+    - back-rank mate in one and two moves (46 puzzles);
+    - "Make a window for the king!" defence (30 puzzles).
 
-A bagoly hangosan is elmondja, amit a buborékban ír. A program a böngésző beépített beszédmotorját használja, ezért nem kell hozzá telepítés vagy külön hangfájl.
+    Half of the puzzles are played as Black.
+  - **During games:** the owl warns separately when the child's move would allow a back-rank mate, or when one is threatened.
+- **Endgames:**
+  - **Pawn endgames, 8 lessons:**
+    - the square rule;
+    - pawn race;
+    - king on the 6th rank;
+    - opposition;
+    - king first, then the pawn;
+    - defending with the opposition;
+    - stay in front of the pawn;
+    - the rook pawn.
 
-- Bekapcsolás: a fejléc 🔇/🔊 gombja, vagy a Szülőknek → Beállítások → Felolvasás. Bekapcsolva minden új buborékot felolvas; a buborék sarkában lévő 🔊 gomb újra elmondja.
-- A felolvasás a kiválasztott nyelven szól (hu, en, de, fr, es, it, pl). A bábujeleket és a lépéseket szavakkal mondja („huszár f3”, „vezér üt e5, sakk”).
-- A hang az eszközön múlik: az eszközön lévő hangot választja (internet nélkül is működik). Ha az adott nyelvhez nincs hang, a program szól erről, és nem olvas fel idegen kiejtéssel. Windowson a magyar hangot a Beállítások → Idő és nyelv → Nyelv és régió alatt lehet letölteni; telefonokon általában van.
-- A felolvasás csak a bagoly buborékát és a leckék szövegét érinti; a felugró ablakokat (üdvözlés, játszma vége) nem.
+    The app knows king + pawn versus king positions perfectly (from its own built-in table). The computer therefore plays flawlessly, and the owl speaks up exactly when the child throws away a win or a defence.
+  - **Checkmates:** the ladder mate with two rooks, queen mate, rook mate.
+- **Motivation:** XP, levels (Pawn → Grandmaster), badges, a daily goal, a 🔥 streak and tournament missions with a countdown.
 
-## Szülőknek (a főoldalon: „Szülőknek”)
-- Grafikon: lógó bábuk száma játszmánként. A cél, hogy a piros vonal lemenjen 0–1 közelébe.
-- Beállítások: a gyerek neve, a verseny dátuma, óra a verseny-próbán, a segítség foka, jutalmak szintenként, szülői PIN.
-- **Mentés fájlba / Visszatöltés:** a haladás a böngészőben tárolódik. Hetente érdemes fájlba menteni, mert a böngészőadatok törlésével elveszhet.
-  - A `Sakkedzo.html` fájlt ne mozgasd el, és mindig ugyanabban a böngészőben nyisd meg. Máshonnan vagy más böngészőben megnyitva nem látszik a korábbi haladás. Ilyenkor a mentésfájlból vissza lehet tölteni.
+## Languages
 
-## Fejlesztőknek
-- A forrás az `src/` mappában van. Építés: `node build.js`, ez létrehozza a `Sakkedzo.html`-t.
-- Tesztek: `node tests/perft.test.js` (szabályok), `node tests/coach.test.js` (edző), `node tests/openings.test.js` (megnyitások), `node tests/puzzles.test.js` (feladványok), `node tests/kpk.test.js` (gyalogvégjáték-tábla és leckék), `node tests/backrank.test.js` (alapsori matt), `node tests/school.test.js` (Megnyitás-iskola kérdései), `node tests/speak.test.js` (felolvasás).
-- „Virtuális gyerek” próbajátékos: a `tests/virtual-kid.js` a futó oldalba tölthető (helyi webszerverről). Kezdő módjára játszik, és naplózza a hibákat meg a felugró ablakokat.
-- Többnyelvűség: a forrásban a magyar szöveg a kulcs – `T('Szia, {name}!', { name })`; táblázatokban `N('…')` jelöli meg a szöveget, megjelenítéskor `T()` fordítja. A fordítások az `src/lang/<nyelvkód>.json` fájlokban vannak (magyar szöveg → fordítás).
-  - Új vagy módosított szöveg után: `node tools/i18n.js` megmutatja, melyik nyelvből mi hiányzik (hiányzó fordításnál a program a magyar szöveget mutatja). Teszt: `node tests/i18n.test.js`.
-  - Új nyelv: vedd fel az `src/i18n.js` `LANGS` listájába (kód, név, bábubetűk), és készítsd el az `src/lang/<kód>.json` fájlt. A lefordítandó szövegek listája: `node tools/i18n.js catalog` → `src/lang/_catalog.json`.
-  - A „virtuális gyerek” a magyar feliratokat keresi, ezért magyar nyelven futtasd.
-- Feladványok újragenerálása: `node tools/gen-puzzles.js` (~4 perc).
+The app works in 7 languages: **Hungarian, English, German, French, Spanish, Italian and Polish**.
+
+- Change the language with the 🌐 button on the right of the header (it is hidden during a game so the child does not press it by accident), or in the welcome window on the very first start.
+- On first start the app picks the browser's language if it is one of the seven; otherwise it starts in Hungarian. The choice is remembered.
+- The competition notation of moves follows the language too (Hungarian Hf3, English Nf3, German Sf3, French Cf3, Polish Sf3).
+- When reviewing games played earlier, the owl's comments (including the moves mentioned in them) stay in the language the app was in when the game was played; the move list and the suggested moves use the current language.
+
+## Read aloud (for children who cannot read yet)
+
+The owl can also say out loud what it writes in the speech bubble. The app uses the browser's built-in speech engine, so there is nothing to install and no audio files to download.
+
+- **Turn it on:** with the 🔇/🔊 button in the header, or in For parents → Settings → Read aloud. When it is on, every new bubble is read out; the 🔊 button in the corner of the bubble reads it again.
+- It speaks in the selected language (hu, en, de, fr, es, it, pl). Chess symbols and moves are spoken as words ("knight f3", "queen takes e5, check").
+- The voice depends on the device: the app picks a voice installed on the device (so it also works without internet). If there is no voice for the language, the app says so and does not read the text with a wrong accent. On Windows you can download a voice under Settings → Time & language → Language & region; phones usually have one.
+- Read aloud covers only the owl's bubble and the lesson text, not pop-up windows (welcome, end of game).
+
+## For parents (home screen: "For parents")
+
+- **Chart:** number of hanging pieces per game. The goal is for the red line to come down to 0–1.
+- **Settings:** the child's name, the tournament date, the clock for tournament practice, the level of owl help, rewards for each level, an optional parent PIN, read aloud.
+- **Save to file / Restore:** progress is stored in the browser. Save it to a file every week, because clearing browser data can erase it.
+  - Do not move `Sakkedzo.html`, and always open it in the same browser. Opened from elsewhere or in another browser, the earlier progress will not show. In that case restore it from the saved file.
+
+## For developers
+
+- The source is in `src/`. Build with `node build.js`; it creates `Sakkedzo.html` (and `Sakkedzo-online.html` for hosting inside a web page).
+- Tests: `node tests/perft.test.js` (rules), `node tests/coach.test.js` (coach), `node tests/openings.test.js` (openings), `node tests/puzzles.test.js` (puzzles), `node tests/kpk.test.js` (pawn endgame table and lessons), `node tests/backrank.test.js` (back-rank mate), `node tests/school.test.js` (Opening School questions), `node tests/i18n.test.js` (translations), `node tests/speak.test.js` (read aloud).
+- "Virtual kid" test player: `tests/virtual-kid.js` can be loaded into the running page (from a local web server). It plays like a beginner and logs mistakes and pop-up windows.
+- Internationalisation: **Hungarian is the source language and the key**: `T('Szia, {name}!', { name })`. In tables, `N('…')` only marks a text for extraction, and `T()` translates it when it is shown. Translations live in `src/lang/<code>.json` (Hungarian text → translation).
+  - After adding or changing a text, `node tools/i18n.js` shows what is missing in each language (a missing translation falls back to Hungarian). Test: `node tests/i18n.test.js`.
+  - Plural forms are written `one || other` (Polish `one || few || many`) and chosen by the `{n}` parameter.
+  - New language: add it to the `LANGS` list in `src/i18n.js` (code, name, piece letters), and create `src/lang/<code>.json`. The list of texts to translate: `node tools/i18n.js catalog` → `src/lang/_catalog.json`.
+  - The "virtual kid" looks for Hungarian labels, so run it in Hungarian.
+- Read aloud lives in `src/speak.js`: `toSpeech()` turns a bubble's HTML into speakable text (it is unit-tested in Node), and the browser part picks a voice and speaks in short chunks.
+- Regenerating puzzles: `node tools/gen-puzzles.js` (about 4 minutes).
+
+## Limitations
+
+- The translations were produced and checked by machine; a native speaker has not reviewed them yet.
+- It has not been tested on real phones; it was checked with a phone-sized browser window. On iPhone/iPad, read aloud starts only after the first tap, so use the 🔊 button first.
