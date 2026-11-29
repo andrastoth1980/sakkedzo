@@ -159,6 +159,7 @@
   "Ennyi napja teljesíted a napi célt egymás után",
   "🔥 {n} nap",
   "Főoldal",
+  "Felolvasás",
   "Nyelv",
   "Vissza",
   "Sakkbajnok",
@@ -258,6 +259,10 @@
   "⚠️ A mentés nem sikerült ebben a böngészőben – a játszma bezáráskor elveszhet.",
   "🎯 Cél: vidd be a gyalogot, és legyen belőle vezér!",
   "🎯 Cél: állítsd meg a gyalogot! (Ha {n} lépésig kitartasz, sikerült.)",
+  "üt",
+  "sakk",
+  "matt",
+  "Olvasd fel újra",
   "Még nincs lépés.",
   "Most nyomd meg az órát!",
   "Először hárítsd el a sakkot!",
@@ -629,8 +634,6 @@
   "Még nincs ilyen játszma.",
   "régebbi",
   "legújabb",
-  "sakk",
-  "matt",
   "sánc (rövid)",
   "sánc (hosszú)",
   "– huszár lesz",
@@ -641,7 +644,8 @@
   "Szia! Én vagyok a <b>Bölcs Bagoly</b>, az edződ. Segítek, hogy a versenyen <b>ne hagyd ott a bábuidat</b>, és jó tervvel kezdd a játszmát.",
   "Hogy hívnak?",
   "A neved",
-  "Kezdjük! ▶"
+  "Kezdjük! ▶",
+  "Ehhez a nyelvhez nincs felolvasó hang ezen az eszközön."
  ],
  "openings.js": [
   "Világossal: olasz játék – rövid terv",

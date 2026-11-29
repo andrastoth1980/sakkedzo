@@ -970,5 +970,9 @@
  "Tipp: ezzel a bábuval lépj: futó (narancs mező).": "Suggerimento: muovi questo pezzo: alfiere (casa arancione).",
  "Tipp: ezzel a bábuval lépj: bástya (narancs mező).": "Suggerimento: muovi questo pezzo: torre (casa arancione).",
  "Tipp: ezzel a bábuval lépj: vezér (narancs mező).": "Suggerimento: muovi questo pezzo: donna (casa arancione).",
- "Tipp: ezzel a bábuval lépj: király (narancs mező).": "Suggerimento: muovi questo pezzo: re (casa arancione)."
+ "Tipp: ezzel a bábuval lépj: király (narancs mező).": "Suggerimento: muovi questo pezzo: re (casa arancione).",
+ "üt": "cattura",
+ "Felolvasás": "Lettura ad alta voce",
+ "Olvasd fel újra": "Leggi di nuovo",
+ "Ehhez a nyelvhez nincs felolvasó hang ezen az eszközön.": "Questo dispositivo non ha una voce per questa lingua."
 }

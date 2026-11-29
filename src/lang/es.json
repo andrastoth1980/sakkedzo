@@ -970,5 +970,9 @@
  "Tipp: ezzel a bábuval lépj: futó (narancs mező).": "Pista: mueve esta pieza: alfil (casilla naranja).",
  "Tipp: ezzel a bábuval lépj: bástya (narancs mező).": "Pista: mueve esta pieza: torre (casilla naranja).",
  "Tipp: ezzel a bábuval lépj: vezér (narancs mező).": "Pista: mueve esta pieza: dama (casilla naranja).",
- "Tipp: ezzel a bábuval lépj: király (narancs mező).": "Pista: mueve esta pieza: rey (casilla naranja)."
+ "Tipp: ezzel a bábuval lépj: király (narancs mező).": "Pista: mueve esta pieza: rey (casilla naranja).",
+ "üt": "captura",
+ "Felolvasás": "Lectura en voz alta",
+ "Olvasd fel újra": "Leer otra vez",
+ "Ehhez a nyelvhez nincs felolvasó hang ezen az eszközön.": "Este dispositivo no tiene voz para este idioma."
 }

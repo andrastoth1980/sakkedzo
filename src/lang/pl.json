@@ -970,5 +970,9 @@
  "Tipp: ezzel a bábuval lépj: futó (narancs mező).": "Podpowiedź: zagraj tą bierką: goniec (pomarańczowe pole).",
  "Tipp: ezzel a bábuval lépj: bástya (narancs mező).": "Podpowiedź: zagraj tą bierką: wieża (pomarańczowe pole).",
  "Tipp: ezzel a bábuval lépj: vezér (narancs mező).": "Podpowiedź: zagraj tą bierką: hetman (pomarańczowe pole).",
- "Tipp: ezzel a bábuval lépj: király (narancs mező).": "Podpowiedź: zagraj tą bierką: król (pomarańczowe pole)."
+ "Tipp: ezzel a bábuval lépj: király (narancs mező).": "Podpowiedź: zagraj tą bierką: król (pomarańczowe pole).",
+ "üt": "bije",
+ "Felolvasás": "Czytanie na głos",
+ "Olvasd fel újra": "Przeczytaj jeszcze raz",
+ "Ehhez a nyelvhez nincs felolvasó hang ezen az eszközön.": "To urządzenie nie ma głosu dla tego języka."
 }

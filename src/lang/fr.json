@@ -970,5 +970,9 @@
  "Tipp: ezzel a bábuval lépj: futó (narancs mező).": "Indice : joue cette pièce : fou (case orange).",
  "Tipp: ezzel a bábuval lépj: bástya (narancs mező).": "Indice : joue cette pièce : tour (case orange).",
  "Tipp: ezzel a bábuval lépj: vezér (narancs mező).": "Indice : joue cette pièce : dame (case orange).",
- "Tipp: ezzel a bábuval lépj: király (narancs mező).": "Indice : joue cette pièce : roi (case orange)."
+ "Tipp: ezzel a bábuval lépj: király (narancs mező).": "Indice : joue cette pièce : roi (case orange).",
+ "üt": "prend",
+ "Felolvasás": "Lecture à voix haute",
+ "Olvasd fel újra": "Relire à voix haute",
+ "Ehhez a nyelvhez nincs felolvasó hang ezen az eszközön.": "Cet appareil n’a pas de voix pour cette langue."
 }

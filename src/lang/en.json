@@ -970,5 +970,9 @@
  "Tipp: ezzel a bábuval lépj: futó (narancs mező).": "Hint: move this piece: bishop (orange square).",
  "Tipp: ezzel a bábuval lépj: bástya (narancs mező).": "Hint: move this piece: rook (orange square).",
  "Tipp: ezzel a bábuval lépj: vezér (narancs mező).": "Hint: move this piece: queen (orange square).",
- "Tipp: ezzel a bábuval lépj: király (narancs mező).": "Hint: move this piece: king (orange square)."
+ "Tipp: ezzel a bábuval lépj: király (narancs mező).": "Hint: move this piece: king (orange square).",
+ "üt": "takes",
+ "Felolvasás": "Read aloud",
+ "Olvasd fel újra": "Read it again",
+ "Ehhez a nyelvhez nincs felolvasó hang ezen az eszközön.": "This device has no voice for this language."
 }

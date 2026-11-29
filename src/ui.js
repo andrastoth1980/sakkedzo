@@ -89,7 +89,7 @@
       reviewPractice: {},
       levelWins: {},
       rec: { bot: 1, w: 0, l: 0 },
-      settings: { sound: true, tournamentDate: '', rewards: {}, clock: '15+5', pin: '', childName: '', autoPhase: true, notation: 'simple', lang: '' },
+      settings: { sound: true, speak: false, tournamentDate: '', rewards: {}, clock: '15+5', pin: '', childName: '', autoPhase: true, notation: 'simple', lang: '' },
       currentGame: null,
       seen: {},
       lastExport: ''

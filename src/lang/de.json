@@ -970,5 +970,9 @@
  "Tipp: ezzel a bábuval lépj: futó (narancs mező).": "Tipp: Zieh mit dieser Figur: Läufer (oranges Feld).",
  "Tipp: ezzel a bábuval lépj: bástya (narancs mező).": "Tipp: Zieh mit dieser Figur: Turm (oranges Feld).",
  "Tipp: ezzel a bábuval lépj: vezér (narancs mező).": "Tipp: Zieh mit dieser Figur: Dame (oranges Feld).",
- "Tipp: ezzel a bábuval lépj: király (narancs mező).": "Tipp: Zieh mit dieser Figur: König (oranges Feld)."
+ "Tipp: ezzel a bábuval lépj: király (narancs mező).": "Tipp: Zieh mit dieser Figur: König (oranges Feld).",
+ "üt": "schlägt",
+ "Felolvasás": "Vorlesen",
+ "Olvasd fel újra": "Noch einmal vorlesen",
+ "Ehhez a nyelvhez nincs felolvasó hang ezen az eszközön.": "Für diese Sprache gibt es auf diesem Gerät keine Stimme."
 }

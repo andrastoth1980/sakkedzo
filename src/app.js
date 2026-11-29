@@ -68,6 +68,7 @@
     if (activeGame && !activeGame.over) persist(activeGame);
     cleanup.forEach(f => { try { f(); } catch (e) { /* */ } });
     cleanup = [];
+    SE.Speak.clear();
     activeGame = null;
     $$('.overlay:not(.blocker)').forEach(o => o.remove());
     view().innerHTML = '';
@@ -87,9 +88,15 @@
         <div class="xpwrap"><div class="xptext"><b>${esc(T(L.name))}</b> · ${s.xp} XP${NX ? ` · ${T('következő: {name} ({xp})', { name: esc(T(NX.name)), xp: NX.xp })}` : ''}</div>
         <div class="xpbar"><i style="width:${pct}%"></i></div></div></div>
       <span class="streak" title="${esc(T('Ennyi napja teljesíted a napi célt egymás után'))}">${T('🔥 {n} nap', { n: streak })}</span>
-      <button class="hbtn" data-go="home" title="${esc(T('Főoldal'))}">🏠 <span class="hb-t">${T('Főoldal')}</span></button>${activeGame && !activeGame.over ? '' : `<button class="hbtn" id="langbtn" title="${esc(T('Nyelv'))}">🌐 ${SE.lang().toUpperCase()}</button>`}`;
+      <button class="hbtn" data-go="home" title="${esc(T('Főoldal'))}">🏠 <span class="hb-t">${T('Főoldal')}</span></button>${SE.Speak.supported ? `<button class="hbtn" id="speakbtn" aria-pressed="${speechOn()}" title="${esc(T('Felolvasás'))}">${speechOn() ? '🔊' : '🔇'}</button>` : ''}${activeGame && !activeGame.over ? '' : `<button class="hbtn" id="langbtn" title="${esc(T('Nyelv'))}">🌐 ${SE.lang().toUpperCase()}</button>`}`;
     $$('[data-go="home"]', $('#hdr')).forEach(b => b.onclick = () => go(home));
     if ($('#langbtn')) $('#langbtn').onclick = langPicker;
+    if ($('#speakbtn')) $('#speakbtn').onclick = () => {
+      st().settings.speak = !st().settings.speak;
+      save();
+      if (st().settings.speak) { const b = $('#bubble'); if (b && SE.Speak.text) SE.Speak.say(SE.Speak.text, SE.lang(), true); else SE.Speak.say(T('Felolvasás'), SE.lang(), true); } else SE.Speak.stop();
+      renderHeader();
+    };
   }
   SE.hooks.onXP = renderHeader;
 
@@ -422,11 +429,31 @@
     }
   }
 
+  /* Felolvasás: a bagoly buborékának szövege kimondható alakban (bábunevek, szavas jelölés). */
+  function speechOpts() {
+    return {
+      words: ['', T('Gyalog'), T('Huszár'), T('Futó'), T('Bástya'), T('Vezér'), T('Király')].map(w => w.toLowerCase()),
+      takes: T('üt'), check: T('sakk'), mate: T('matt'), castleShort: T('sánc (rövid)'), castleLong: T('sánc (hosszú)'),
+      letters: st().settings.notation === 'standard' ? SE.langInfo().letters : ''
+    };
+  }
+  const speechOn = () => SE.Speak.supported && !!st().settings.speak;
+  function speakText(text, force) {
+    if (!SE.Speak.supported) return;
+    const plain = SE.Speak.toSpeech(SE.kidText(text), speechOpts());
+    if (force || st().settings.speak) SE.Speak.say(plain, SE.lang(), force);
+    else SE.Speak.text = plain;      // némítva is megjegyezzük, hogy a visszakapcsolás a látható szöveget mondja
+  }
   function setBubble(text, kind) {
     const b = $('#bubble');
     if (!b) return;
     b.className = 'bubble ' + (kind || '');
     b.innerHTML = SE.figs(SE.kidText(text));
+    if (SE.Speak.supported && text) {
+      b.insertAdjacentHTML('beforeend', `<span aria-live="off"><button type="button" class="say" title="${esc(T('Olvasd fel újra'))}" aria-label="${esc(T('Olvasd fel újra'))}">🔊</button></span>`);
+      b.lastChild.firstChild.onclick = () => speakText(text, true);
+      speakText(text, false);
+    }
   }
   /* Lépéslista: sorszám és lépések; a bábu-képecske nagyobb betűvel jelenik meg. */
   function movesHtml(sans, num, white, cur, strip) {
@@ -2067,6 +2094,7 @@
         <label for="f-clock">${T('Óra a verseny-próbán')}</label><select id="f-clock">${['0', '10+5', '15+5', '15+10', '25+10', '30+0'].map(v => `<option value="${v}" ${s.settings.clock === v ? 'selected' : ''}>${v === '0' ? T('nincs óra') : v + ' ' + T('(perc + mp/lépés)')}</option>`).join('')}</select>
         <label for="f-notation">${T('Lépések írása')}</label><select id="f-notation"><option value="simple" ${s.settings.notation !== 'standard' ? 'selected' : ''}>${T('egyszerű: ♘ g1→f3 (ajánlott kezdőknek)')}</option><option value="standard" ${s.settings.notation === 'standard' ? 'selected' : ''}>${T('versenyjelölés: {ex}', { ex: SE.langInfo().letters[0] + 'f3' })}</option></select>
         <label for="f-sound">${T('Hang')}</label><select id="f-sound"><option value="1" ${s.settings.sound ? 'selected' : ''}>${T('be')}</option><option value="0" ${s.settings.sound ? '' : 'selected'}>${T('ki')}</option></select>
+        <label for="f-speak">${T('Felolvasás')}</label><select id="f-speak"><option value="1" ${s.settings.speak ? 'selected' : ''}>${T('be')}</option><option value="0" ${s.settings.speak ? '' : 'selected'}>${T('ki')}</option></select>
         <label for="f-phase">${T('Bagoly-segítség')}</label><select id="f-phase">${PHASE_ORDER.map(p => `<option value="${p}" ${s.phase === p ? 'selected' : ''}>${T(PHASES[p].name)}</option>`).join('')}</select>
         <label for="f-auto">${T('Automatikus fokozás')}</label><select id="f-auto"><option value="1" ${s.settings.autoPhase ? 'selected' : ''}>${T('igen (ajánlott)')}</option><option value="0" ${s.settings.autoPhase ? '' : 'selected'}>${T('nem')}</option></select>
         <label for="f-pin">${T('Szülői PIN (nem kötelező)')}</label><input id="f-pin" value="${esc(s.settings.pin)}" inputmode="numeric" placeholder="${esc(T('üresen hagyva nincs védelem'))}">
@@ -2086,6 +2114,8 @@
       s.settings.tournamentDate = $('#f-date').value;
       s.settings.clock = $('#f-clock').value;
       s.settings.sound = $('#f-sound').value === '1';
+      s.settings.speak = $('#f-speak').value === '1';
+      if (!s.settings.speak) SE.Speak.stop();
       s.settings.notation = $('#f-notation').value === 'standard' ? 'standard' : 'simple';
       SE.setNotation(s.settings.notation);
       s.settings.autoPhase = $('#f-auto').value === '1';
@@ -2214,6 +2244,7 @@
   function boot() {
     SE.setNotation(st().settings.notation || 'simple');
     syncLang();
+    SE.Speak.onNoVoice = () => toast(T('Ehhez a nyelvhez nincs felolvasó hang ezen az eszközön.'));
     go(home);
     if (!st().settings.childName && !st().stats.games && !st().xp) welcome();
   }
