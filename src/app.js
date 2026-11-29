@@ -360,7 +360,7 @@
       awaitingClock: !!g.awaitingClock, moveXp: g.moveXp || 0,
       warned: g.warned || 0, warnedPly: g.warnedPly, undone: g.undone || 0, xpPlies: g.xpPlies || [], savedXp: g.savedXp || 0, savedXpPly: g.savedXpPly,
       reminded: g.reminded || [], askedPositions: g.askedPositions || [], assistedPly: g.assistedPly, rethinkPly: g.rethinkPly,
-      lockSq: g.lockSq, lockPly: g.lockPly,
+      lockSq: g.lockSq, lockPly: g.lockPly, patient: g.patient || 0, patientHinted: !!g.patientHinted,
       trick: g.trick || null, devNoted: !!g.devNoted, oppDev: !!g.oppDev, planEndNoted: !!g.planEndNoted
     };
     return save();
@@ -540,6 +540,20 @@
     return true;
   }
 
+  /* Türelem-csillag: ha a gyerek legalább PATIENCE_MS ideig nézte a táblát, és a lépése nem hiba. */
+  const PATIENCE_MS = 4000;
+  function patienceStar(g, cls, ply) {
+    if (!SE.patientMove({ mode: g.mode, phase: g.phase, kind: cls.kind, assistedPly: g.assistedPly, ply, turnStart: g.turnStart, now: Date.now(), ms: PATIENCE_MS })) return;
+    g.patient = (g.patient || 0) + 1;
+    const s = st();
+    s.stats.patient = (s.stats.patient || 0) + 1;
+    if (kinder()) s.kinder.stars++;
+    if (g.patient <= 5) gameMoveXP(g, 2, T('Türelem-csillag'));   // játszmánként legfeljebb 5-ször jár érte XP
+    toast(T('⏳ Türelem-csillag! ⭐'), 'xp');
+    sound.good();
+    save();
+    SE.checkBadges();
+  }
   function noteWarning(g) {
     const ply = g.moves.length;
     g.assistedPly = ply;
@@ -620,7 +634,10 @@
       g.castleHinted = true;
       setBubble(T('Most sáncolhatsz is. Így biztonságba kerül a királyod! 🏰'), 'tip');
     } else if (pend) setBubble(pend.text, pend.kind);
-    else setBubble(T('Te jössz.'), '');
+    else if (!g.patientHinted && g.moves.length < 12 && (g.mode === 'train' || g.mode === 'develop') && g.phase !== 'D') {
+      g.patientHinted = true;   // az első lépésnél egyszer elmondjuk, mi a türelem-csillag
+      setBubble(T('Te jössz. Ha legalább {s} másodpercig nézed a táblát, és jól lépsz, türelem-csillagot kapsz! ⏳', { s: PATIENCE_MS / 1000 }), 'tip');
+    } else setBubble(T('Te jössz.'), '');
   }
 
   function onKidMove(g, m) {
@@ -801,6 +818,7 @@
     const planMoves = g.book.get(pos.key());
     const followedPlan = !!(planMoves && planMoves.includes(uci));
     recordSafeMove(g, m, cls);
+    patienceStar(g, cls, ply);
     g.rethinkPly = null;
     if (cls.kind === 'blunder' || cls.kind === 'stalemate') {
       const tExplain = Date.now();
@@ -1058,7 +1076,7 @@
     const hist = {
       id: g.id, date: SE.today(), mode: g.mode, bot: g.bot, kid: g.kid, startFen: g.startFen, moves: g.moves, records: g.records,
       result: res, reason: status.reason, blunders, missed, kidMoves, castledAt: g.opening.castled ? g.opening.castledAt : 0,
-      developedAt10: g.opening.developedAt10, phase: g.phase, warned: g.warned || 0,
+      developedAt10: g.opening.developedAt10, phase: g.phase, warned: g.warned || 0, patient: g.patient || 0,
       endgameId: g.endgameId, lessonId: g.lessonId || null, success: !!status.success, reviewed: false, practiced: false
     };
     s.history.push(hist);
@@ -1087,6 +1105,7 @@
         cls: 'win', title: head[1], dismiss: false,
         body: kidEnd ? `<div class="bigemoji">${head[0]}</div><p>${esc(reason)}</p>` : `<div class="bigemoji">${head[0]}</div><p>${esc(reason)}</p>
           ${g.mode !== 'endgame' && g.mode !== 'pawn' && g.mode !== 'develop' ? `<p>${T('Lógó bábu: <b>{a}</b> · Kihagyott lehetőség: <b>{b}</b>', { a: blunders, b: missed })}</p>` : ''}
+          ${g.patient ? `<p>${T('⏳ Türelem-csillag: <b>{n}</b>', { n: g.patient })}</p>` : ''}
           ${xp.length ? `<ul class="xplist">${xp.map(([n, r]) => `<li><span>${esc(r)}</span><b>+${n} XP</b></li>`).join('')}<li><span><b>${T('Összesen')}</b></span><b>+${total} XP</b></li></ul>` : ''}
           ${phaseMsg ? `<p class="notice">${esc(phaseMsg)}</p>` : ''}`,
         buttons: kidEnd ? [
@@ -2227,6 +2246,7 @@
           <p>${T('Sáncolás a 10. lépésig: <b>{p}%</b> a játszmákban', { p: castleRate })}</p>
           <p>${T('Feladványok: <b>{p}</b> (elsőre: {f}) · Ingyen bábu: {a}, Mentsd meg: {b}, Villa: {c}, Matt: {d}', { p: s.stats.puzzles, f: s.stats.puzzlesFirst, a: s.stats.byTheme.ingyen, b: s.stats.byTheme.mentsd, c: s.stats.byTheme.villa, d: s.stats.byTheme.matt1 })}</p>
           <p>${T('Magától észrevett veszély az új játszmákban: <b>{a}</b>× · Figyelmeztetésre mást lépett: {b}×', { a: s.stats.unassistedSaves, b: s.stats.saved })}</p>
+          <p>${T('⏳ Türelem-csillag (legalább {s} mp-ig nézte a táblát, és jól lépett): <b>{n}</b>', { s: PATIENCE_MS / 1000, n: s.stats.patient || 0 })}</p>
           <p>${T('XP: <b>{xp}</b> · Szint: {level} · Sorozat: {n} nap', { xp: s.xp, level: esc(T(SE.LEVELS[SE.levelIndex(s.xp)].name)), n: SE.streakNow() })}</p></div>
       </div>
       <h3 class="section">${T('Hibák játszmánként')}</h3>

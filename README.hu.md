@@ -53,7 +53,7 @@
 
     A király + gyalog a király ellen állásokat a program tökéletesen ismeri (egy saját, beépített tábla alapján). Ezért a gép hibátlanul játszik, a bagoly pedig pontosan szól, ha a gyerek elrontja a nyerést vagy a védekezést.
   - **Mattolás:** lépcsőmatt két bástyával, matt vezérrel, matt bástyával.
-- **Motiváció:** XP, szintek (Gyalog → Nagymester), jelvények, napi cél, 🔥 sorozat, verseny-küldetések visszaszámlálóval.
+- **Motivációs elemek:** XP, szintek (Gyalog → Nagymester), jelvények, **türelem-csillag** (jár, ha a gyerek legalább 4 másodpercig nézte a táblát, és jó lépést tett, így megtanul lassítani; nem jár, ha a bagolynak közbe kellett szólnia), napi cél, 🔥 sorozat, verseny-küldetések visszaszámlálóval.
 
 ## Óvodás mód (olvasni még nem tudó gyerekeknek)
 

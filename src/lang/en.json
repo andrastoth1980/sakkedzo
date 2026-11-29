@@ -1010,5 +1010,12 @@
  "<b>Mac:</b> Rendszerbeállítások → Kisegítő lehetőségek → Felolvasott tartalom → Rendszerhang → Hangok kezelése…": "<b>Mac:</b> System Settings → Accessibility → Spoken Content → System Voice → Manage Voices…",
  "A menük neve a készülék és a rendszer verziója szerint kicsit eltérhet.": "The menu names may differ slightly depending on the device and system version.",
  "🔊 Próbahang": "🔊 Test voice",
- "Szia! Én vagyok a bagoly.": "Hi! I am the owl."
+ "Szia! Én vagyok a bagoly.": "Hi! I am the owl.",
+ "Türelem-csillag": "Patience star",
+ "⏳ Türelem-csillag! ⭐": "⏳ Patience star! ⭐",
+ "Te jössz. Ha legalább {s} másodpercig nézed a táblát, és jól lépsz, türelem-csillagot kapsz! ⏳": "Your turn. If you look at the board for at least {s} seconds and play well, you get a patience star! ⏳",
+ "⏳ Türelem-csillag: <b>{n}</b>": "⏳ Patience stars: <b>{n}</b>",
+ "⏳ Türelem-csillag (legalább {s} mp-ig nézte a táblát, és jól lépett): <b>{n}</b>": "⏳ Patience stars (looked at the board for at least {s} s and played well): <b>{n}</b>",
+ "Türelmes": "Patient",
+ "Szerezz 20 türelem-csillagot: nézd meg jól a táblát, mielőtt lépsz!": "Earn 20 patience stars: look at the board carefully before you move!"
 }

@@ -12,7 +12,7 @@
       badges: {},
       stats: { games: 0, wins: 0, draws: 0, losses: 0, puzzles: 0, puzzlesFirst: 0,
         byTheme: { ingyen: 0, mentsd: 0, villa: 0, matt1: 0, alapsor: 0, ablak: 0, mixed: 0 }, castles: 0, freeTaken: 0,
-        selfSaved: 0, unassistedSaves: 0, saved: 0, endgames: {}, pawnEnd: {}, tourney: 0 },
+        selfSaved: 0, unassistedSaves: 0, saved: 0, patient: 0, endgames: {}, pawnEnd: {}, tourney: 0 },
       history: [],
       solved: {},
       openings: {},

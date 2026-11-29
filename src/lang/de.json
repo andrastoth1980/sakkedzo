@@ -1010,5 +1010,12 @@
  "<b>Mac:</b> Rendszerbeállítások → Kisegítő lehetőségek → Felolvasott tartalom → Rendszerhang → Hangok kezelése…": "<b>Mac:</b> Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte → Systemstimme → Stimmen verwalten …",
  "A menük neve a készülék és a rendszer verziója szerint kicsit eltérhet.": "Die Menünamen können je nach Gerät und Systemversion leicht abweichen.",
  "🔊 Próbahang": "🔊 Stimme testen",
- "Szia! Én vagyok a bagoly.": "Hallo! Ich bin die Eule."
+ "Szia! Én vagyok a bagoly.": "Hallo! Ich bin die Eule.",
+ "Türelem-csillag": "Geduldsstern",
+ "⏳ Türelem-csillag! ⭐": "⏳ Geduldsstern! ⭐",
+ "Te jössz. Ha legalább {s} másodpercig nézed a táblát, és jól lépsz, türelem-csillagot kapsz! ⏳": "Du bist dran. Wenn du mindestens {s} Sekunden aufs Brett schaust und gut ziehst, bekommst du einen Geduldsstern! ⏳",
+ "⏳ Türelem-csillag: <b>{n}</b>": "⏳ Geduldssterne: <b>{n}</b>",
+ "⏳ Türelem-csillag (legalább {s} mp-ig nézte a táblát, és jól lépett): <b>{n}</b>": "⏳ Geduldssterne (mindestens {s} s aufs Brett geschaut und gut gezogen): <b>{n}</b>",
+ "Türelmes": "Geduldig",
+ "Szerezz 20 türelem-csillagot: nézd meg jól a táblát, mielőtt lépsz!": "Sammle 20 Geduldssterne: schau dir das Brett gut an, bevor du ziehst!"
 }

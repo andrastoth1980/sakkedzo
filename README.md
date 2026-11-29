@@ -58,7 +58,7 @@ The app speaks 7 languages (Hungarian, English, German, French, Spanish, Italian
 
     The app knows king + pawn versus king positions perfectly (from its own built-in table). The computer therefore plays flawlessly, and the owl speaks up exactly when the child throws away a win or a defence.
   - **Checkmates:** the ladder mate with two rooks, queen mate, rook mate.
-- **Motivation:** XP, levels (Pawn → Grandmaster), badges, a daily goal, a 🔥 streak and tournament missions with a countdown.
+- **Motivation:** XP, levels (Pawn → Grandmaster), badges, **patience stars** (earned for looking at the board for at least 4 seconds and then playing a good move, so the child learns to slow down; the owl does not count if it had to step in that turn), a daily goal, a 🔥 streak and tournament missions with a countdown.
 
 ## Kindergarten mode (for children who cannot read yet)
 

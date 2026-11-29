@@ -531,8 +531,17 @@
     return ok;
   }
 
+  /* Türelem-csillag: a gyerek legalább o.ms ideig nézte a táblát, a lépése nem hiba, és a bagoly nem szólt közbe ebben a körben.
+     Versenyóra mellett (D fokozat) és gyakorló végjátékoknál nem jár, mert ott az idő sürgeti. */
+  function patientMove(o) {
+    if (!(o.mode === 'train' || o.mode === 'develop') || o.phase === 'D') return false;
+    if (o.kind === 'blunder' || o.kind === 'stalemate') return false;
+    if (o.assistedPly === o.ply) return false;
+    return !!o.turnStart && o.now - o.turnStart >= o.ms;
+  }
+
   Object.assign(EXP, {
-    SEEV, NAMES, art, Art, sqp, pieceMsg, pieceMsgKeys, see, threats, backRankMate, isBackRankMated, findMate, mateThreat, threatsAgainst, isMateMove, mateInOne, forkTargets,
+    patientMove, SEEV, NAMES, art, Art, sqp, pieceMsg, pieceMsgKeys, see, threats, backRankMate, isBackRankMated, findMate, mateThreat, threatsAgainst, isMateMove, mateInOne, forkTargets,
     analyzeTurn, exactValue, classifyMove, explainBlunder, explainText, missedText,
     undevelopedMinors, newOpeningCtx, openingFeedback, hintFor, TIPS, pieceSafeAfter, castleOption, developmentStar,
     selfCheckDue, isUnassisted, cleanGameBonus, reviewDanger, openingMistakes,

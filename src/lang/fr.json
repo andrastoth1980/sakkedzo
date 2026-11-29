@@ -1010,5 +1010,12 @@
  "<b>Mac:</b> Rendszerbeállítások → Kisegítő lehetőségek → Felolvasott tartalom → Rendszerhang → Hangok kezelése…": "<b>Mac :</b> Réglages Système → Accessibilité → Contenu énoncé → Voix système → Gérer les voix…",
  "A menük neve a készülék és a rendszer verziója szerint kicsit eltérhet.": "Le nom des menus peut différer légèrement selon l’appareil et la version du système.",
  "🔊 Próbahang": "🔊 Tester la voix",
- "Szia! Én vagyok a bagoly.": "Salut ! Je suis la chouette."
+ "Szia! Én vagyok a bagoly.": "Salut ! Je suis la chouette.",
+ "Türelem-csillag": "Étoile de patience",
+ "⏳ Türelem-csillag! ⭐": "⏳ Étoile de patience ! ⭐",
+ "Te jössz. Ha legalább {s} másodpercig nézed a táblát, és jól lépsz, türelem-csillagot kapsz! ⏳": "À toi de jouer. Si tu regardes l’échiquier au moins {s} secondes et que tu joues bien, tu gagnes une étoile de patience ! ⏳",
+ "⏳ Türelem-csillag: <b>{n}</b>": "⏳ Étoiles de patience : <b>{n}</b>",
+ "⏳ Türelem-csillag (legalább {s} mp-ig nézte a táblát, és jól lépett): <b>{n}</b>": "⏳ Étoiles de patience (a regardé l’échiquier au moins {s} s et a bien joué) : <b>{n}</b>",
+ "Türelmes": "Patient",
+ "Szerezz 20 türelem-csillagot: nézd meg jól a táblát, mielőtt lépsz!": "Gagne 20 étoiles de patience : regarde bien l’échiquier avant de jouer !"
 }

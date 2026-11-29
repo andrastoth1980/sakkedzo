@@ -1010,5 +1010,12 @@
  "<b>Mac:</b> Rendszerbeállítások → Kisegítő lehetőségek → Felolvasott tartalom → Rendszerhang → Hangok kezelése…": "<b>Mac:</b> Impostazioni di Sistema → Accessibilità → Contenuto letto → Voce di sistema → Gestisci voci…",
  "A menük neve a készülék és a rendszer verziója szerint kicsit eltérhet.": "I nomi dei menu possono differire leggermente a seconda del dispositivo e della versione del sistema.",
  "🔊 Próbahang": "🔊 Prova la voce",
- "Szia! Én vagyok a bagoly.": "Ciao! Sono il gufo."
+ "Szia! Én vagyok a bagoly.": "Ciao! Sono il gufo.",
+ "Türelem-csillag": "Stella della pazienza",
+ "⏳ Türelem-csillag! ⭐": "⏳ Stella della pazienza! ⭐",
+ "Te jössz. Ha legalább {s} másodpercig nézed a táblát, és jól lépsz, türelem-csillagot kapsz! ⏳": "Tocca a te. Se guardi la scacchiera per almeno {s} secondi e giochi bene, ottieni una stella della pazienza! ⏳",
+ "⏳ Türelem-csillag: <b>{n}</b>": "⏳ Stelle della pazienza: <b>{n}</b>",
+ "⏳ Türelem-csillag (legalább {s} mp-ig nézte a táblát, és jól lépett): <b>{n}</b>": "⏳ Stelle della pazienza (ha guardato la scacchiera per almeno {s} s e ha giocato bene): <b>{n}</b>",
+ "Türelmes": "Paziente",
+ "Szerezz 20 türelem-csillagot: nézd meg jól a táblát, mielőtt lépsz!": "Ottieni 20 stelle della pazienza: guarda bene la scacchiera prima di muovere!"
 }

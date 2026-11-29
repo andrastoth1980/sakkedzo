@@ -319,6 +319,7 @@
     { id: 'guard', icon: '🛡️', name: N('Őrző'), desc: N('3 játszma egymás után lógó bábu nélkül.') },
     { id: 'castle10', icon: '🏰', name: N('Várépítő'), desc: N('Sáncolj 10 játszmában.') },
     { id: 'noticed5', icon: '👀', name: N('Sasszem'), desc: N('5-ször magadtól vetted észre a veszélyt.') },
+    { id: 'patient20', icon: '⏳', name: N('Türelmes'), desc: N('Szerezz 20 türelem-csillagot: nézd meg jól a táblát, mielőtt lépsz!') },
     { id: 'hunter25', icon: '🎯', name: N('Bábuvadász'), desc: N('Üss le 25 ingyen bábut játszmában.') },
     { id: 'fork10', icon: '🍴', name: N('Villamester'), desc: N('Oldj meg 10 villa feladványt.') },
     { id: 'backrank', icon: '🏰', name: N('Alapsor-őr'), desc: N('Oldj meg 10 alapsori matt és 10 „Ablakot a királynak!” feladványt.') },
@@ -352,6 +353,7 @@
       case 'guard': return cleanStreak() >= 3;
       case 'castle10': return s.castles >= 10;
       case 'noticed5': return s.selfSaved >= 5;
+      case 'patient20': return (s.patient || 0) >= 20;
       case 'hunter25': return s.freeTaken >= 25;
       case 'fork10': return s.byTheme.villa >= 10;
       case 'backrank': return (s.byTheme.alapsor || 0) >= 10 && (s.byTheme.ablak || 0) >= 10;
