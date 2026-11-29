@@ -27,6 +27,7 @@ const html = src('index.html')
   .replace('/*JS*/', () => js);
 const out = path.join(__dirname, 'Sakkedzo.html');
 fs.writeFileSync(out, html);
+fs.writeFileSync(path.join(__dirname, 'index.html'), html);   // a GitHub Pages ezt szolgálja ki
 console.log(`Kész: ${out} (${(html.length / 1024).toFixed(0)} KB, ${Object.keys(packs.langs).length + 1} nyelv, ${packs.keys.length} szöveg)`);
 
 // Online (claude.ai Artifact) változat: a platform maga teszi köré a <html>/<head>/<body> vázat

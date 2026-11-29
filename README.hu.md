@@ -2,7 +2,9 @@
 
 [English](README.md) · **Magyar**
 
-**Indítás:** kattints duplán a `Sakkedzo.html` fájlra. Megnyílik a böngészőben (Edge, Chrome), nem kell telepíteni, internet sem kell.
+**Online:** https://andrastoth1980.github.io/sakkedzo/
+
+**Indítás (offline):** kattints duplán a `Sakkedzo.html` fájlra. Megnyílik a böngészőben (Edge, Chrome), nem kell telepíteni, internet sem kell.
 
 ## Mit tanít?
 - **Lógó bábu:** a „Bölcs Bagoly” figyeli a lépéseket. A segítséget fokozatosan elveszi:

@@ -4,7 +4,9 @@
 
 An offline chess trainer for children aged 8–9 who know how the pieces move but need help with their first moves and with leaving pieces hanging. It was built for a child's second tournament. The whole app is **one HTML file** that needs no installation and no internet.
 
-**To start:** double-click `Sakkedzo.html`. It opens in your browser (Edge, Chrome, Safari, Firefox).
+**Play online:** https://andrastoth1980.github.io/sakkedzo/
+
+**To start offline:** double-click `Sakkedzo.html`. It opens in your browser (Edge, Chrome, Safari, Firefox).
 
 The app speaks 7 languages (Hungarian, English, German, French, Spanish, Italian, Polish) and can read the coach's words aloud for children who cannot read yet.
 
