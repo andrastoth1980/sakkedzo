@@ -4466,7 +4466,8 @@ body.kinder .bubble:has(.say) { padding-right: 64px; }
     const s = st(), ps = s.phaseStats;
     let i = PHASE_ORDER.indexOf(s.phase);
     ps.games++;
-    if (blunders <= (i === 0 ? 2 : 1)) { ps.good++; ps.bad = 0; } else { ps.good = 0; if (blunders >= 4) ps.bad++; }
+    // Segítő módban 3 hibáig jó a játszma (a bagoly előzetes figyelmeztetései is „hibának” számítanak)
+    if (blunders <= (i === 0 ? 3 : 1)) { ps.good++; ps.bad = 0; } else { ps.good = 0; if (blunders >= 4) ps.bad++; }
     let msg = '';
     // automatikusan legfeljebb az Önálló módig (C) lépünk; a Verseny mód a Verseny-próbában vagy szülői beállítással jön
     if (i < 2 && ps.good >= 3) { i++; msg = i === 1 ? T('Mostantól kérdező módban játszol. A bagoly néha kérdez, a veszélyt te keresed meg. 🦉') : T('Nagyszerű! Már egyre kevesebb segítség kell. Mostantól: {mode}. 🚀', { mode: T(PHASES[PHASE_ORDER[i]].name) }); }
