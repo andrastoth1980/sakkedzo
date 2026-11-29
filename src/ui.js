@@ -87,9 +87,10 @@
       streak: { count: 0, last: '', jokerWeek: '' },
       training: { date: '', step: 0, puzzles: 0 },
       reviewPractice: {},
+      kinder: { stars: 0, moves: {}, speakWas: false },
       levelWins: {},
       rec: { bot: 1, w: 0, l: 0 },
-      settings: { sound: true, speak: false, tournamentDate: '', rewards: {}, clock: '15+5', pin: '', childName: '', autoPhase: true, notation: 'simple', lang: '' },
+      settings: { sound: true, speak: false, tournamentDate: '', rewards: {}, clock: '15+5', pin: '', childName: '', autoPhase: true, notation: 'simple', lang: '', mode: 'school' },
       currentGame: null,
       seen: {},
       lastExport: ''
@@ -129,6 +130,9 @@
       if (o.last !== undefined && typeof o.last !== 'string') delete o.last;
     }
     for (const id of Object.keys(st.badges)) if (typeof st.badges[id] !== 'string') st.badges[id] = today();
+    for (const k of Object.keys(st.kinder.moves)) if (typeof st.kinder.moves[k] !== 'boolean') delete st.kinder.moves[k];
+    if (st.settings.mode !== 'kinder') st.settings.mode = 'school';
+    st.kinder.stars = Math.max(0, Math.floor(st.kinder.stars));
     for (const r of Object.keys(st.settings.rewards)) if (typeof st.settings.rewards[r] !== 'string') delete st.settings.rewards[r];
     return st;
   }
@@ -272,6 +276,7 @@
     const onKey = e => { if (e.key === 'Escape' && o.dismiss !== false) { close(); if (o.onDismiss) o.onDismiss(); } };
     document.addEventListener('keydown', onKey);
     document.body.appendChild(ov);
+    if (SE.onModal) { try { SE.onModal(ov); } catch (e) { /* */ } }
     if (/\bwin\b/.test(o.cls || '')) confetti(ov);
     const first = box.querySelector('button');
     if (first) setTimeout(() => first.focus(), 30);

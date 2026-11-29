@@ -43,7 +43,7 @@ function literalsFromData() {
 
 function catalog() {
   const groups = {};
-  for (const f of ['coach.js', 'ui.js', 'app.js']) groups[f] = literalsFromCode(f);
+  for (const f of ['coach.js', 'ui.js', 'app.js', 'kinder.js']) groups[f] = literalsFromCode(f);
   Object.assign(groups, literalsFromData());
   const seen = new Set();
   const keys = [];

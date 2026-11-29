@@ -55,6 +55,16 @@
   - **Mattolás:** lépcsőmatt két bástyával, matt vezérrel, matt bástyával.
 - **Motiváció:** XP, szintek (Gyalog → Nagymester), jelvények, napi cél, 🔥 sorozat, verseny-küldetések visszaszámlálóval.
 
+## Óvodás mód (olvasni még nem tudó gyerekeknek)
+
+Az **Iskolás** és az **Óvodás** mód között a fejléc 🧸 gombjával, az üdvözlő ablakban vagy a Szülőknek → Beállítások → Mód alatt lehet váltani. (Óvodás módból az iskolásba csak a szülői beállításokban lehet visszaváltani, amit a szülői PIN (ha beállítod) véd, így a kisgyerek véletlenül nem teszi meg.)
+
+Az óvodás módban képes főoldal, rövid, felolvasott mondatok és csak emojis gombok vannak, a felolvasás magától bekapcsol (a felugró ablakokat is felolvassa a bagoly). Csak olyan anyag van benne, ami olvasás nélkül is érthető:
+- **Lépésiskola:** mind a hat bábunál a gyerek 3 csillagra lépteti a bábut (egy-egy lépéssel), majd leüt egy fekete gyalogot. A bábura koppintva látszik, hova léphet; a 💡 gomb (és 15 másodperc után magától) nyilat mutat. A kész bábu ✅ és csillagokat kap.
+- **Feladványok:** ingyen bábu, „Mentsd meg!” és matt egy lépésben, felolvasott feladattal és nyilakkal.
+- **Játszma:** a legkönnyebb ellenfelek ellen, Segítő módban (a bagoly hangosan és nyíllal jelzi a veszélyt). A játszma utáni átnézés még nincs egyszerűsítve.
+- A fejlécben csillagok (⭐) mutatják a haladást az XP-számok és a szintek helyett.
+
 ## Nyelvek
 A program 7 nyelven használható: **magyar, angol, német, francia, spanyol, olasz, lengyel**.
 - Nyelvet váltani a fejléc jobb szélén lévő 🌐 gombbal lehet (játszma közben nem látszik, hogy a gyerek ne nyomja meg véletlenül), illetve a legelső indításkor az üdvözlő ablakban.
@@ -79,7 +89,7 @@ A bagoly hangosan is elmondja, amit a buborékban ír. A program a böngésző b
 
 ## Fejlesztőknek
 - A forrás az `src/` mappában van. Építés: `node build.js`, ez létrehozza a `Sakkedzo.html`-t.
-- Tesztek: `node tests/perft.test.js` (szabályok), `node tests/coach.test.js` (edző), `node tests/openings.test.js` (megnyitások), `node tests/puzzles.test.js` (feladványok), `node tests/kpk.test.js` (gyalogvégjáték-tábla és leckék), `node tests/backrank.test.js` (alapsori matt), `node tests/school.test.js` (Megnyitás-iskola kérdései), `node tests/speak.test.js` (felolvasás).
+- Tesztek: `node tests/perft.test.js` (szabályok), `node tests/coach.test.js` (edző), `node tests/openings.test.js` (megnyitások), `node tests/puzzles.test.js` (feladványok), `node tests/kpk.test.js` (gyalogvégjáték-tábla és leckék), `node tests/backrank.test.js` (alapsori matt), `node tests/school.test.js` (Megnyitás-iskola kérdései), `node tests/speak.test.js` (felolvasás), `node tests/kinder.test.js` (óvodás mód lépésiskolája).
 - „Virtuális gyerek” próbajátékos: a `tests/virtual-kid.js` a futó oldalba tölthető (helyi webszerverről). Kezdő módjára játszik, és naplózza a hibákat meg a felugró ablakokat.
 - Többnyelvűség: a forrásban a magyar szöveg a kulcs – `T('Szia, {name}!', { name })`; táblázatokban `N('…')` jelöli meg a szöveget, megjelenítéskor `T()` fordítja. A fordítások az `src/lang/<nyelvkód>.json` fájlokban vannak (magyar szöveg → fordítás).
   - Új vagy módosított szöveg után: `node tools/i18n.js` megmutatja, melyik nyelvből mi hiányzik (hiányzó fordításnál a program a magyar szöveget mutatja). Teszt: `node tests/i18n.test.js`.

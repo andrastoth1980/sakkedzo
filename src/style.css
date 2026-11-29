@@ -379,3 +379,19 @@ table.tbl th { color: var(--muted); font-size: .82rem; text-transform: uppercase
 .bubble .say:hover { filter: brightness(.96); }
 .bubble:has(.say) { padding-right: 46px; }
 #speakbtn { min-width: 40px; text-align: center; }
+
+/* Óvodás mód: képes csempék, kevés szöveg */
+.kgrid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+.kgrid .tile { flex-direction: column; align-items: center; text-align: center; justify-content: center; padding: 22px 12px; gap: 10px; }
+.kgrid .tile .ico { width: 104px; height: 104px; font-size: 3.6rem; border-radius: 30px; }
+.kgrid .tile .ico .pc { --sq: 76px; filter: none; }
+.kgrid .tile .t { font-size: 1.25rem; }
+.kgrid .tile .d, .kgrid .tile .progress { display: none; }
+.kck { font-size: 1.7rem; line-height: 1; min-height: 1.7rem; }
+.kcoach { margin: 8px 0 18px; }
+.kcoach .owl { font-size: 3.6rem; }
+.kcoach .bubble { font-size: 1.2rem; }
+body.kinder .hdr-level, body.kinder .streak:not(.kstars), body.kinder #moves, body.kinder .phasebadge, body.kinder .pz-task, body.kinder .side .small.muted { display: none !important; }
+body.kinder .bubble { font-size: 1.15rem; }
+.btn.big#khint, .btn.big#kdone { font-size: 1.8rem; padding: 10px 26px; }
+.kstars { font-size: 1.15rem; }

@@ -84,13 +84,15 @@
     const streak = SE.streakNow();
     $('#hdr').innerHTML = `
       <button class="brand" data-go="home">${SE.pieceHtml(2)} ${T('Sakkedző')}</button>
+      ${kinder() ? `<span class="streak kstars" title="⭐">⭐ ${s.kinder.stars}</span>` : ''}
       <div class="hdr-level"><span class="lvl-icon">${i < 6 ? SE.pieceHtml(i + 1) : L.icon}</span>
         <div class="xpwrap"><div class="xptext"><b>${esc(T(L.name))}</b> · ${s.xp} XP${NX ? ` · ${T('következő: {name} ({xp})', { name: esc(T(NX.name)), xp: NX.xp })}` : ''}</div>
         <div class="xpbar"><i style="width:${pct}%"></i></div></div></div>
       <span class="streak" title="${esc(T('Ennyi napja teljesíted a napi célt egymás után'))}">${T('🔥 {n} nap', { n: streak })}</span>
-      <button class="hbtn" data-go="home" title="${esc(T('Főoldal'))}">🏠 <span class="hb-t">${T('Főoldal')}</span></button>${SE.Speak.supported ? `<button class="hbtn" id="speakbtn" aria-pressed="${speechOn()}" title="${esc(T('Felolvasás'))}">${speechOn() ? '🔊' : '🔇'}</button>` : ''}${activeGame && !activeGame.over ? '' : `<button class="hbtn" id="langbtn" title="${esc(T('Nyelv'))}">🌐 ${SE.lang().toUpperCase()}</button>`}`;
+      <button class="hbtn" data-go="home" title="${esc(T('Főoldal'))}">🏠 <span class="hb-t">${T('Főoldal')}</span></button>${!kinder() && !(activeGame && !activeGame.over) ? `<button class="hbtn" id="modebtn" title="${esc(T('Óvodás mód'))}">🧸</button>` : ''}${SE.Speak.supported ? `<button class="hbtn" id="speakbtn" aria-pressed="${speechOn()}" title="${esc(T('Felolvasás'))}">${speechOn() ? '🔊' : '🔇'}</button>` : ''}${activeGame && !activeGame.over ? '' : `<button class="hbtn" id="langbtn" title="${esc(T('Nyelv'))}">🌐 ${SE.lang().toUpperCase()}</button>`}`;
     $$('[data-go="home"]', $('#hdr')).forEach(b => b.onclick = () => go(home));
     if ($('#langbtn')) $('#langbtn').onclick = langPicker;
+    if ($('#modebtn')) $('#modebtn').onclick = () => applyMode('kinder');
     if ($('#speakbtn')) $('#speakbtn').onclick = () => {
       st().settings.speak = !st().settings.speak;
       save();
@@ -110,6 +112,7 @@
 
   /* ---------------- FŐOLDAL ---------------- */
   function home() {
+    if (kinder()) { kinderHome(); return; }
     const s = st();
     const d = SE.touchDaily();
     const name = s.settings.childName ? esc(s.settings.childName) : T('Sakkbajnok');
@@ -302,6 +305,7 @@
       };
     }
     g.kidColor = g.kid === 'w' ? WHITE : BLACK;
+    if (kinder() && g.mode === 'train') g.phase = 'A';
     if (g.mode === 'tournament') {
       g.phase = 'D';
       if (g.clockMs != null && g.botClockMs == null) g.botClockMs = (parseClock(st().settings.clock) || parseClock('15+5')).ms;
@@ -381,9 +385,9 @@
           <div class="coach">${tour ? '' : '<span class="owl">🦉</span>'}<div class="bubble" id="bubble"></div></div>
           <div class="moves" id="moves"></div>
           <div class="row">
-            ${ph === 'A' || ph === 'B' ? `<button class="btn small accent" id="hint">${T('🆘 Segíts!')}</button><button class="btn small secondary" id="undo">${T('↩️ Visszalépés')}</button>` : ''}
-            <button class="btn small secondary" id="resign">${T('🏳️ Feladom')}</button>
-            <button class="btn small secondary" id="leave">${T('⏸️ Szünet')}</button>
+            ${ph === 'A' || ph === 'B' ? `<button class="btn small accent" id="hint"${kt(T('🆘 Segíts!'))}>${kl(T('🆘 Segíts!'))}</button><button class="btn small secondary" id="undo"${kt(T('↩️ Visszalépés'))}>${kl(T('↩️ Visszalépés'))}</button>` : ''}
+            <button class="btn small secondary" id="resign"${kt(T('🏳️ Feladom'))}>${kl(T('🏳️ Feladom'))}</button>
+            <button class="btn small secondary" id="leave"${kt(T('⏸️ Szünet'))}>${kl(T('⏸️ Szünet'))}</button>
           </div>
         </div>
       </div>`;
@@ -1681,6 +1685,133 @@
     }
   }
 
+  /* ---------------- ÓVODÁS MÓD (olvasás nélkül) ---------------- */
+  /* Képes felület, a bagoly mindent felolvas; csak olyan anyag, ami olvasás nélkül is érthető:
+     lépésiskola (a bábuk mozgása), feladványok nyilakkal, játszma a legkönnyebb ellenfelek ellen. */
+  const kinder = () => st().settings.mode === 'kinder';
+  /* Óvodás módban a gombon csak az emoji látszik (a teljes szöveg a gomb címkéje marad). */
+  const kl = s => (kinder() ? String(s).split(' ')[0] : s);
+  const kt = s => ` title="${esc(s)}" aria-label="${esc(s)}"`;
+  function setMode(mode) {
+    const s = st(), was = kinder(), next = mode === 'kinder';
+    s.settings.mode = next ? 'kinder' : 'school';
+    if (next && !was) { s.kinder.speakWas = !!s.settings.speak; s.settings.speak = true; s.settings.notation = 'simple'; SE.setNotation('simple'); }   // olvasni nem tudó gyereknek a bagoly mindent felolvas
+    else if (!next && was) s.settings.speak = !!s.kinder.speakWas;                                                                                    // iskolásra visszaváltva a korábbi felolvasás-beállítás tér vissza
+    if (!s.settings.speak) SE.Speak.stop();
+    save();
+    document.body.classList.toggle('kinder', kinder());
+  }
+  function applyMode(mode) { setMode(mode); go(home); }
+
+  function kinderHome() {
+    const s = st();
+    const name = s.settings.childName ? esc(s.settings.childName) : T('Sakkbajnok');
+    view().innerHTML = `
+      <div class="coach kcoach"><span class="owl">🦉</span><div class="bubble" id="bubble"></div></div>
+      <div class="grid tiles kgrid" id="tiles"></div>`;
+    setBubble(T('Szia, {name}! Mivel játszunk? 👆', { name }), '');
+    const tiles = [{ ico: SE.pieceHtml(2), t: T('Lépésiskola'), fn: () => go(kinderMoves), big: true }];
+    for (const k of ['ingyen', 'mentsd', 'matt1']) tiles.push({ ico: THEMES[k].icon, t: T(THEMES[k].name), fn: () => go(puzzleRun, k, {}) });
+    if (s.currentGame) tiles.push({ ico: '▶️', t: T('Folytatás'), fn: () => go(startGame, { resume: s.currentGame }), big: true });
+    else tiles.push({ ico: '♟️', t: T('Játék a gép ellen'), fn: () => go(startGame, { mode: 'train', kid: 'w', bot: Math.min(s.rec.bot || 1, 2) }) });
+    tiles.push({ ico: '👨‍👩‍👧', t: T('Szülőknek'), fn: () => parentGate() });
+    const box = $('#tiles');
+    for (const t of tiles) {
+      const el = document.createElement('button');
+      el.className = 'tile' + (t.big ? ' big' : '');
+      el.innerHTML = `<span class="ico">${t.ico}</span><span class="t">${t.t}</span>`;
+      el.onclick = t.fn;
+      box.appendChild(el);
+    }
+  }
+
+  const PIECE_NAMES = ['', N('Gyalog'), N('Huszár'), N('Futó'), N('Bástya'), N('Vezér'), N('Király')];
+  const { ML, MOVE_ORDER, lessonSteps } = SE.Kinder;
+  function kinderMoves() {
+    view().appendChild(back(T('Főoldal'), home));
+    const c = document.createElement('div');
+    c.innerHTML = `<h1>${T('Lépésiskola')}</h1>
+      <div class="coach kcoach"><span class="owl">🦉</span><div class="bubble" id="bubble"></div></div>
+      <div class="grid tiles kgrid" id="tiles"></div>`;
+    view().appendChild(c);
+    setBubble(T('Válassz egy bábut, és megmutatom, hogyan lép! 👆'), '');
+    const done = st().kinder.moves;
+    for (const type of MOVE_ORDER) {
+      const el = document.createElement('button');
+      el.className = 'tile' + (done[type] ? ' sel' : '');
+      el.innerHTML = `<span class="ico">${SE.pieceHtml(type)}</span><span class="t">${esc(T(PIECE_NAMES[type]))}</span><span class="kck">${done[type] ? '✅' : ''}</span>`;
+      el.onclick = () => go(moveLesson, type);
+      $('#tiles').appendChild(el);
+    }
+  }
+
+  function moveLesson(type) {
+    const L = ML[type], steps = lessonSteps(type), sq = SE.sqIndex;
+    view().appendChild(back(T('Lépésiskola'), kinderMoves));
+    const c = document.createElement('div');
+    c.innerHTML = `<h1>${SE.pieceHtml(type)} ${esc(T(PIECE_NAMES[type]))}</h1>
+      <div class="game"><div><div class="boardhost" id="bh"></div></div>
+      <div class="side"><div class="coach"><span class="owl">🦉</span><div class="bubble" id="bubble"></div></div>
+        <div class="row" id="krow"><button class="btn accent big" id="khint" title="${esc(T('Segítség'))}" aria-label="${esc(T('Segítség'))}">💡</button></div></div></div>`;
+    view().appendChild(c);
+    const board = new Board($('#bh'));
+    cleanup.push(() => board.destroy());
+    board.orient = board.kidColor = WHITE;
+    board.showCheck = false;
+    board.onLockedTry = () => { sound.wrong(); setBubble(T('Ezt a bábut mozgasd! 👆'), 'tip'); };
+    let i = 0, alive = true, idle = null;
+    cleanup.push(() => { alive = false; clearTimeout(idle); });
+    const hint = () => {
+      if (!alive || !board.interactive) return;
+      const stp = steps[i];
+      board.arrow(sq(stp.from), sq(stp.goal), 'green');
+      board.render();
+      setBubble(T('Vidd ide! ⭐'), 'tip');
+    };
+    const show = () => {
+      const stp = steps[i];
+      stp.pos = new Position(stp.fen);
+      board.clearMarks();
+      board.mark(sq(stp.goal), stp.capture ? 'danger' : 'target');
+      board.lock = sq(stp.from);
+      board.setPos(stp.pos, null);
+      board.interactive = true;
+      setBubble(i === 0 ? T(L.say) : stp.capture ? T('Most üsd le a fekete gyalogot! 🎯') : T('Ügyes! Most a következő csillagra! ⭐'), i === 0 ? 'tip' : '');
+      clearTimeout(idle);
+      idle = setTimeout(hint, 15000);
+    };
+    $('#khint').onclick = hint;
+    board.onMove = m => {
+      if (!board.interactive) return;
+      const stp = steps[i];
+      if (m.to !== sq(stp.goal)) {          // szabályos lépés, de nem a csillagra: a bábu visszaáll
+        sound.wrong();
+        board.setPos(stp.pos, null);
+        board.lock = sq(stp.from);
+        setBubble(T('Szép lépés, de most a csillagra menj! ⭐'), 'tip');
+        return;
+      }
+      board.interactive = false;
+      clearTimeout(idle);
+      stp.pos.make(m);
+      board.clearMarks();
+      board.setPos(stp.pos, m);
+      sound.good();
+      if (i < steps.length - 1) { i++; setTimeout(() => { if (alive) show(); }, 700); return; }
+      const k = st().kinder, first = !k.moves[type];
+      k.moves[type] = true;
+      if (first) k.stars += 3;
+      save();
+      if (first) addXP(8, T('Lépésiskola'));
+      renderHeader();
+      const all = MOVE_ORDER.every(t => k.moves[t]);
+      setBubble(T('Leütötted! Kész, ezt a bábut már ismered! 🌟') + (all && first ? ' ' + T('Mind a hat bábut ismered! 🏆') : ''), 'good');
+      $('#krow').innerHTML = `<button class="btn good big" id="kdone" title="${esc(T('Tovább'))}" aria-label="${esc(T('Tovább'))}">▶</button>`;
+      $('#kdone').onclick = () => go(kinderMoves);
+    };
+    show();
+  }
+
   function puzzleMenu() {
     view().appendChild(back());
     const c = document.createElement('div');
@@ -1821,16 +1952,16 @@
     }
     lastPuzzleFen = p.fen;
     const TH = THEMES[p.t];
-    view().appendChild(back(T('Feladványok'), puzzleMenu));
+    view().appendChild(kinder() ? back(T('Főoldal'), home) : back(T('Feladványok'), puzzleMenu));
     const c = document.createElement('div');
     const pos = new Position(p.fen);
     const kidColor = pos.turn;
     const tr = opts.training ? trainingState() : null;
     c.innerHTML = `<h1>${TH.icon} ${T(TH.name)} ${opts.training ? `<span class="tag">${T('Napi edzés: {n}/5', { n: tr.puzzles })}</span>` : ''}</h1>
       <div class="game"><div><div class="boardhost" id="bh"></div></div>
-      <div class="side"><div class="card"><b>${kidColor === WHITE ? T('♔ Világos lép') : T('♚ Sötét lép')}</b><br>${esc(T(p.n === 2 ? TH.task2 : TH.task))}</div>
+      <div class="side"><div class="card pz-task"><b>${kidColor === WHITE ? T('♔ Világos lép') : T('♚ Sötét lép')}</b><br>${esc(T(p.n === 2 ? TH.task2 : TH.task))}</div>
         <div class="coach"><span class="owl">🦉</span><div class="bubble" id="bubble"></div></div>
-        <div class="row"><button class="btn accent small" id="hintbtn">${T('💡 Tipp')}</button><button class="btn secondary small" id="skip">${T('⏭ Másikat kérek')}</button></div>
+        <div class="row"><button class="btn accent small" id="hintbtn"${kt(T('💡 Tipp'))}>${kl(T('💡 Tipp'))}</button><button class="btn secondary small" id="skip"${kt(T('⏭ Másikat kérek'))}>${kl(T('⏭ Másikat kérek'))}</button></div>
         <div class="small muted">${T('Feladvány: {id}', { id: esc(p.id) })}</div></div></div>`;
     view().appendChild(c);
     const board = new Board($('#bh'));
@@ -1841,7 +1972,7 @@
     board.interactive = true;
     let wrong = 0, hintLevel = 0, done = false, usedHint = false, revealed = false, waiting = false, alive = true;
     cleanup.push(() => { alive = false; });
-    setBubble(T('Nézd meg, mit támad az ellenfél, aztán lépj! 🤔'), '');
+    setBubble(kinder() ? T(p.n === 2 ? TH.task2 : TH.task) : T('Nézd meg, mit támad az ellenfél, aztán lépj! 🤔'), '');
     const sol0 = pos.moveFromUci(p.sol[0]);
     const showHint = () => {
       hintLevel++;
@@ -1925,7 +2056,7 @@
         recordPuzzle(p, p.t, wrong === 0 && !usedHint, revealed, Object.assign({}, opts, { training: !!tr && trNow === tr }));
         setBubble(`✅ <b>${esc(san)}</b> – ${msg}`, 'good');
         const row = $('.side .row');
-        row.innerHTML = `<button class="btn good" id="nextp">${opts.practice ? T('Kész, vissza a főoldalra') : T('Következő feladvány ▶')}</button>`;
+        row.innerHTML = `<button class="btn good${kinder() ? ' big' : ''}" id="nextp"${kt(opts.practice ? T('Kész, vissza a főoldalra') : T('Következő feladvány ▶'))}>${kinder() ? '▶' : (opts.practice ? T('Kész, vissza a főoldalra') : T('Következő feladvány ▶'))}</button>`;
         $('#nextp').onclick = () => {
           if (opts.practice) go(home);
           else if (opts.training) {
@@ -2094,6 +2225,7 @@
         <label for="f-clock">${T('Óra a verseny-próbán')}</label><select id="f-clock">${['0', '10+5', '15+5', '15+10', '25+10', '30+0'].map(v => `<option value="${v}" ${s.settings.clock === v ? 'selected' : ''}>${v === '0' ? T('nincs óra') : v + ' ' + T('(perc + mp/lépés)')}</option>`).join('')}</select>
         <label for="f-notation">${T('Lépések írása')}</label><select id="f-notation"><option value="simple" ${s.settings.notation !== 'standard' ? 'selected' : ''}>${T('egyszerű: ♘ g1→f3 (ajánlott kezdőknek)')}</option><option value="standard" ${s.settings.notation === 'standard' ? 'selected' : ''}>${T('versenyjelölés: {ex}', { ex: SE.langInfo().letters[0] + 'f3' })}</option></select>
         <label for="f-sound">${T('Hang')}</label><select id="f-sound"><option value="1" ${s.settings.sound ? 'selected' : ''}>${T('be')}</option><option value="0" ${s.settings.sound ? '' : 'selected'}>${T('ki')}</option></select>
+        <label for="f-mode">${T('Mód')}</label><select id="f-mode"><option value="school" ${kinder() ? '' : 'selected'}>${T('Iskolás')}</option><option value="kinder" ${kinder() ? 'selected' : ''}>${T('Óvodás (olvasás nélkül)')}</option></select>
         <label for="f-speak">${T('Felolvasás')}</label><select id="f-speak"><option value="1" ${s.settings.speak ? 'selected' : ''}>${T('be')}</option><option value="0" ${s.settings.speak ? '' : 'selected'}>${T('ki')}</option></select>
         <label for="f-phase">${T('Bagoly-segítség')}</label><select id="f-phase">${PHASE_ORDER.map(p => `<option value="${p}" ${s.phase === p ? 'selected' : ''}>${T(PHASES[p].name)}</option>`).join('')}</select>
         <label for="f-auto">${T('Automatikus fokozás')}</label><select id="f-auto"><option value="1" ${s.settings.autoPhase ? 'selected' : ''}>${T('igen (ajánlott)')}</option><option value="0" ${s.settings.autoPhase ? '' : 'selected'}>${T('nem')}</option></select>
@@ -2115,6 +2247,7 @@
       s.settings.clock = $('#f-clock').value;
       s.settings.sound = $('#f-sound').value === '1';
       s.settings.speak = $('#f-speak').value === '1';
+      if (($('#f-mode').value === 'kinder') !== kinder()) setMode($('#f-mode').value);   // az óvodás mód bekapcsolja a felolvasást
       if (!s.settings.speak) SE.Speak.stop();
       s.settings.notation = $('#f-notation').value === 'standard' ? 'standard' : 'simple';
       SE.setNotation(s.settings.notation);
@@ -2223,6 +2356,7 @@
     const m = modal({
       cls: 'win', title: T('Üdv a Sakkedzőben! 🦉'),
       body: `${langButtons()}<div class="bigemoji">♞</div><p>${T('Szia! Én vagyok a <b>Bölcs Bagoly</b>, az edződ. Segítek, hogy a versenyen <b>ne hagyd ott a bábuidat</b>, és jó tervvel kezdd a játszmát.')}</p>
+        <p>${T('Melyik módban kezdjünk?')}</p><div class="row"><button class="btn ${kinder() ? '' : 'secondary'}" data-md="kinder">${T('🧸 Óvodás – képekkel, felolvasással')}</button><button class="btn ${kinder() ? 'secondary' : ''}" data-md="school">${T('🎒 Iskolás – olvasóknak')}</button></div>
         <p>${T('Hogy hívnak?')}</p><input id="kidname" class="textin" placeholder="${esc(T('A neved'))}">`,
       buttons: [{ label: T('Kezdjük! ▶'), onClick: () => { const v = ($('#kidname') || {}).value; if (v && v.trim()) { st().settings.childName = v.trim().slice(0, 30); save(); } go(home); } }]
     });
@@ -2234,6 +2368,7 @@
       welcome();
       if ($('#kidname')) $('#kidname').value = v;
     });
+    $$('[data-md]', m.el).forEach(b => b.onclick = () => { setMode(b.dataset.md); $$('[data-md]', m.el).forEach(x => x.classList.toggle('secondary', x !== b)); });
     setTimeout(() => {
       const inp = $('#kidname');
       if (!inp) return;
@@ -2245,6 +2380,14 @@
     SE.setNotation(st().settings.notation || 'simple');
     syncLang();
     SE.Speak.onNoVoice = () => toast(T('Ehhez a nyelvhez nincs felolvasó hang ezen az eszközön.'));
+    document.body.classList.toggle('kinder', kinder());
+    // óvodás módban a felugró ablakok szövegét is felolvassa a bagoly
+    SE.onModal = ov => {
+      if (!kinder() || !SE.Speak.supported || !st().settings.speak) return;
+      if ($('.langs', ov)) return;   // a nyelvválasztó neveit nem érdemes egyben felolvasni
+      const h = $('h2', ov), b = $('.mbody', ov);
+      SE.Speak.say(SE.Speak.toSpeech((h ? h.innerHTML + '. ' : '') + (b ? b.innerHTML : ''), speechOpts()), SE.lang(), false);
+    };
     go(home);
     if (!st().settings.childName && !st().stats.games && !st().xp) welcome();
   }

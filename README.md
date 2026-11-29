@@ -60,6 +60,16 @@ The app speaks 7 languages (Hungarian, English, German, French, Spanish, Italian
   - **Checkmates:** the ladder mate with two rooks, queen mate, rook mate.
 - **Motivation:** XP, levels (Pawn → Grandmaster), badges, a daily goal, a 🔥 streak and tournament missions with a countdown.
 
+## Kindergarten mode (for children who cannot read yet)
+
+Switch between **School** and **Kindergarten** mode with the 🧸 button in the header, in the welcome window, or in For parents → Settings → Mode. (In Kindergarten mode the switch back to School mode is only in the parent settings, which the optional parent PIN protects, so a small child does not change it by accident.)
+
+Kindergarten mode has a picture-based home screen, short spoken sentences, icon-only buttons, and read aloud is turned on automatically (the owl also reads pop-up windows aloud). It contains only material that needs no reading:
+- **Move School:** for each of the six pieces the child moves the piece to 3 stars (one move each), then captures a black pawn. Tapping a piece shows where it can go; a 💡 button (and a hint after 15 seconds) shows an arrow. Finished pieces get a ✅ and stars.
+- **Puzzles:** free piece, "Save it!" and mate in one, with the task read aloud and arrows.
+- **Game:** against the easiest opponents, with the owl in Helper mode (it warns about dangers aloud and with arrows). The game review is not simplified yet.
+- Stars (⭐) replace XP numbers and levels in the header.
+
 ## Languages
 
 The app works in 7 languages: **Hungarian, English, German, French, Spanish, Italian and Polish**.
@@ -88,7 +98,7 @@ The owl can also say out loud what it writes in the speech bubble. The app uses 
 ## For developers
 
 - The source is in `src/`. Build with `node build.js`; it creates `Sakkedzo.html` (and `Sakkedzo-online.html` for hosting inside a web page).
-- Tests: `node tests/perft.test.js` (rules), `node tests/coach.test.js` (coach), `node tests/openings.test.js` (openings), `node tests/puzzles.test.js` (puzzles), `node tests/kpk.test.js` (pawn endgame table and lessons), `node tests/backrank.test.js` (back-rank mate), `node tests/school.test.js` (Opening School questions), `node tests/i18n.test.js` (translations), `node tests/speak.test.js` (read aloud).
+- Tests: `node tests/perft.test.js` (rules), `node tests/coach.test.js` (coach), `node tests/openings.test.js` (openings), `node tests/puzzles.test.js` (puzzles), `node tests/kpk.test.js` (pawn endgame table and lessons), `node tests/backrank.test.js` (back-rank mate), `node tests/school.test.js` (Opening School questions), `node tests/i18n.test.js` (translations), `node tests/speak.test.js` (read aloud), `node tests/kinder.test.js` (Kindergarten mode lessons).
 - "Virtual kid" test player: `tests/virtual-kid.js` can be loaded into the running page (from a local web server). It plays like a beginner and logs mistakes and pop-up windows.
 - Internationalisation: **Hungarian is the source language and the key**: `T('Szia, {name}!', { name })`. In tables, `N('…')` only marks a text for extraction, and `T()` translates it when it is shown. Translations live in `src/lang/<code>.json` (Hungarian text → translation).
   - After adding or changing a text, `node tools/i18n.js` shows what is missing in each language (a missing translation falls back to Hungarian). Test: `node tests/i18n.test.js`.
