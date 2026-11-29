@@ -395,3 +395,13 @@ body.kinder .hdr-level, body.kinder .streak:not(.kstars), body.kinder #moves, bo
 body.kinder .bubble { font-size: 1.15rem; }
 .btn.big#khint, .btn.big#kdone { font-size: 1.8rem; padding: 10px 26px; }
 .kstars { font-size: 1.15rem; }
+
+/* Lépésiskola: valódi csillag a célmezőn; óvodás módban nagyobb, ujjal könnyen eltalálható gombok */
+.sq.mk-star { box-shadow: inset 0 0 0 6px #8e5bd6; }
+.sq.mk-star::after { content: '⭐'; position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--sq) * .52); pointer-events: none; animation: starpulse 1.4s ease-in-out infinite; }
+@keyframes starpulse { 50% { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) { .sq.mk-star::after { animation: none; } }
+body.kinder .side .row .btn, body.kinder .mbtns .btn { min-width: 60px; min-height: 60px; font-size: 1.6rem; }
+body.kinder #resign { display: none; }
+body.kinder .bubble .say { width: 48px; height: 48px; font-size: 1.4rem; }
+body.kinder .bubble:has(.say) { padding-right: 64px; }

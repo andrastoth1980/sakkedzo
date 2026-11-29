@@ -70,7 +70,7 @@
     cleanup = [];
     SE.Speak.clear();
     activeGame = null;
-    $$('.overlay:not(.blocker)').forEach(o => o.remove());
+    $$('.overlay:not(.blocker)').forEach(o => { if (o._off) o._off(); o.remove(); });
     view().innerHTML = '';
     window.scrollTo(0, 0);
     fn(...args);
@@ -448,9 +448,11 @@
     if (force || st().settings.speak) SE.Speak.say(plain, SE.lang(), force);
     else SE.Speak.text = plain;      // némítva is megjegyezzük, hogy a visszakapcsolás a látható szöveget mondja
   }
+  let lastBubble = null;
   function setBubble(text, kind) {
     const b = $('#bubble');
     if (!b) return;
+    lastBubble = { text, kind };
     b.className = 'bubble ' + (kind || '');
     b.innerHTML = SE.figs(SE.kidText(text));
     if (SE.Speak.supported && text) {
@@ -647,7 +649,7 @@
           cls: 'warn', title: T('🦉 Állj meg egy pillanatra!'), dismiss: false,
           body: `${fastNote}<p>${esc(text)}</p>${ex.replySan ? `<p class="small muted">${T('Az ellenfél erre ezt léphetné: <b>{move}</b> (piros nyíl)', { move: esc(ex.replySan) })}</p>` : ''}`,
           buttons: [
-            { label: T('Inkább mást lépek'), cls: 'good', onClick: () => {
+            kbtn(T('Inkább mást lépek'), '↩️', { cls: 'good', onClick: () => {
               g.records.push({ ply: g.moves.length, kind: 'saved', text: T('Meghallgattad a baglyot, és nem léptél bele a csapdába: {text}', { text }), played: pos.uci(m) });
               st().stats.saved++;
               savedMoveXP(g);
@@ -656,8 +658,8 @@
               g.board.render();
               g.board.interactive = true;
               setBubble(T('Jó döntés! Keress egy biztonságos lépést. 👍'), 'good');
-            } },
-            { label: T('Mégis ezt lépem'), cls: 'secondary', onClick: () => { g.board.clearMarks(); commit(g, m, cls, ex); } }
+            } }),
+            kbtn(T('Mégis ezt lépem'), '➡️', { cls: 'secondary', onClick: () => { g.board.clearMarks(); commit(g, m, cls, ex); } })
           ]
         });
         mark();
@@ -666,8 +668,8 @@
           cls: 'ask', title: T('🦉 Biztos?'), dismiss: false,
           body: fastNote + ('<p>' + T('Nézd meg még egyszer: <b>minden bábud védve van</b>? Mit tud erre lépni az ellenfél?') + '</p>'),
           buttons: [
-            { label: T('Átgondolom'), cls: 'good', onClick: () => { g.rethinkPly = g.moves.length; persist(g); g.board.interactive = true; g.board.render(); setBubble(T('Gondold át nyugodtan. 🦉'), 'tip'); } },
-            { label: T('Igen, biztos'), cls: 'secondary', onClick: () => commit(g, m, cls, ex) }
+            kbtn(T('Átgondolom'), '↩️', { cls: 'good', onClick: () => { g.rethinkPly = g.moves.length; persist(g); g.board.interactive = true; g.board.render(); setBubble(T('Gondold át nyugodtan. 🦉'), 'tip'); } }),
+            kbtn(T('Igen, biztos'), '➡️', { cls: 'secondary', onClick: () => commit(g, m, cls, ex) })
           ]
         });
       }
@@ -1041,7 +1043,7 @@
       // fázis
       // az A/B fokozatban a bagoly minden beavatkozása hibának számít (különben a bagoly „menti meg” a fokozást)
       const errors = (g.phase === 'A' || g.phase === 'B') ? Math.max(blunders, (g.warned || 0) + (g.undone || 0)) : blunders;
-      if (kidMoves >= 8 && s.settings.autoPhase && g.mode === 'train') phaseMsg += updatePhase(errors);
+      if (kidMoves >= 8 && s.settings.autoPhase && g.mode === 'train' && !kinder()) phaseMsg += updatePhase(errors);
       SE.touchDaily().games++;
       if (g.training && trainingAdvance(2, true)) phaseMsg += T('A mai edzés kész! 🏆') + ' ';
     }
@@ -1053,6 +1055,7 @@
       endgameId: g.endgameId, lessonId: g.lessonId || null, success: !!status.success, reviewed: false, practiced: false
     };
     s.history.push(hist);
+    if (kinder() && g.mode === 'train' && finished) s.kinder.stars += res === 'win' ? 3 : 2;
     if (s.history.length > 40) s.history = s.history.slice(-40);
     if (ownSlot) s.currentGame = null;
     save();
@@ -1070,15 +1073,19 @@
     const flagText = status.flagged === g.kidColor ? T('Lejárt az időd.') : T('Lejárt az ellenfél ideje.');
     const reason = status.reason === 'flag' ? flagText : status.reason === 'flagdraw' ?
       flagText + ' ' + T('A másik fél nem tud mattot adni, ezért döntetlen.') : T(REASONS[status.reason] || '');
+    const kidEnd = kinder() && g.mode === 'train';
     setTimeout(() => {
       if (activeGame !== g) return;
       modal({
         cls: 'win', title: head[1], dismiss: false,
-        body: `<div class="bigemoji">${head[0]}</div><p>${esc(reason)}</p>
+        body: kidEnd ? `<div class="bigemoji">${head[0]}</div><p>${esc(reason)}</p>` : `<div class="bigemoji">${head[0]}</div><p>${esc(reason)}</p>
           ${g.mode !== 'endgame' && g.mode !== 'pawn' && g.mode !== 'develop' ? `<p>${T('Lógó bábu: <b>{a}</b> · Kihagyott lehetőség: <b>{b}</b>', { a: blunders, b: missed })}</p>` : ''}
           ${xp.length ? `<ul class="xplist">${xp.map(([n, r]) => `<li><span>${esc(r)}</span><b>+${n} XP</b></li>`).join('')}<li><span><b>${T('Összesen')}</b></span><b>+${total} XP</b></li></ul>` : ''}
           ${phaseMsg ? `<p class="notice">${esc(phaseMsg)}</p>` : ''}`,
-        buttons: g.mode === 'develop' ? [
+        buttons: kidEnd ? [
+          { label: '▶', title: T('Új játék'), cls: 'good big', onClick: () => go(startGame, { mode: 'train', kid: 'w', bot: Math.min(st().rec.bot || 1, 2) }) },
+          { label: '🏠', title: T('Főoldal'), cls: 'secondary big', onClick: () => go(home) }
+        ] : g.mode === 'develop' ? [
           ...(g.trainNext ? [{ label: T('Tovább a játszmához ▶'), cls: 'good', onClick: () => runTraining() }] : []),
           { label: T('🔍 Nézzük át!'), cls: 'accent', onClick: () => go(review, hist) },
           { label: T('🔄 Újra'), cls: 'secondary', onClick: () => go(startGame, { mode: 'develop', kid: Math.random() < 0.5 ? 'w' : 'b', bot: 2, training: g.training && !g.trainNext }) },
@@ -1176,7 +1183,7 @@
       }
       board.setPos(positions[cur], cur > 0 ? movesObj[cur - 1] : null);
       $('#plyinfo').textContent = cur === 0 ? T('Kezdőállás') : T('{n}. lépés: {move}', { n: Math.ceil(cur / 2), move: sans[cur - 1] });
-      $$('.moment').forEach(b => b.classList.toggle('cur', rec && +b.dataset.i === moments.indexOf(rec)));
+      $$('.moment').forEach(b => b.classList.toggle('cur', !!rec && +b.dataset.i === moments.indexOf(rec)));
     };
     const box = $('#moments');
     if (exercise) {
@@ -1387,7 +1394,8 @@
     cleanup.push(() => board.destroy());
     board.orient = kid;
     const COLS = ['blue', 'orange', 'purple'], LET = ['A', 'B', 'C'];
-    const order = [0, 1, 2].sort(() => Math.random() - 0.5);
+    const order = [0, 1, 2];
+    for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
     const arrows = only => {
       board.clearMarks();
       order.forEach((k, j) => { const m = pos.moveFromUci(Q.opts[k].u); if (only == null || only === j) board.arrow(m.from, m.to, COLS[j]); });
@@ -1443,11 +1451,11 @@
     const body = `<div class="bigemoji">${step.icon}</div><p>${T('{a}/{b} kérdésre elsőre jól válaszoltál.', { a: acc.firstTry, b: step.quiz.length })}</p>`;
     if (o.training) {
       trainingAdvance(1, true);
-      modal({ cls: 'win', title: T('Lecke kész! 🎓'), body, buttons: [{ label: T('Tovább a játszmához ▶'), onClick: () => runTraining() }] });
+      modal({ cls: 'win', title: T('Lecke kész! 🎓'), body, dismiss: false, buttons: [{ label: T('Tovább a játszmához ▶'), onClick: () => runTraining() }] });
       return;
     }
     const extra = step.after === 'csaba' ? [{ label: T('🃏 Játssz Csalafinta Csaba ellen!'), cls: 'accent', onClick: () => go(gameSetup, { preBot: 6 }) }] : [];
-    modal({ cls: 'win', title: T('Lecke kész! 🎓'), body, buttons: extra.concat([{ label: T('Tovább az iskolában ▶'), onClick: () => go(schoolView) }]) });
+    modal({ cls: 'win', title: T('Lecke kész! 🎓'), body, dismiss: false, buttons: extra.concat([{ label: T('Tovább az iskolában ▶'), onClick: () => go(schoolView) }]) });
   }
 
   function schoolLines() {
@@ -1691,6 +1699,7 @@
   const kinder = () => st().settings.mode === 'kinder';
   /* Óvodás módban a gombon csak az emoji látszik (a teljes szöveg a gomb címkéje marad). */
   const kl = s => (kinder() ? String(s).split(' ')[0] : s);
+  const kbtn = (label, emoji, o) => (kinder() ? Object.assign({}, o, { label: emoji, title: label }) : Object.assign({}, o, { label }));
   const kt = s => ` title="${esc(s)}" aria-label="${esc(s)}"`;
   function setMode(mode) {
     const s = st(), was = kinder(), next = mode === 'kinder';
@@ -1712,7 +1721,7 @@
     setBubble(T('Szia, {name}! Mivel játszunk? 👆', { name }), '');
     const tiles = [{ ico: SE.pieceHtml(2), t: T('Lépésiskola'), fn: () => go(kinderMoves), big: true }];
     for (const k of ['ingyen', 'mentsd', 'matt1']) tiles.push({ ico: THEMES[k].icon, t: T(THEMES[k].name), fn: () => go(puzzleRun, k, {}) });
-    if (s.currentGame) tiles.push({ ico: '▶️', t: T('Folytatás'), fn: () => go(startGame, { resume: s.currentGame }), big: true });
+    if (s.currentGame && s.currentGame.mode === 'train') tiles.push({ ico: '▶️', t: T('Folytatás'), fn: () => go(startGame, { resume: s.currentGame }), big: true });
     else tiles.push({ ico: '♟️', t: T('Játék a gép ellen'), fn: () => go(startGame, { mode: 'train', kid: 'w', bot: Math.min(s.rec.bot || 1, 2) }) });
     tiles.push({ ico: '👨‍👩‍👧', t: T('Szülőknek'), fn: () => parentGate() });
     const box = $('#tiles');
@@ -1772,7 +1781,7 @@
       const stp = steps[i];
       stp.pos = new Position(stp.fen);
       board.clearMarks();
-      board.mark(sq(stp.goal), stp.capture ? 'danger' : 'target');
+      board.mark(sq(stp.goal), stp.capture ? 'danger' : 'star');
       board.lock = sq(stp.from);
       board.setPos(stp.pos, null);
       board.interactive = true;
@@ -1914,6 +1923,7 @@
       if (opts.training) trainingState().puzzles++;
     }
     if (opts.practice) delete s.reviewPractice[opts.practice];
+    if (kinder()) s.kinder.stars++;
     save();
     const xp = prev ? 2 : first ? 15 : revealed ? 3 : 10;
     addXP(xp, prev ? T('Ismétlés') : first ? T('Elsőre megoldottad!') : T('Megoldottad!'));
@@ -2090,7 +2100,7 @@
           pos.undo();
         }
         board.setPos(pos, null);
-        if (wrong >= 2 && hintLevel < wrong) { showHint(); const b = $('#bubble'); b.innerHTML = esc(why) + '<br>' + b.innerHTML; }
+        if (wrong >= 2 && hintLevel < wrong) { showHint(); setBubble(esc(why) + '<br>' + (lastBubble ? lastBubble.text : ''), lastBubble ? lastBubble.kind : 'tip'); }
         else setBubble(esc(why), 'tip');
       }
     };
@@ -2246,10 +2256,11 @@
       s.settings.tournamentDate = $('#f-date').value;
       s.settings.clock = $('#f-clock').value;
       s.settings.sound = $('#f-sound').value === '1';
-      s.settings.speak = $('#f-speak').value === '1';
-      if (($('#f-mode').value === 'kinder') !== kinder()) setMode($('#f-mode').value);   // az óvodás mód bekapcsolja a felolvasást
+      const wantKinder = $('#f-mode').value === 'kinder';
+      if (wantKinder !== kinder()) setMode(wantKinder ? 'kinder' : 'school');   // a módváltás maga állítja a felolvasást (óvodásnál be, iskolásnál a korábbi)
+      else s.settings.speak = $('#f-speak').value === '1';
       if (!s.settings.speak) SE.Speak.stop();
-      s.settings.notation = $('#f-notation').value === 'standard' ? 'standard' : 'simple';
+      s.settings.notation = kinder() || $('#f-notation').value !== 'standard' ? 'simple' : 'standard';
       SE.setNotation(s.settings.notation);
       s.settings.autoPhase = $('#f-auto').value === '1';
       s.settings.pin = $('#f-pin').value.trim().slice(0, 12);

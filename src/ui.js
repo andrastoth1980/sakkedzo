@@ -270,11 +270,13 @@
       const bt = document.createElement('button');
       bt.className = 'btn ' + (b.cls || '');
       bt.innerHTML = b.label;
+      if (b.title) { bt.title = b.title; bt.setAttribute('aria-label', b.title); }
       bt.onclick = () => { if (b.onClick) b.onClick(); if (!b.keep) close(); };
       box.appendChild(bt);
     });
     const onKey = e => { if (e.key === 'Escape' && o.dismiss !== false) { close(); if (o.onDismiss) o.onDismiss(); } };
     document.addEventListener('keydown', onKey);
+    ov._off = () => document.removeEventListener('keydown', onKey);
     document.body.appendChild(ov);
     if (SE.onModal) { try { SE.onModal(ov); } catch (e) { /* */ } }
     if (/\bwin\b/.test(o.cls || '')) confetti(ov);
@@ -519,10 +521,13 @@
       wrap.addEventListener('pointerdown', this._down);
       window.addEventListener('pointermove', this._mv);
       window.addEventListener('pointerup', this._up);
+      this._cancel = e => { const d = this.drag; if (!d || (e && e.pointerId !== d.id)) return; this.drag = null; if (d.ghost) d.ghost.remove(); this.render(); };
+      window.addEventListener('pointercancel', this._cancel);
     }
     destroy() {
       window.removeEventListener('pointermove', this._mv);
       window.removeEventListener('pointerup', this._up);
+      window.removeEventListener('pointercancel', this._cancel);
       if (this.ro) this.ro.disconnect();
       if (this.cancelPromotion) this.cancelPromotion();
       if (this.drag && this.drag.ghost) this.drag.ghost.remove();
@@ -586,6 +591,8 @@
       return this.interactive && p && colorOf(p) === this.pos.turn && this.pos.turn === this.kidColor;
     }
     down(e) {
+      if (e.isPrimary === false) return;   // a második ujjat nem vesszük figyelembe
+      if (this.drag) { const had = !!this.drag.ghost; if (had) this.drag.ghost.remove(); this.drag = null; if (had) this.render(); }
       if ((!this.interactive && !this.onSquare) || !this.pos) return;
       const cell = e.target.closest('.sq');
       if (!cell) return;
@@ -599,14 +606,14 @@
         this.sel = s;
         if (this.touchMove && has && this.lock !== s) { this.lock = s; if (this.onLock) this.onLock(s); }
         this.render();
-        this.drag = { s, x: e.clientX, y: e.clientY, ghost: null };
+        this.drag = { s, x: e.clientX, y: e.clientY, ghost: null, id: e.pointerId };
         return;
       }
       if (this.lock < 0 && this.sel >= 0) { this.sel = -1; this.render(); }
     }
     move(e) {
       const d = this.drag;
-      if (!d) return;
+      if (!d || e.pointerId !== d.id) return;
       const sz = this.cells[0].getBoundingClientRect().width;
       if (!d.ghost) {
         if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
@@ -623,7 +630,7 @@
     }
     up(e) {
       const d = this.drag;
-      if (!d) return;
+      if (!d || e.pointerId !== d.id) return;
       this.drag = null;
       if (!d.ghost) return;
       d.ghost.remove();
