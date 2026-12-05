@@ -20,11 +20,11 @@
       streak: { count: 0, last: '', jokerWeek: '' },
       training: { date: '', step: 0, puzzles: 0 },
       reviewPractice: {},
-      kinder: { stars: 0, moves: {}, speakWas: false },
+      kinder: { stars: 0, moves: {}, speakWas: false, skill: 5 },
       school: {},
       levelWins: {},
-      rec: { bot: 1, w: 0, l: 0 },
-      settings: { sound: true, speak: false, ritual: true, tournamentDate: '', rewards: {}, clock: '15+5', pin: '', childName: '', autoPhase: true, notation: 'simple', lang: '', mode: 'school' },
+      rec: { bot: 1, w: 0, l: 0, skill: -1 },
+      settings: { sound: true, speak: false, ritual: true, autoLevel: true, tournamentDate: '', rewards: {}, clock: '15+5', pin: '', childName: '', autoPhase: true, notation: 'simple', lang: '', mode: 'school' },
       currentGame: null,
       seen: {},
       lastExport: ''
@@ -76,6 +76,9 @@
     for (const k of Object.keys(st.school)) if (!isObj(st.school[k])) delete st.school[k];
     if (!['A', 'B', 'C', 'D'].includes(st.phase)) st.phase = 'A';
     st.rec.bot = Number.isInteger(st.rec.bot) ? Math.min(5, Math.max(1, st.rec.bot)) : 1;
+    if (st.rec.skill < 0) st.rec.skill = 10 + (st.rec.bot - 1) * 20;   // régi mentés: az ajánlott szintből indulunk
+    st.rec.skill = Math.min(100, Math.max(0, st.rec.skill));
+    st.kinder.skill = Math.min(45, Math.max(0, st.kinder.skill));
     if (!/^(0|\d{1,3}\+\d{1,3})$/.test(st.settings.clock)) st.settings.clock = '15+5';
     for (const r of Object.keys(st.settings.rewards)) if (typeof st.settings.rewards[r] !== 'string') delete st.settings.rewards[r];
     return st;
@@ -88,7 +91,7 @@
     numOk(h.id) && numOk(h.blunders) && (h.missed === undefined || numOk(h.missed)) && fenOk(h.startFen);
   const gameOk = g => isObj(g) && movesOk(g.moves) && ['train', 'tournament', 'endgame', 'pawn', 'develop'].includes(g.mode) &&
     (g.phase === undefined || ['A', 'B', 'C', 'D'].includes(g.phase)) && (g.records === undefined || recsOk(g.records)) &&
-    (g.bagShown === undefined || numOk(g.bagShown)) && ['clockMs', 'botClockMs', 'clockInc', 'moveXp', 'savedXp', 'patient', 'warned', 'undone', 'hintsUsed', 'takebacks'].every(k => g[k] === undefined || g[k] === null || numOk(g[k])) && fenOk(g.startFen === undefined ? START_FEN : g.startFen) && (g.kid === 'w' || g.kid === 'b') &&
+    (g.bagShown === undefined || numOk(g.bagShown)) && (g.autoKind === undefined || g.autoKind === null || g.autoKind === 'kinder' || g.autoKind === 'rec') && ['clockMs', 'botClockMs', 'clockInc', 'moveXp', 'savedXp', 'patient', 'warned', 'undone', 'hintsUsed', 'takebacks'].every(k => g[k] === undefined || g[k] === null || numOk(g[k])) && fenOk(g.startFen === undefined ? START_FEN : g.startFen) && (g.kid === 'w' || g.kid === 'b') &&
     Number.isInteger(g.bot) && g.bot >= 1 && g.bot <= 6;
   function validSave(o) {
     if (!isObj(o) || o.v !== 1 || typeof o.xp !== 'number' || !isFinite(o.xp)) return false;

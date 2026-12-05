@@ -17,6 +17,23 @@
     { id: 6, name: N('Csalafinta Csaba'), emoji: '🃏', desc: N('Furcsa, trükkös megnyitásokkal próbálkozik (korai vezér, szélső gyalog). Büntesd meg!'), cfg: { depth: 2, noise: 50 }, book: 0, level: 2, trick: true }
   ];
   const BOT_ORDER = [1, 2, 6, 3, 4, 5];
+  /* Automatikus nehézség: a gép ereje 0–100 skálán folytonosan igazodik a gyerekhez (játszmák között és játék közben is). */
+  const botForSkill = sk => Math.max(1, Math.min(5, Math.round((sk - 10) / 20) + 1));   // a legközelebbi „személy” neve és képe
+  const skillOf = g => (g.autoKind === 'kinder' ? st().kinder.skill : st().rec.skill);
+  function skillNow(g) {
+    // játék közben: ha a gyerek jóval előnyben van, a gép egy kicsit erősebben, ha hátrányban, gyengébben játszik
+    const bal = SE.materialBalance(g.pos, g.kidColor);
+    const adj = Math.max(-20, Math.min(15, bal * 4));
+    return Math.max(0, Math.min(g.autoKind === 'kinder' ? 45 : 100, skillOf(g) + adj));
+  }
+  function updateSkill(g, res, blunders, status) {
+    const s = st(), kd = g.autoKind === 'kinder';
+    const d = res === 'win' ? 6 + (blunders === 0 ? 3 : 0) : res === 'draw' ? 1 : (status.reason === 'resign' ? -3 : -7 - (blunders >= 3 ? 3 : 0));
+    const rec = kd ? s.kinder : s.rec, before = Math.round(rec.skill);
+    rec.skill = Math.max(0, Math.min(kd ? 45 : 100, rec.skill + d));
+    if (!kd) s.rec.bot = botForSkill(s.rec.skill);
+    return T('🎚️ A gép szintje: {a} → {b}', { a: before, b: Math.round(rec.skill) }) + ' ';
+  }
   const PHASES = {
     A: { name: N('Segítő mód'), short: N('Segítő'), desc: N('A bagoly szól, ha veszélyben van egy bábud, és megmutatja, miért.') },
     B: { name: N('Kérdező mód'), short: N('Kérdező'), desc: N('A bagoly néha megkérdez valamit. A veszélyt te keresed meg.') },
@@ -242,7 +259,7 @@
     opts = opts || {};
     const s = st();
     const rec = s.rec.bot || 1;
-    let color = 'r', bot = opts.preBot || rec, mode = 'train';
+    let color = 'r', bot = (s.settings.autoLevel !== false && !opts.preBot) ? 'auto' : (opts.preBot || rec), mode = 'train';
     const clock = s.settings.clock || '15+5';
     view().appendChild(back());
     const c = document.createElement('div');
@@ -263,6 +280,14 @@
       <div class="section"><button class="btn accent big" id="start">${T('Indulhat a játszma! ▶')}</button></div>`;
     view().appendChild(c);
     const botBox = $('#bots');
+    {
+      const el = document.createElement('button');
+      el.className = 'tile' + (bot === 'auto' ? ' sel' : '');
+      el.dataset.b = 'auto';
+      el.innerHTML = `<span class="ico">🎚️</span><span class="t">${T('Automatikus')}</span><span class="d">${T('A gép ereje magától igazodik hozzád: ha nyersz, erősebb lesz, ha veszítesz, gyengébb. Játék közben is egy kicsit.')}</span>
+        <span><span class="tag green">${T('Ajánlott')}</span> <span class="tag blue">${T('Szint: {n}/100', { n: Math.round(s.rec.skill) })}</span></span>`;
+      botBox.appendChild(el);
+    }
     for (const i of BOT_ORDER) {
       const b = BOTS[i];
       const wins = s.levelWins[i] || 0;
@@ -275,11 +300,11 @@
     }
     const pick = (box, attr, cb) => $$('button', box).forEach(b => b.onclick = () => { $$('button', box).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); cb(b.dataset[attr]); });
     pick($('#colors'), 'c', v => color = v);
-    pick(botBox, 'b', v => bot = +v);
+    pick(botBox, 'b', v => bot = v === 'auto' ? 'auto' : +v);
     pick($('#modes'), 'm', v => mode = v);
     $('#start').onclick = () => {
       const kid = color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : color;
-      const begin = () => go(startGame, { mode, kid, bot, training: !!opts.training });
+      const begin = () => go(startGame, bot === 'auto' ? { mode, kid, bot: botForSkill(st().rec.skill), auto: true, training: !!opts.training } : { mode, kid, bot, training: !!opts.training });
       if (st().currentGame) modal({ cls: 'ask', title: T('Van egy félbehagyott játszmád'), body: ('<p>' + T('Ha újat kezdesz, a félbehagyott játszma elvész. Mit szeretnél?') + '</p>'),
         buttons: [{ label: T('Folytatom a régit'), cls: 'good', onClick: () => go(startGame, { resume: st().currentGame }) }, { label: T('Új játszma'), cls: 'secondary', onClick: begin }] });
       else begin();
@@ -302,6 +327,7 @@
         startFen: cfg.startFen || SE.START_FEN, moves: [], records: [],
         phase: tour ? 'D' : ((cfg.mode === 'endgame' || cfg.mode === 'pawn' || cfg.mode === 'develop') ? (st().phase === 'D' ? 'C' : st().phase) : st().phase),
         hintsUsed: 0, takebacks: 0, endgameId: cfg.endgameId || null, lessonId: cfg.lessonId || null, training: !!cfg.training,
+        auto: !!cfg.auto, autoKind: cfg.auto ? (kinder() ? 'kinder' : 'rec') : null,
         clockMs: ck ? ck.ms : null, botClockMs: ck ? ck.ms : null, clockInc: ck ? ck.inc : 0
       };
     }
@@ -360,7 +386,7 @@
       awaitingClock: !!g.awaitingClock, moveXp: g.moveXp || 0,
       warned: g.warned || 0, warnedPly: g.warnedPly, undone: g.undone || 0, xpPlies: g.xpPlies || [], savedXp: g.savedXp || 0, savedXpPly: g.savedXpPly,
       reminded: g.reminded || [], askedPositions: g.askedPositions || [], assistedPly: g.assistedPly, rethinkPly: g.rethinkPly,
-      lockSq: g.lockSq, lockPly: g.lockPly, patient: g.patient || 0, patientHinted: !!g.patientHinted,
+      lockSq: g.lockSq, lockPly: g.lockPly, patient: g.patient || 0, patientHinted: !!g.patientHinted, auto: !!g.auto, autoKind: g.autoKind || null,
       trick: g.trick || null, devNoted: !!g.devNoted, oppDev: !!g.oppDev, planEndNoted: !!g.planEndNoted
     };
     return save();
@@ -376,7 +402,7 @@
       <div class="game">
         <div><div class="boardhost" id="bh"></div></div>
         <div class="side">
-          <div class="card opp"><span class="av">${opp.emoji}</span><div><div class="nm">${esc(T(opp.name))}</div>
+          <div class="card opp"><span class="av">${opp.emoji}</span><div><div class="nm">${esc(T(opp.name))}${g.auto ? ` <span class="tag blue" id="lvl" title="${esc(T('Automatikus nehézség'))}">🎚️ ${Math.round(skillNow(g))}</span>` : ''}</div>
             <div class="thinking" id="think"></div><div class="bag" id="bag" role="img" hidden></div></div>
             <div class="right"><span class="tag blue phasebadge">${isEnd ? esc(T(eg.name)) : g.mode === 'develop' ? T('⭐ Fejlődési verseny') : esc(T(PHASES[ph].name))}</span></div></div>
           ${tour ? `<div class="card row tournament-clock">
@@ -1131,6 +1157,8 @@
     if (timed) g.clockStart = now;
     const opp = (g.mode === 'endgame' || g.mode === 'pawn') ? T('A gép') : T(BOTS[g.bot].name);
     $('#think').textContent = T('{name} gondolkodik…', { name: opp });
+    const lv = $('#lvl');
+    if (lv && g.auto) lv.textContent = '🎚️ ' + Math.round(skillNow(g));
     if (g.mode === 'tournament') setBubble(T('Az ellenfél jön.'), '');
     renderClocks(g);
     setTimeout(() => {
@@ -1142,7 +1170,8 @@
       if (!m && g.trick) m = trickMove(g);
       if (!m && g.mode === 'pawn') m = SE.KPK.bestMove(g.pos, null, g.reps);
       if (!m) {
-        const cfg = timed ? { ...g.botCfg, timeMs: Math.max(1, Math.min(g.botCfg.timeMs || 1500, clockLeft(g, false))) } : g.botCfg;
+        const base = g.auto ? SE.skillCfg(skillNow(g)) : g.botCfg;
+        const cfg = timed ? { ...base, timeMs: Math.max(1, Math.min(base.timeMs || 1500, clockLeft(g, false))) } : base;
         const r = SE.think(g.pos, cfg);
         m = r && r.move;
       }
@@ -1308,7 +1337,8 @@
       if (g.opening.developedAt10 === 4) xp.push([15, T('Minden huszár és futó kint a 10. lépésig')]);
       // ajánlott ellenfél
       const rec = s.rec;
-      if (g.bot <= 5 && g.bot >= rec.bot) {
+      if (g.auto) phaseMsg += updateSkill(g, res, blunders, status);
+      else if (g.bot <= 5 && g.bot >= rec.bot) {
         if (res === 'win') { rec.w++; rec.l = 0; if (rec.w >= 2 && rec.bot < 5) { rec.bot++; rec.w = 0; phaseMsg += T('Ügyes vagy! Mostantól {name} az ajánlott ellenfél.', { name: T(BOTS[rec.bot].name) }) + ' '; } }
         else if (res === 'loss' && g.bot === rec.bot) { rec.l++; rec.w = 0; if (rec.l >= 3 && rec.bot > 1) { rec.bot--; rec.l = 0; } }
       }
@@ -1361,7 +1391,7 @@
           ${phaseMsg ? `<p class="notice">${esc(phaseMsg)}</p>` : ''}`,
         buttons: kidEnd ? [
           ...retryBtn,
-          { label: '▶', title: T('Új játék'), cls: 'good big', onClick: () => go(startGame, { mode: 'train', kid: 'w', bot: Math.min(st().rec.bot || 1, 2) }) },
+          { label: '▶', title: T('Új játék'), cls: 'good big', onClick: () => go(startGame, { mode: 'train', kid: 'w', bot: botForSkill(st().kinder.skill), auto: true }) },
           { label: '🏠', title: T('Főoldal'), cls: 'secondary big', onClick: () => go(home) }
         ] : g.mode === 'develop' ? [
           ...(g.trainNext ? [{ label: T('Tovább a játszmához ▶'), cls: 'good', onClick: () => runTraining() }] : []),
@@ -2027,7 +2057,7 @@
     const tiles = [{ ico: SE.pieceHtml(2), t: T('Lépésiskola'), fn: () => go(kinderMoves), big: true }];
     for (const k of ['ingyen', 'mentsd', 'matt1']) tiles.push({ ico: THEMES[k].icon, t: T(THEMES[k].name), fn: () => go(puzzleRun, k, {}) });
     if (s.currentGame && s.currentGame.mode === 'train') tiles.push({ ico: '▶️', t: T('Folytatás'), fn: () => go(startGame, { resume: s.currentGame }), big: true });
-    else tiles.push({ ico: '♟️', t: T('Játék a gép ellen'), fn: () => go(startGame, { mode: 'train', kid: 'w', bot: Math.min(s.rec.bot || 1, 2) }) });
+    else tiles.push({ ico: '♟️', t: T('Játék a gép ellen'), fn: () => go(startGame, { mode: 'train', kid: 'w', bot: botForSkill(s.kinder.skill), auto: true }) });
     tiles.push({ ico: '👨‍👩‍👧', t: T('Szülőknek'), fn: () => parentGate() });
     const box = $('#tiles');
     for (const t of tiles) {
@@ -2639,6 +2669,7 @@
           <p>${T('Feladványok: <b>{p}</b> (elsőre: {f}) · Ingyen bábu: {a}, Mentsd meg: {b}, Villa: {c}, Matt: {d}', { p: s.stats.puzzles, f: s.stats.puzzlesFirst, a: s.stats.byTheme.ingyen, b: s.stats.byTheme.mentsd, c: s.stats.byTheme.villa, d: s.stats.byTheme.matt1 })}</p>
           <p>${T('Magától észrevett veszély az új játszmákban: <b>{a}</b>× · Figyelmeztetésre mást lépett: {b}×', { a: s.stats.unassistedSaves, b: s.stats.saved })}</p>
           <p>${T('⏳ Türelem-csillag (legalább {s} mp-ig nézte a táblát, és jól lépett): <b>{n}</b>', { s: PATIENCE_MS / 1000, n: s.stats.patient || 0 })}</p>
+          <p>${T('🎚️ Automatikus gépszint: <b>{n}</b>/100', { n: Math.round(s.rec.skill) })}</p>
           <p>${T('XP: <b>{xp}</b> · Szint: {level} · Sorozat: {n} nap', { xp: s.xp, level: esc(T(SE.LEVELS[SE.levelIndex(s.xp)].name)), n: SE.streakNow() })}</p></div>
       </div>
       <h3 class="section">${T('Hibák játszmánként')}</h3>
@@ -2662,6 +2693,7 @@
         <label for="f-mode">${T('Mód')}</label><select id="f-mode"><option value="school" ${kinder() ? '' : 'selected'}>${T('Iskolás')}</option><option value="kinder" ${kinder() ? 'selected' : ''}>${T('Óvodás (olvasás nélkül)')}</option></select>
         <label for="f-speak">${T('Felolvasás')}</label><select id="f-speak"><option value="1" ${s.settings.speak ? 'selected' : ''}>${T('be')}</option><option value="0" ${s.settings.speak ? '' : 'selected'}>${T('ki')}</option></select>
         <span></span>${SE.Speak.supported ? `<button type="button" class="btn small secondary" id="voicehelp">${T('Nincs hang?')}</button>` : '<span></span>'}
+        <label for="f-autolevel">${T('Automatikus nehézség')}</label><select id="f-autolevel"><option value="1" ${s.settings.autoLevel !== false ? 'selected' : ''}>${T('be')}</option><option value="0" ${s.settings.autoLevel !== false ? '' : 'selected'}>${T('ki')}</option></select>
         <label for="f-ritual">${T('Kéz az ölbe, szem a táblán')}</label><select id="f-ritual"><option value="1" ${s.settings.ritual !== false ? 'selected' : ''}>${T('be')}</option><option value="0" ${s.settings.ritual !== false ? '' : 'selected'}>${T('ki')}</option></select>
         <label for="f-phase">${T('Bagoly-segítség')}</label><select id="f-phase">${PHASE_ORDER.map(p => `<option value="${p}" ${s.phase === p ? 'selected' : ''}>${T(PHASES[p].name)}</option>`).join('')}</select>
         <label for="f-auto">${T('Automatikus fokozás')}</label><select id="f-auto"><option value="1" ${s.settings.autoPhase ? 'selected' : ''}>${T('igen (ajánlott)')}</option><option value="0" ${s.settings.autoPhase ? '' : 'selected'}>${T('nem')}</option></select>
@@ -2691,6 +2723,7 @@
       SE.setNotation(s.settings.notation);
       s.settings.autoPhase = $('#f-auto').value === '1';
       s.settings.ritual = $('#f-ritual').value === '1';
+      s.settings.autoLevel = $('#f-autolevel').value === '1';
       s.settings.pin = $('#f-pin').value.trim().slice(0, 12);
       const ph = $('#f-phase').value;
       if (ph !== s.phase) { s.phase = ph; s.phaseStats = { games: 0, good: 0, bad: 0 }; }

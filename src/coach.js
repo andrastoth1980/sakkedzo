@@ -585,8 +585,47 @@
     return bag;
   }
 
+  /* Automatikus nehézség: a 0–100 „erősség” folytonosan átmenet a gép 5 előre vett szintje között.
+     A kulcspontok a szintek (Kázmér ≈ 10, Olga ≈ 30, Ottó ≈ 50, Rita ≈ 70, Miklós ≈ 90); köztük a zaj és a véletlen lépések
+     folyamatosan változnak, a keresési mélység pedig lépésenként valószínűséggel lép a következő értékre. */
+  const SKILL_ANCHORS = [
+    [0, { depth: 1, noise: 160, randomChance: 0.3, timeMs: 400 }],
+    [10, { depth: 1, noise: 120, randomChance: 0.2, timeMs: 500 }],
+    [30, { depth: 2, noise: 70, randomChance: 0, timeMs: 800 }],
+    [50, { depth: 3, noise: 30, randomChance: 0, timeMs: 2500 }],
+    [70, { depth: 4, noise: 0, randomChance: 0, timeMs: 1500 }],
+    [90, { depth: 6, noise: 0, randomChance: 0, timeMs: 2200 }],
+    [100, { depth: 6, noise: 0, randomChance: 0, timeMs: 2500 }]
+  ];
+  function skillCfg(skill, rng) {
+    rng = rng || Math.random;
+    const s = Math.max(0, Math.min(100, Number(skill) || 0));
+    let i = 0;
+    while (i < SKILL_ANCHORS.length - 2 && s > SKILL_ANCHORS[i + 1][0]) i++;
+    const [s0, a] = SKILL_ANCHORS[i], [s1, b] = SKILL_ANCHORS[i + 1];
+    const f = (s - s0) / (s1 - s0);
+    const lerp = k => a[k] + (b[k] - a[k]) * f;
+    const cfg = { depth: rng() < f ? b.depth : a.depth, noise: Math.round(lerp('noise')), timeMs: Math.round(lerp('timeMs')) };
+    const rc = lerp('randomChance');
+    if (rc > 0.005) cfg.randomChance = +rc.toFixed(3);
+    if (s < 20) cfg.useQ = false;
+    return cfg;
+  }
+  /* Anyagi különbség (gyalog-egységben) a `color` fél szemszögéből: pozitív, ha ő áll jobban. */
+  function materialBalance(pos, color) {
+    const V = [0, 1, 3, 3, 5, 9, 0];
+    let sum = 0;
+    for (let s = 0; s < 128; s++) {
+      if (s & 0x88) { s += 7; continue; }
+      const p = pos.board[s];
+      if (!p) continue;
+      sum += (colorOf(p) === color ? 1 : -1) * V[typeOf(p)];
+    }
+    return sum;
+  }
+
   Object.assign(EXP, {
-    freeLosses, askCheck, ritualDue, threatMove, patientMove, SEEV, NAMES, art, Art, sqp, pieceMsg, pieceMsgKeys, see, threats, backRankMate, isBackRankMated, findMate, mateThreat, threatsAgainst, isMateMove, mateInOne, forkTargets,
+    skillCfg, materialBalance, freeLosses, askCheck, ritualDue, threatMove, patientMove, SEEV, NAMES, art, Art, sqp, pieceMsg, pieceMsgKeys, see, threats, backRankMate, isBackRankMated, findMate, mateThreat, threatsAgainst, isMateMove, mateInOne, forkTargets,
     analyzeTurn, exactValue, classifyMove, explainBlunder, explainText, missedText,
     undevelopedMinors, newOpeningCtx, openingFeedback, hintFor, TIPS, pieceSafeAfter, castleOption, developmentStar,
     selfCheckDue, isUnassisted, cleanGameBonus, reviewDanger, openingMistakes,

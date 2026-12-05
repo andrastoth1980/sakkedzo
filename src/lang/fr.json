@@ -1045,5 +1045,11 @@
  "Jól látod, most nincs veszély! 👍 Gondold végig a lépésed.": "Tu as raison, il n’y a pas de danger pour l’instant ! 👍 Réfléchis bien à ton coup.",
  "Most egyik bábud sincs veszélyben. Nyomd meg a 👍 gombot!": "Aucune de tes pièces n’est en danger pour l’instant. Appuie sur le bouton 👍 !",
  "Van veszélyben lévő bábud! Keresd meg! 🔍": "Une de tes pièces est en danger ! Trouve-la ! 🔍",
- "Ezeket vitte el az ellenfél": "Ce que l’adversaire a emporté"
+ "Ezeket vitte el az ellenfél": "Ce que l’adversaire a emporté",
+ "🎚️ A gép szintje: {a} → {b}": "🎚️ Niveau de l’ordinateur : {a} → {b}",
+ "Automatikus nehézség": "Difficulté automatique",
+ "Automatikus": "Automatique",
+ "A gép ereje magától igazodik hozzád: ha nyersz, erősebb lesz, ha veszítesz, gyengébb. Játék közben is egy kicsit.": "L’ordinateur s’adapte tout seul à toi : plus fort quand tu gagnes, plus faible quand tu perds, et un peu aussi pendant la partie.",
+ "Szint: {n}/100": "Niveau : {n}/100",
+ "🎚️ Automatikus gépszint: <b>{n}</b>/100": "🎚️ Niveau automatique de l’ordinateur : <b>{n}</b>/100"
 }
