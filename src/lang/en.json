@@ -1024,5 +1024,10 @@
  "Észrevetted! 👀 Most mentsd meg a bábut!": "You spotted it! 👀 Now save the piece!",
  "Nem ez az. Nézd meg újra, melyik bábut támadja az ellenfél! 🔍": "Not that one. Look again: which piece is the opponent attacking? 🔍",
  "Ezt a bábut támadják. Nézd meg, aztán mentsd meg! 🛟": "This piece is under attack. Have a look, then save it! 🛟",
- "Kéz az ölbe, szem a táblán": "Hands down, eyes on the board"
+ "Kéz az ölbe, szem a táblán": "Hands down, eyes on the board",
+ "Próbáld ki!": "Try it!",
+ "Most te vagy az ellenfél! Keress egy ütést vagy támadást! 🎯": "Now you are the opponent! Find a capture or an attack! 🎯",
+ "Látod? Így üthették volna le! 💥 Most találj ki jobb lépést!": "See? That is how they could have captured it! 💥 Now find a better move!",
+ "Nem ez az. Keress ütést vagy támadást! 🎯": "Not that one. Look for a capture or an attack! 🎯",
+ "Így üthették volna le. Nézd meg! 👀": "This is how they could have captured it. Take a look! 👀"
 }

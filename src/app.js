@@ -408,7 +408,7 @@
     if (tour) $('#pressclock').onclick = () => pressClock(g);
     if ($('#hint')) $('#hint').onclick = () => giveHint(g);
     if ($('#undo')) $('#undo').onclick = () => takeback(g);
-    $('#resign').onclick = () => { g.resignDialog = modal({
+    $('#resign').onclick = () => { dropWarn(g); g.resignDialog = modal({
       cls: 'ask', title: T('Biztosan feladod?'), body: ('<p>' + T('Egy versenyen ne add fel könnyen – az ellenfél is hibázhat! Gyakorlásnál azért újrakezdheted, ha szeretnéd.') + '</p>'),
       buttons: [{ label: T('Inkább játszom tovább'), cls: 'secondary' }, { label: T('Feladom'), cls: 'danger', onClick: () => {
         if (!checkFlag(g)) endGame(g, { over: true, winner: g.kidColor ^ 1, reason: 'resign' });
@@ -418,6 +418,7 @@
       $('#leave').textContent = T('🚪 Kilépés');
       $('#leave').onclick = () => go(g.mode === 'develop' ? schoolView : endgameMenu);
     } else $('#leave').onclick = () => {
+      dropWarn(g);
       const ok = persist(g);
       go(home);
       if (ok) toast(T('A játszma elmentve – a főoldalon folytathatod.'));
@@ -457,7 +458,7 @@
       const q = pos.clone(); q.make(m); q.make(reply);
       const mated = q.inCheck() && q.legalMoves().length === 0;
       const kingSq = typeOf(m.piece) === KING ? m.to : pos.kings[colorOf(m.piece)];
-      steps.push({ from: reply.from, to: reply.to, piece: reply.piece, capture: !!reply.captured && !mated, hit: mated ? kingSq : (reply.captured ? reply.to : null), burst: mated ? '👑💥' : '💥' });
+      steps.push({ from: reply.from, to: reply.to, piece: reply.piece, capture: !!reply.captured, hit: mated ? kingSq : (reply.captured ? reply.to : null), burst: mated ? '👑💥' : '💥' });
     }
     return steps;
   }
@@ -739,7 +740,64 @@
         };
         let warnOpen = true;
         const ply0 = g.moves.length;
-        modal({
+        /* „Most te vagy az ellenfél!”: a gyerek kipróbálhatja a másik oldalt, és maga találja meg az ütést (vagy mattot). A pos-t a végén visszaállítjuk. */
+        let trying = null;
+        const endTry = () => {
+          if (!trying) return;
+          const t = trying;
+          trying = null;
+          clearTimeout(t.timer);
+          g.board.stopDemo();
+          if (g.board.cancelPromotion) g.board.cancelPromotion();   // függő átváltozás-választás ne kerüljön a valódi lépéskezelőhöz
+          g.board.wrap.classList.remove('try');
+          g.board.onMove = t.origMove;
+          g.board.kidColor = t.origKid;
+          g.board.interactive = false;
+          pos.undo();
+          g.board.setPos(pos, g.lastMove);
+          mark();
+        };
+        const startTry = () => {
+          if (trying || !warnOpen || activeGame !== g || g.over) return;
+          g.board.stopDemo();
+          trying = { origMove: g.board.onMove, origKid: g.board.kidColor, timer: null, misses: 0 };
+          pos.make(m);
+          if (pos.halfmove >= 100 || pos.legalMoves().length === 0) { pos.undo(); trying = null; return; }   // döntetlen/matt/patt: nincs mit kipróbálni
+          g.board.wrap.classList.add('try');
+          g.board.clearMarks();
+          g.board.kidColor = pos.turn;
+          g.board.setPos(pos, m);
+          g.board.interactive = true;
+          setBubble(T('Most te vagy az ellenfél! Keress egy ütést vagy támadást! 🎯'), 'tip');
+          g.board.onMove = m2 => {
+            if (!trying || !g.board.interactive) return;
+            g.board.interactive = false;
+            pos.make(m2);
+            const mate = pos.inCheck() && pos.legalMoves().length === 0;
+            pos.undo();
+            let safeCap = false;
+            if (m2.captured && ex.sq != null && m2.to === ex.sq) { pos.make(m2); safeCap = SE.see(pos, m2.to) <= 0; pos.undo(); }   // nem lehet nyereségesen visszaütni
+            const good = mate || pos.uci(m2) === ex.replyUci || safeCap;
+            const done = () => { trying.timer = setTimeout(() => { if (trying) endTry(); }, 2400); };
+            if (good) {
+              g.board.demo([{ from: m2.from, to: m2.to, piece: m2.piece, capture: !!m2.captured, hit: mate ? pos.kings[g.kidColor] : null, burst: mate ? '👑💥' : '💥' }], { pause: 700 });
+              setBubble(T('Látod? Így üthették volna le! 💥 Most találj ki jobb lépést!'), 'good');
+              sound.good();
+              done();
+            } else if (++trying.misses >= 2 && ex.reply) {
+              g.board.demo([{ from: ex.reply.from, to: ex.reply.to, piece: ex.reply.piece, capture: !!ex.reply.captured, burst: '💥' }], { pause: 700 });
+              setBubble(T('Így üthették volna le. Nézd meg! 👀'), 'tip');
+              sound.wrong();
+              done();
+            } else {
+              sound.wrong();
+              setBubble(T('Nem ez az. Keress ütést vagy támadást! 🎯'), 'tip');
+              g.board.setPos(pos, m);
+              g.board.interactive = true;
+            }
+          };
+        };
+        const warnModal = modal({
           cls: 'warn dock', title: T('🦉 Állj meg egy pillanatra!'), dismiss: false,
           body: `${fastNote}<div class="visrow">${visBlunder(g, ex, m)}</div><details class="more"><summary>${T('📖 Elolvasom')}</summary><p>${esc(text)}</p>${ex.replySan ? `<p class="small muted">${T('Az ellenfél erre ezt léphetné: <b>{move}</b> (piros nyíl)', { move: esc(ex.replySan) })}</p>` : ''}</details>`,
           buttons: [
@@ -748,23 +806,26 @@
               st().stats.saved++;
               savedMoveXP(g);
               persist(g);
+              g.cancelWarn = null;
               warnOpen = false;
+              endTry();
               g.board.stopDemo();
               g.board.clearMarks();
               g.board.render();
               g.board.interactive = true;
               setBubble(T('Jó döntés! Keress egy biztonságos lépést. 👍'), 'good');
             } }),
-            kbtn(T('Mégis ezt lépem'), '➡️', { cls: 'secondary', onClick: () => { g.board.clearMarks(); warnOpen = false; g.board.stopDemo(); commit(g, m, cls, ex); } }),
-            ...(ex.reply ? [{ label: '🎬', title: T('Mutasd újra'), cls: 'secondary', keep: true, onClick: () => { if (warnOpen) g.board.demo(demoSteps(pos, m, ex.reply)); } }] : [])
+            kbtn(T('Mégis ezt lépem'), '➡️', { cls: 'secondary', onClick: () => { g.cancelWarn = null; warnOpen = false; endTry(); g.board.clearMarks(); g.board.stopDemo(); commit(g, m, cls, ex); } }),
+            ...(ex.reply ? [{ label: '🎬', title: T('Mutasd újra'), cls: 'secondary', keep: true, onClick: () => { if (warnOpen && !trying) g.board.demo(demoSteps(pos, m, ex.reply)); } }, { label: '🎮', title: T('Próbáld ki!'), cls: 'accent', keep: true, onClick: startTry }] : [])
           ]
         });
         mark();
-        if (ex.reply) setTimeout(() => { if (warnOpen && activeGame === g && !g.over && g.moves.length === ply0 && document.body.contains(g.board.wrap)) g.board.demo(demoSteps(pos, m, ex.reply)); }, 450);
+        g.cancelWarn = () => { g.cancelWarn = null; warnOpen = false; endTry(); g.board.stopDemo(); warnModal.close(); };
+        if (ex.reply) setTimeout(() => { if (warnOpen && !trying && activeGame === g && !g.over && g.moves.length === ply0 && document.body.contains(g.board.wrap)) g.board.demo(demoSteps(pos, m, ex.reply)); }, 450);
       } else {
         modal({
-          cls: 'ask', title: T('🦉 Biztos?'), dismiss: false,
-          body: fastNote + ('<p>' + T('Nézd meg még egyszer: <b>minden bábud védve van</b>? Mit tud erre lépni az ellenfél?') + '</p>'),
+          cls: 'ask dock', title: T('🦉 Biztos?'), dismiss: false,
+          body: `${fastNote}<div class="visrow"><span class="vis">🧐 👀</span></div><details class="more"><summary>${T('📖 Elolvasom')}</summary><p>${T('Nézd meg még egyszer: <b>minden bábud védve van</b>? Mit tud erre lépni az ellenfél?')}</p></details>`,
           buttons: [
             kbtn(T('Átgondolom'), '↩️', { cls: 'good', onClick: () => { g.rethinkPly = g.moves.length; persist(g); g.board.interactive = true; g.board.render(); setBubble(T('Gondold át nyugodtan. 🦉'), 'tip'); } }),
             kbtn(T('Igen, biztos'), '➡️', { cls: 'secondary', onClick: () => commit(g, m, cls, ex) })
@@ -1001,6 +1062,7 @@
   }
 
   function giveHint(g) {
+    dropWarn(g);
     if (g.pos.turn !== g.kidColor || g.over) return;
     if (g.phase === 'B' && g.hintsUsed >= 3) { toast(T('Kérdező módban játszmánként 3 segítség van. Most rajtad a sor! 💪')); return; }
     g.hintsUsed++;
@@ -1031,7 +1093,9 @@
     persist(g);
   }
 
+  function dropWarn(g) { if (g.cancelWarn) g.cancelWarn(); }
   function takeback(g) {
+    dropWarn(g);
     if (g.over || g.pos.turn !== g.kidColor) { toast(T('Várd meg, amíg az ellenfél lép.')); return; }
     // utolsó saját lépésig vissza (és az ellenfél válaszát is)
     let n = g.moves.length;

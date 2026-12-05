@@ -489,11 +489,11 @@
         const arrive = reduced ? 160 : 780;
         after(arrive, () => {
           if (s.gone) addCls(cell(s.to), 'demo-gone');   // a tervezett lépéssel leütött bábu eltűnik a célmezőről
-          const hq = s.hit != null ? s.hit : (s.capture ? s.to : null);
+          if (s.capture) { addCls(cell(s.to), 'demo-gone'); D.kept.filter(x => x.sq === s.to && x.el !== g).forEach(x => x.el.remove()); }   // a leütött bábu mindig a célmezőn tűnik el
+          const hq = s.hit != null ? s.hit : (s.capture ? s.to : null);   // a felvillanás helye (mattnál a király mezője)
           if (hq == null) { after(300, next); return; }
           const hc = cell(hq), h = px(hq);
           addCls(hc, 'demo-hit');
-          if (s.capture) { addCls(hc, 'demo-gone'); D.kept.filter(x => x.sq === hq && x.el !== g).forEach(x => x.el.remove()); }
           const bu = document.createElement('div');
           bu.className = 'demo-burst';
           bu.style.cssText = `width:${h.w}px;height:${h.w}px;left:${h.x}px;top:${h.y}px`;

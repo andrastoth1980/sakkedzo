@@ -454,3 +454,6 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
 .board.rt-3.kid-w .pc.w, .board.rt-3.kid-b .pc.b { animation: ownbob .6s ease-in-out 3; }
 @keyframes ownbob { 50% { transform: translateY(-9%); } }
 @media (prefers-reduced-motion: reduce) { .ritual.run span, .board.rt-2 .sq.last, .board.rt-3 .pc { animation: none; } .ritual span { opacity: 1; transform: none; } }
+
+/* „Próbáld ki!”: a tábla a figyelmeztető kártya átlátszó rétege fölé kerül, hogy kattintható legyen */
+.board.try { position: relative; z-index: 60; }
