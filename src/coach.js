@@ -570,8 +570,23 @@
     return dsq.includes(a.tap) ? 'found' : 'miss';
   }
 
+  /* Az ellenfél zsákja: a gyerek azon bábui, amelyeket a gép ingyen vitt el (nyereséges ütés, és nem egy csere visszaütése:
+     ha a gyerek ütött az adott mezőn, és a gép visszaüt, az csere, nem ingyen bábu). */
+  function freeLosses(startFen, moves, kidColor) {
+    const p = new E.Position(startFen), bag = [];
+    let prev = null;
+    for (const u of moves) {
+      const m = p.moveFromUci(u);
+      if (!m) break;
+      if (p.turn !== kidColor && m.captured && colorOf(m.captured) === kidColor && see(p, m.to) > 0 && !(prev && prev.captured && prev.to === m.to)) bag.push(m.captured);
+      p.make(m);
+      prev = m;
+    }
+    return bag;
+  }
+
   Object.assign(EXP, {
-    askCheck, ritualDue, threatMove, patientMove, SEEV, NAMES, art, Art, sqp, pieceMsg, pieceMsgKeys, see, threats, backRankMate, isBackRankMated, findMate, mateThreat, threatsAgainst, isMateMove, mateInOne, forkTargets,
+    freeLosses, askCheck, ritualDue, threatMove, patientMove, SEEV, NAMES, art, Art, sqp, pieceMsg, pieceMsgKeys, see, threats, backRankMate, isBackRankMated, findMate, mateThreat, threatsAgainst, isMateMove, mateInOne, forkTargets,
     analyzeTurn, exactValue, classifyMove, explainBlunder, explainText, missedText,
     undevelopedMinors, newOpeningCtx, openingFeedback, hintFor, TIPS, pieceSafeAfter, castleOption, developmentStar,
     selfCheckDue, isUnassisted, cleanGameBonus, reviewDanger, openingMistakes,

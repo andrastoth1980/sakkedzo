@@ -377,7 +377,7 @@
         <div><div class="boardhost" id="bh"></div></div>
         <div class="side">
           <div class="card opp"><span class="av">${opp.emoji}</span><div><div class="nm">${esc(T(opp.name))}</div>
-            <div class="thinking" id="think"></div></div>
+            <div class="thinking" id="think"></div><div class="bag" id="bag" role="img" hidden></div></div>
             <div class="right"><span class="tag blue phasebadge">${isEnd ? esc(T(eg.name)) : g.mode === 'develop' ? T('⭐ Fejlődési verseny') : esc(T(PHASES[ph].name))}</span></div></div>
           ${tour ? `<div class="card row tournament-clock">
             ${g.clockMs != null ? `<div><b>${T('Te')}</b><span class="clock" id="kidclock"></span></div><div><b>${T('Ellenfél')}</b><span class="clock" id="botclock"></span></div>` : ''}
@@ -425,6 +425,8 @@
       else toast(T('⚠️ A mentés nem sikerült ebben a böngészőben – a játszma bezáráskor elveszhet.'), 'bad');
     };
     if (g.mode === 'develop') renderDevStars(g);
+    g.bagShown = bagOn(g) ? SE.freeLosses(g.startFen, g.moves, g.kidColor).length : 0;
+    renderBag(g, true);
     if (isEnd) {
       g.lessonTip = (g.lesson ? `<b>${g.lesson.goal === 'win' ? T('🎯 Cél: vidd be a gyalogot, és legyen belőle vezér!') : T('🎯 Cél: állítsd meg a gyalogot! (Ha {n} lépésig kitartasz, sikerült.)', { n: PAWN_HOLD })}</b><br>` : '') + esc(T(eg.tip));
       setBubble(g.lessonTip, 'tip');
@@ -437,6 +439,25 @@
   }
 
   /* Felolvasás: a bagoly buborékának szövege kimondható alakban (bábunevek, szavas jelölés). */
+  /* Az ellenfél zsákja: a gépnek ingyen odaadott bábuk (olvasás nélkül látszik, mi vész el, ha a gyerek ottfelejt valamit). */
+  function bagOn(g) { return (g.mode === 'train' || g.mode === 'develop') && g.phase !== 'D'; }
+  function renderBag(g, quiet) {
+    const el = $('#bag');
+    if (!el) return;
+    const bag = bagOn(g) ? SE.freeLosses(g.startFen, g.moves, g.kidColor) : [];
+    const grew = bag.length > (g.bagShown || 0);
+    g.bagShown = bag.length;
+    el.hidden = !bag.length;
+    el.setAttribute('aria-label', T('Ezeket vitte el az ellenfél'));
+    el.title = T('Ezeket vitte el az ellenfél');
+    el.innerHTML = '👜' + bag.map(p => SE.pieceHtml(p)).join('');
+    if (grew && !quiet) {
+      sound.warn();
+      const av = $('.opp .av');
+      if (av) { av.classList.remove('munch'); void av.offsetWidth; av.classList.add('munch'); }
+      el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce');
+    }
+  }
   function speechOpts() {
     return {
       words: ['', T('Gyalog'), T('Huszár'), T('Futó'), T('Bástya'), T('Vezér'), T('Király')].map(w => w.toLowerCase()),
@@ -738,6 +759,7 @@
       const askOld = $('#askok');
       if (askOld) askOld.remove();
       board.setPos(g.pos, g.lastMove);
+      renderBag(g);
       if (g.phase === 'D' && g.lockPly === g.moves.length && g.lockSq != null) { board.lock = g.lockSq; board.sel = g.lockSq; board.render(); }
       g.turnStart = Date.now();
       showKidTurn(g);
@@ -1324,14 +1346,16 @@
     const reason = status.reason === 'flag' ? flagText : status.reason === 'flagdraw' ?
       flagText + ' ' + T('A másik fél nem tud mattot adni, ezért döntetlen.') : T(REASONS[status.reason] || '');
     const kidEnd = kinder() && g.mode === 'train';
+    const bagFinal = bagOn(g) ? SE.freeLosses(g.startFen, g.moves, g.kidColor) : [];
     const retryEx = (g.mode === 'train' || g.mode === 'tournament') ? firstReviewExercise(hist, positionsOf(hist)) : null;   // egyetlen saját hiba kijavítása
     const retryBtn = retryEx ? [{ label: kinder() ? '🛟' : '🛟 ' + T('Javítsd ki a hibádat!'), title: T('Javítsd ki a hibádat!'), cls: 'accent', onClick: () => go(reviewRetry, hist, retryEx) }] : [];
     setTimeout(() => {
       if (activeGame !== g) return;
       modal({
         cls: 'win', title: head[1], dismiss: false,
-        body: kidEnd ? `<div class="bigemoji">${head[0]}</div><p>${esc(reason)}</p>` : `<div class="bigemoji">${head[0]}</div><p>${esc(reason)}</p>
+        body: kidEnd ? `<div class="bigemoji">${head[0]}</div><p>${esc(reason)}</p>${bagFinal.length ? `<p class="bagrow">👜 ${bagFinal.map(p => SE.pieceHtml(p)).join('')}${retryEx ? ' ➜ 🛟' : ''}</p>` : ''}` : `<div class="bigemoji">${head[0]}</div><p>${esc(reason)}</p>
           ${g.mode !== 'endgame' && g.mode !== 'pawn' && g.mode !== 'develop' ? `<p>${T('Lógó bábu: <b>{a}</b> · Kihagyott lehetőség: <b>{b}</b>', { a: blunders, b: missed })}</p>` : ''}
+          ${bagFinal.length ? `<p class="bagrow" title="${esc(T('Ezeket vitte el az ellenfél'))}">👜 ${bagFinal.map(p => SE.pieceHtml(p)).join('')}${retryEx ? ' ➜ 🛟' : ''}</p>` : ''}
           ${g.patient ? `<p>${T('⏳ Türelem-csillag: <b>{n}</b>', { n: g.patient })}</p>` : ''}
           ${xp.length ? `<ul class="xplist">${xp.map(([n, r]) => `<li><span>${esc(r)}</span><b>+${n} XP</b></li>`).join('')}<li><span><b>${T('Összesen')}</b></span><b>+${total} XP</b></li></ul>` : ''}
           ${phaseMsg ? `<p class="notice">${esc(phaseMsg)}</p>` : ''}`,

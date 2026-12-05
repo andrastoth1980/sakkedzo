@@ -478,3 +478,15 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
   .modal.dock .mbtns .btn { padding: 8px 12px; }
   .modal.dock details.more { margin-top: 2px; }
 }
+
+/* Az ellenfél zsákja */
+.bag { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; font-size: 1.15rem; margin-top: 2px; }
+.bag[hidden] { display: none; }
+.bag .pc { --sq: 28px; filter: none; }
+.bag.bounce { animation: bagbounce .7s ease-out; }
+@keyframes bagbounce { 30% { transform: scale(1.25) rotate(-6deg); } 60% { transform: scale(.95) rotate(4deg); } }
+.opp .av.munch { animation: munch .9s ease-in-out; }
+@keyframes munch { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.25, .8); } 40% { transform: scale(.85, 1.2); } 60% { transform: scale(1.2, .85); } 80% { transform: scale(.95, 1.1); } }
+.bagrow { display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 1.3rem; }
+.bagrow .pc { --sq: 34px; filter: none; }
+@media (prefers-reduced-motion: reduce) { .bag.bounce, .opp .av.munch { animation: none; } }
