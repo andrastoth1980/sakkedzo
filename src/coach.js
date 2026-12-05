@@ -563,8 +563,15 @@
     return o.kidMoves < limit;
   }
 
+  /* „Koppints, mit támad!”: dsq = a veszélyben lévő saját bábuk mezői; a = { tap: mező } vagy { ok: true } (a 👍 gomb: „nincs veszély”). */
+  function askCheck(dsq, a) {
+    if (a.ok) return dsq.length ? 'ok-wrong' : 'ok-right';
+    if (!dsq.length) return 'tap-nodanger';
+    return dsq.includes(a.tap) ? 'found' : 'miss';
+  }
+
   Object.assign(EXP, {
-    ritualDue, threatMove, patientMove, SEEV, NAMES, art, Art, sqp, pieceMsg, pieceMsgKeys, see, threats, backRankMate, isBackRankMated, findMate, mateThreat, threatsAgainst, isMateMove, mateInOne, forkTargets,
+    askCheck, ritualDue, threatMove, patientMove, SEEV, NAMES, art, Art, sqp, pieceMsg, pieceMsgKeys, see, threats, backRankMate, isBackRankMated, findMate, mateThreat, threatsAgainst, isMateMove, mateInOne, forkTargets,
     analyzeTurn, exactValue, classifyMove, explainBlunder, explainText, missedText,
     undevelopedMinors, newOpeningCtx, openingFeedback, hintFor, TIPS, pieceSafeAfter, castleOption, developmentStar,
     selfCheckDue, isUnassisted, cleanGameBonus, reviewDanger, openingMistakes,

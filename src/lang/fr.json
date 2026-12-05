@@ -1038,5 +1038,11 @@
  "Ezt védi egy testőr! Nézd meg! 👀": "Celui-ci est protégé par un garde du corps ! Regarde ! 👀",
  "Látod? A testőr visszaüt! 💥 Védett bábut ne üss le ingyen!": "Tu vois ? Le garde du corps reprend ! 💥 Ne prends pas une pièce protégée pour rien !",
  "Ügyes! Ez nem volt védve, így ingyen kaptad! 🎁 Kész, értesz a védelemhez! 🌟": "Bravo ! Il n’était pas protégé, donc tu l’as eu gratuitement ! 🎁 Terminé, tu comprends la protection ! 🌟",
- "Javítsd ki a hibádat!": "Corrige ton erreur !"
+ "Javítsd ki a hibádat!": "Corrige ton erreur !",
+ "🧐 Mit támad az ellenfél? Koppints arra a bábudra, amit le tudna ütni! Ha egyik sem veszélyben van, nyomd meg a 👍 gombot.": "🧐 Qu’attaque l’adversaire ? Touche la pièce qu’il pourrait prendre ! Si aucune n’est en danger, appuie sur le bouton 👍.",
+ "Nincs veszély": "Pas de danger",
+ "Észrevetted! 👀 Most gondold végig, hogyan védd meg!": "Tu l’as vu ! 👀 Réfléchis maintenant à comment la protéger !",
+ "Jól látod, most nincs veszély! 👍 Gondold végig a lépésed.": "Tu as raison, il n’y a pas de danger pour l’instant ! 👍 Réfléchis bien à ton coup.",
+ "Most egyik bábud sincs veszélyben. Nyomd meg a 👍 gombot!": "Aucune de tes pièces n’est en danger pour l’instant. Appuie sur le bouton 👍 !",
+ "Van veszélyben lévő bábud! Keresd meg! 🔍": "Une de tes pièces est en danger ! Trouve-la ! 🔍"
 }

@@ -653,9 +653,60 @@
 
   function askBeforeMove(g, pend) {
     if (!SE.selfCheckDue(g.phase, countKidMoves(g), st().phaseStats.good) || !rememberPrompt(g, 'ask')) return false;
-    const q = g.pos.inCheck() ? T('Először hárítsd el a sakkot!') : T('Mit támad most az ellenfél? Ha ezt lépem, mit üthet le?');
-    // a függő tipp/dicséret se vesszen el
-    setBubble(pend ? pend.text + '<br><br>🤔 ' + q : q, 'tip');
+    // sakkban a régi, szöveges kérdés marad; egyébként a gyerek MUTAT: koppint a veszélyben lévő bábuja, vagy 👍 (nincs veszély)
+    if (g.pos.inCheck() || !g.an || !g.board) {
+      const q = g.pos.inCheck() ? T('Először hárítsd el a sakkot!') : T('Mit támad most az ellenfél? Ha ezt lépem, mit üthet le?');
+      setBubble(pend ? pend.text + '<br><br>🤔 ' + q : q, 'tip');
+      persist(g);
+      return true;
+    }
+    const board = g.board, dsq = g.an.danger.filter(x => x.gain >= 200).map(x => x.sq);
+    const prefix = pend ? pend.text + '<br><br>' : '';
+    let misses = 0, over = false;
+    setBubble(prefix + T('🧐 Mit támad az ellenfél? Koppints arra a bábudra, amit le tudna ütni! Ha egyik sem veszélyben van, nyomd meg a 👍 gombot.'), 'tip');
+    const row = $('.side .row');
+    if (row) row.insertAdjacentHTML('afterbegin', `<button type="button" class="btn good" id="askok" title="${esc(T('Nincs veszély'))}" aria-label="${esc(T('Nincs veszély'))}">👍</button>`);
+    const finish = () => { over = true; board.onSquare = null; const b = $('#askok'); if (b) b.remove(); persist(g); };
+    const showDanger = () => {
+      board.clearMarks();
+      dsq.forEach(s => board.mark(s, 'danger'));
+      board.render();
+      const tm = dsq.length ? SE.threatMove(g.pos, dsq[0]) : null;
+      if (tm) board.demo([{ from: tm.from, to: tm.to, piece: tm.piece, capture: true }]);
+    };
+    const answer = res => {
+      if (over || !activeGame || activeGame !== g || g.over) return;
+      if (res === 'found') {
+        finish();
+        showDanger();
+        const s0 = st();
+        s0.stats.hunted = (s0.stats.hunted || 0) + 1;
+        if (kinder()) s0.kinder.stars++;
+        save();
+        addXP(3, T('Észrevetted a veszélyt!'));
+        sound.good();
+        setBubble(T('Észrevetted! 👀 Most gondold végig, hogyan védd meg!'), 'good');
+      } else if (res === 'ok-right') {
+        finish();
+        sound.good();
+        setBubble(T('Jól látod, most nincs veszély! 👍 Gondold végig a lépésed.'), 'good');
+      } else {
+        misses++;
+        sound.wrong();
+        if (misses >= 3 && dsq.length) {   // nem találta: megmutatjuk, de ez a bagoly beavatkozása
+          finish();
+          noteWarning(g);
+          showDanger();
+          setBubble(T('Ezt a bábut támadják. Nézd meg, aztán mentsd meg! 🛟'), 'tip');
+        } else if (misses >= 3) {
+          finish();
+          setBubble(T('Jól látod, most nincs veszély! 👍 Gondold végig a lépésed.'), 'tip');
+        } else setBubble(prefix + (res === 'tap-nodanger' ? T('Most egyik bábud sincs veszélyben. Nyomd meg a 👍 gombot!') : res === 'ok-wrong' ? T('Van veszélyben lévő bábud! Keresd meg! 🔍') : T('Nem ez az. Nézd meg újra, melyik bábut támadja az ellenfél! 🔍')), 'tip');
+      }
+    };
+    board.onSquare = s => { if (board.interactive) answer(SE.askCheck(dsq, { tap: s })); };
+    const ok = $('#askok');
+    if (ok) ok.onclick = () => { if (board.interactive) answer(SE.askCheck(dsq, { ok: true })); };
     persist(g);
     return true;
   }
@@ -683,6 +734,9 @@
       g.an = g.mode === 'tournament' ? null : SE.analyzeTurn(g.pos);
       board.clearMarks();
       board.lock = -1;
+      board.onSquare = null;   // egy korábbi „Koppints, mit támad!” kérdés maradványa
+      const askOld = $('#askok');
+      if (askOld) askOld.remove();
       board.setPos(g.pos, g.lastMove);
       if (g.phase === 'D' && g.lockPly === g.moves.length && g.lockSq != null) { board.lock = g.lockSq; board.sel = g.lockSq; board.render(); }
       g.turnStart = Date.now();
