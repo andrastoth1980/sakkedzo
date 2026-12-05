@@ -457,3 +457,24 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
 
 /* „Próbáld ki!”: a tábla a figyelmeztető kártya átlátszó rétege fölé kerül, hogy kattintható legyen */
 .board.try { position: relative; z-index: 60; }
+
+/* Türelem-gyűrű: a tábla kerete lassan feltöltődik (4 mp), a végén ⭐ */
+.board.pg { outline: 0 solid #f2b705; outline-offset: 3px; animation: pgfill 4s linear forwards; }
+@keyframes pgfill { to { outline-width: 9px; } }
+.pring { position: absolute; right: -8px; top: -10px; z-index: 9; font-size: 2.2rem; pointer-events: none; animation: pgpop .55s ease-out; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .3)); }
+@keyframes pgpop { 0% { transform: scale(.2); opacity: 0; } 70% { transform: scale(1.45); opacity: 1; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .board.pg { animation: none; outline-width: 9px; } .pring { animation: none; } }
+/* „Próbáld ki!”: a réteg átengedi a kattintást a táblának, a kártya gombjai használhatók maradnak */
+.overlay.trying { pointer-events: none; }
+.overlay.trying .modal { pointer-events: auto; }
+/* Kis képernyőn a figyelmeztető kártya kompakt, hogy a tábla és az animáció ne takarodjon */
+@media (max-width: 860px) {
+  .overlay:has(> .modal.dock) { padding: 8px 10px max(8px, env(safe-area-inset-bottom, 0px)); }
+  .modal.dock { padding: 10px 14px; border-radius: 20px; }
+  .modal.dock h2 { font-size: 1.05rem; margin: 0 0 2px; }
+  .modal.dock .visrow { padding: 0 0 4px; }
+  .modal.dock .vis .pc { --sq: 36px; }
+  .modal.dock .mbtns { margin-top: 8px; gap: 8px; }
+  .modal.dock .mbtns .btn { padding: 8px 12px; }
+  .modal.dock details.more { margin-top: 2px; }
+}

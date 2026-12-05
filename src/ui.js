@@ -564,9 +564,9 @@
     }
     down(e) {
       if (e.isPrimary === false) return;
-      if (this._demo) this.stopDemo();   // a második ujjat nem vesszük figyelembe
       if (this.drag) { const had = !!this.drag.ghost; if (had) this.drag.ghost.remove(); this.drag = null; if (had) this.render(); }
       if ((!this.interactive && !this.onSquare) || !this.pos) return;
+      if (this._demo) this.stopDemo();   // csak akkor, ha a tábla használható: zárt tábla mellett a bemutató végigmegy
       const cell = e.target.closest('.sq');
       if (!cell) return;
       e.preventDefault();

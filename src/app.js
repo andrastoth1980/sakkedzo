@@ -486,10 +486,9 @@
     lastBubble = { text, kind };
     b.className = 'bubble ' + (kind || '');
     b.innerHTML = SE.figs(SE.kidText(text));
-    if (SE.Speak.supported && text) {
-      b.insertAdjacentHTML('beforeend', `<span aria-live="off"><button type="button" class="say" title="${esc(T('Olvasd fel újra'))}" aria-label="${esc(T('Olvasd fel újra'))}">🔊</button></span>`);
-      b.lastChild.firstChild.onclick = () => speakText(text, true);
-      speakText(text, false);
+    if (text) {
+      b.insertAdjacentHTML('beforeend', `<span aria-live="off">${SE.Speak.supported ? `<button type="button" class="say" title="${esc(T('Olvasd fel újra'))}" aria-label="${esc(T('Olvasd fel újra'))}">🔊</button>` : ''}</span>`);
+      if (SE.Speak.supported) { b.lastChild.firstChild.onclick = () => speakText(text, true); speakText(text, false); }
     }
   }
   /* Lépéslista: sorszám és lépések; a bábu-képecske nagyobb betűvel jelenik meg. */
@@ -572,15 +571,40 @@
 
   /* „Kéz az ölbe, szem a táblán”: a lépés előtt ~2,6 mp-es, szavak nélküli rutin. A tábla halványul (kéz le), az ellenfél utolsó lépése villog
      (nézd meg, mit lépett), majd a saját bábuk ugrándoznak (nézd meg, mid van), és csak utána lehet lépni. A gyakorlás előrehaladtával ritkul. */
+  /* Türelem-gyűrű: a tábla kerete PATIENCE_MS alatt lassan „feltöltődik”, a végén ⭐ villan: innentől jár a türelem-csillag a jó lépésért. */
+  function ringStop(g) {
+    clearTimeout(g.ringTimer);
+    const w = g.board && g.board.wrap;
+    if (!w) return;
+    w.classList.remove('pg');
+    const el = w.querySelector('.pring');
+    if (el) el.remove();
+  }
+  function ringStart(g) {
+    ringStop(g);
+    if (!g.board || g.over || !(g.mode === 'train' || g.mode === 'develop') || g.phase === 'D' || g.assistedPly === g.moves.length) return;
+    const w = g.board.wrap;
+    void w.offsetWidth;
+    w.classList.add('pg');
+    g.ringTimer = setTimeout(() => {
+      if (activeGame !== g || g.over) return;
+      w.classList.remove('pg');
+      const s = document.createElement('div');
+      s.className = 'pring';
+      s.textContent = '⭐';
+      w.appendChild(s);
+    }, PATIENCE_MS);
+  }
   const RITUAL_MS = 2600;
   function startRitual(g) {
+    ringStop(g);
     // előbb mindig letakarítjuk az előző (félbeszakadt) rutint: időzítők, osztályok, csík
     clearTimeout(g.ritualTimer); clearTimeout(g.ritualT2); clearTimeout(g.ritualT3);
     g.ritualId = (g.ritualId || 0) + 1;
     const strip = $('#ritual');
     if (strip) { strip.hidden = true; strip.classList.remove('run'); }
     if (g.board && g.board.wrap) g.board.wrap.classList.remove('rt-1', 'rt-2', 'rt-3');
-    if (!strip || !g.board || !SE.ritualDue({ on: st().settings.ritual !== false, mode: g.mode, phase: g.phase, kidMoves: countKidMoves(g), assisted: g.assistedPly === g.moves.length })) return;
+    if (!strip || !g.board || !SE.ritualDue({ on: st().settings.ritual !== false, mode: g.mode, phase: g.phase, kidMoves: countKidMoves(g), assisted: g.assistedPly === g.moves.length })) return false;
     const board = g.board, w = board.wrap, id = g.ritualId;
     board.interactive = false;
     w.classList.toggle('kid-w', g.kidColor === WHITE);
@@ -598,9 +622,10 @@
       step(0);
       strip.hidden = true;
       strip.classList.remove('run');
-      if (activeGame === g && !g.over && g.pos.turn === g.kidColor) board.interactive = true;
+      if (activeGame === g && !g.over && g.pos.turn === g.kidColor) { board.interactive = true; g.turnStart = Date.now(); ringStart(g); }   // a türelem a rutin UTÁN kezdődik
     }, RITUAL_MS);
     cleanup.push(() => { clearTimeout(g.ritualT2); clearTimeout(g.ritualT3); clearTimeout(g.ritualTimer); });
+    return true;
   }
   /* Türelem-csillag: ha a gyerek legalább PATIENCE_MS ideig nézte a táblát, és a lépése nem hiba. */
   const PATIENCE_MS = 4000;
@@ -663,7 +688,7 @@
       g.turnStart = Date.now();
       showKidTurn(g);
       board.interactive = true;
-      startRitual(g);
+      if (!startRitual(g)) ringStart(g);
       renderClocks(g);
     };
     if (g.mode === 'tournament') ready(); else setTimeout(ready, 20);
@@ -715,6 +740,7 @@
     if (checkFlag(g)) return;
     if (g.mode === 'pawn') return onKidPawnMove(g, m);
     g.moveAt = Date.now();   // a gyerek lépésének pillanata (a kiértékelés ideje nem számít bele a türelembe)
+    ringStop(g);
     const pos = g.pos;
     const tAnalysis = Date.now();
     if (!g.an) g.an = SE.analyzeTurn(pos);
@@ -722,7 +748,7 @@
     refundClock(g, tAnalysis);
     const ph = g.phase;
     const bad = cls.kind === 'blunder' || cls.kind === 'stalemate';
-    const fast = g.turnStart && Date.now() - g.turnStart < 3000 && g.moves.length >= 8;
+    const fast = g.turnStart && (g.moveAt || Date.now()) - g.turnStart < 3000 && g.moves.length >= 8;
     const fastNote = fast ? ('<p class="notice">' + T('⏱️ Túl gyorsan léptél! Mielőtt lépsz, nézd meg: mit támad az ellenfél, és mit üthet le, ha ezt lépem?') + '</p>') : '';
     if (bad && fast) g.fastBlunders = (g.fastBlunders || 0) + 1;
     if (bad && canWarn(g)) {
@@ -749,7 +775,7 @@
           clearTimeout(t.timer);
           g.board.stopDemo();
           if (g.board.cancelPromotion) g.board.cancelPromotion();   // függő átváltozás-választás ne kerüljön a valódi lépéskezelőhöz
-          g.board.wrap.classList.remove('try');
+          warnModal.el.classList.remove('trying');
           g.board.onMove = t.origMove;
           g.board.kidColor = t.origKid;
           g.board.interactive = false;
@@ -763,7 +789,7 @@
           trying = { origMove: g.board.onMove, origKid: g.board.kidColor, timer: null, misses: 0 };
           pos.make(m);
           if (pos.halfmove >= 100 || pos.legalMoves().length === 0) { pos.undo(); trying = null; return; }   // döntetlen/matt/patt: nincs mit kipróbálni
-          g.board.wrap.classList.add('try');
+          warnModal.el.classList.add('trying');
           g.board.clearMarks();
           g.board.kidColor = pos.turn;
           g.board.setPos(pos, m);
@@ -816,21 +842,23 @@
               setBubble(T('Jó döntés! Keress egy biztonságos lépést. 👍'), 'good');
             } }),
             kbtn(T('Mégis ezt lépem'), '➡️', { cls: 'secondary', onClick: () => { g.cancelWarn = null; warnOpen = false; endTry(); g.board.clearMarks(); g.board.stopDemo(); commit(g, m, cls, ex); } }),
-            ...(ex.reply ? [{ label: '🎬', title: T('Mutasd újra'), cls: 'secondary', keep: true, onClick: () => { if (warnOpen && !trying) g.board.demo(demoSteps(pos, m, ex.reply)); } }, { label: '🎮', title: T('Próbáld ki!'), cls: 'accent', keep: true, onClick: startTry }] : [])
+            ...(ex.reply ? [{ label: '🎬', title: T('Mutasd újra'), cls: 'secondary', keep: true, onClick: () => { if (warnOpen && !trying) g.board.demo(demoSteps(pos, m, ex.reply)); } }, { label: '🎮', title: T('Próbáld ki!'), cls: 'accent', keep: true, onClick: startTry }] : []),
+            ...(SE.Speak.supported ? [{ label: '🔊', title: T('Olvasd fel újra'), cls: 'secondary', keep: true, onClick: () => SE.Speak.say(SE.Speak.toSpeech(SE.kidText(text), speechOpts()), SE.lang(), true) }] : [])
           ]
         });
         mark();
         g.cancelWarn = () => { g.cancelWarn = null; warnOpen = false; endTry(); g.board.stopDemo(); warnModal.close(); };
         if (ex.reply) setTimeout(() => { if (warnOpen && !trying && activeGame === g && !g.over && g.moves.length === ply0 && document.body.contains(g.board.wrap)) g.board.demo(demoSteps(pos, m, ex.reply)); }, 450);
       } else {
-        modal({
+        const askModal = modal({
           cls: 'ask dock', title: T('🦉 Biztos?'), dismiss: false,
           body: `${fastNote}<div class="visrow"><span class="vis">🧐 👀</span></div><details class="more"><summary>${T('📖 Elolvasom')}</summary><p>${T('Nézd meg még egyszer: <b>minden bábud védve van</b>? Mit tud erre lépni az ellenfél?')}</p></details>`,
           buttons: [
-            kbtn(T('Átgondolom'), '↩️', { cls: 'good', onClick: () => { g.rethinkPly = g.moves.length; persist(g); g.board.interactive = true; g.board.render(); setBubble(T('Gondold át nyugodtan. 🦉'), 'tip'); } }),
-            kbtn(T('Igen, biztos'), '➡️', { cls: 'secondary', onClick: () => commit(g, m, cls, ex) })
+            kbtn(T('Átgondolom'), '↩️', { cls: 'good', onClick: () => { g.cancelWarn = null; g.rethinkPly = g.moves.length; persist(g); g.board.interactive = true; g.board.render(); setBubble(T('Gondold át nyugodtan. 🦉'), 'tip'); } }),
+            kbtn(T('Igen, biztos'), '➡️', { cls: 'secondary', onClick: () => { g.cancelWarn = null; commit(g, m, cls, ex); } })
           ]
         });
+        g.cancelWarn = () => { g.cancelWarn = null; askModal.close(); };
       }
       return;
     }
@@ -845,6 +873,7 @@
     const good = j && j.good.length ? j.good[0] : null;
     const text = bad ? (j.attacking ? T('Ezzel a lépéssel elszalasztod a nyerést – innen már csak döntetlen lehet.') : T('Ezzel a lépéssel a gyalog bejuthat!')) + ' ' + T(L.short) : '';
     const doCommit = () => {
+      if (activeGame !== g || g.over || !g.pos.legalMoves().some(x => x.from === m.from && x.to === m.to && x.piece === m.piece)) return;
       const san = pos.san(m, 'hu');
       if (bad) g.records.push({ ply: g.moves.length, kind: 'blunder', san, played: pos.uci(m), text, best: good ? pos.uci(good) : null, bestSan: good ? pos.san(good, 'hu') : null });
       applyMove(g, m, san);
@@ -946,6 +975,7 @@
 
   function commit(g, m, cls, ex) {
     if (activeGame !== g || g.over || checkFlag(g)) return;
+    if (!g.pos.legalMoves().some(x => x.from === m.from && x.to === m.to && x.piece === m.piece)) return;   // elavult lépés (pl. visszalépés után): nem hajtjuk végre
     const pos = g.pos, an = g.an;
     const uci = pos.uci(m);
     const ply = g.moves.length;
@@ -1137,6 +1167,7 @@
   function endGame(g, status) {
     if (g.over) return;
     g.over = true;
+    ringStop(g);
     settleClock(g);
     if (g.board) {
       g.board.interactive = false;
@@ -2345,7 +2376,7 @@
           waiting = false;
           const r = SE.think(pos, { depth: 2, material: true });
           const reply = r && r.move;
-          if (!reply) return;
+          if (!reply) { board.interactive = true; setBubble(T('Próbáld újra!'), 'tip'); return; }
           const san2 = pos.san(reply, 'hu');
           pos.make(reply);
           sound.move();
@@ -2738,7 +2769,9 @@
       if (!kinder() || !SE.Speak.supported || !st().settings.speak) return;
       if ($('.langs', ov)) return;   // a nyelvválasztó neveit nem érdemes egyben felolvasni
       const h = $('h2', ov), b = $('.mbody', ov);
-      SE.Speak.say(SE.Speak.toSpeech((h ? h.innerHTML + '. ' : '') + (b ? b.innerHTML : ''), speechOpts()), SE.lang(), false);
+      const bc = b ? b.cloneNode(true) : null;
+      if (bc) bc.querySelectorAll('summary').forEach(x => x.remove());
+      SE.Speak.say(SE.Speak.toSpeech((h ? h.innerHTML + '. ' : '') + (bc ? bc.innerHTML : ''), speechOpts()), SE.lang(), false);
     };
     go(home);
     if (!st().settings.childName && !st().stats.games && !st().xp) welcome();

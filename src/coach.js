@@ -222,13 +222,16 @@
 
   function exactValue(pos, m, depth) {
     const S = new Search(pos, { material: true, timeMs: 3000 });
-    return S.moveValue(m, depth || 3);
+    const v = S.moveValue(m, depth || 3);
+    return S.stop ? null : v;   // ha az idő közben lejárt, az érték megbízhatatlan (null)
   }
 
   /* Lépés osztályozása: 'ok' | 'blunder' | 'missed' | 'missedMate'.
      blunder: anyagot veszít a mostanihoz képest, pedig volt jobb lépés. */
   function classifyMove(pos, m, an) {
-    const value = exactValue(pos, m, an.depth);
+    let value = exactValue(pos, m, an.depth);
+    const unsure = value === null;   // időtúllépés: nem ítélkezünk (inkább ne szóljon a bagoly, mint hamisan)
+    if (unsure) value = an.base;
     const uci = pos.uci(m);
     const res = { uci, value, base: an.base, best: an.best, kind: 'ok', loss: 0 };
     pos.make(m);
@@ -244,6 +247,7 @@
       return res;
     }
     const limit = Math.min(an.base - 150, an.best - 199);
+    if (unsure) return res;
     if (value < limit) {
       res.kind = 'blunder';
       res.loss = Math.min(an.best, an.base) - value;

@@ -87,7 +87,8 @@
   const histOk = h => isObj(h) && movesOk(h.moves) && recsOk(h.records) &&
     numOk(h.id) && numOk(h.blunders) && (h.missed === undefined || numOk(h.missed)) && fenOk(h.startFen);
   const gameOk = g => isObj(g) && movesOk(g.moves) && ['train', 'tournament', 'endgame', 'pawn', 'develop'].includes(g.mode) &&
-    (g.phase === undefined || ['A', 'B', 'C', 'D'].includes(g.phase)) && (g.records === undefined || recsOk(g.records)) && fenOk(g.startFen === undefined ? START_FEN : g.startFen) && (g.kid === 'w' || g.kid === 'b') &&
+    (g.phase === undefined || ['A', 'B', 'C', 'D'].includes(g.phase)) && (g.records === undefined || recsOk(g.records)) &&
+    ['clockMs', 'botClockMs', 'clockInc', 'moveXp', 'savedXp', 'patient', 'warned', 'undone', 'hintsUsed', 'takebacks'].every(k => g[k] === undefined || g[k] === null || numOk(g[k])) && fenOk(g.startFen === undefined ? START_FEN : g.startFen) && (g.kid === 'w' || g.kid === 'b') &&
     Number.isInteger(g.bot) && g.bot >= 1 && g.bot <= 6;
   function validSave(o) {
     if (!isObj(o) || o.v !== 1 || typeof o.xp !== 'number' || !isFinite(o.xp)) return false;
