@@ -36,5 +36,17 @@
     return steps;
   }
 
-  Object.assign(EXP, { ML, MOVE_ORDER, fenFrom, lessonSteps });
+  /* Testőr-lecke: mit jelent, hogy egy bábut „véd” egy másik. Három állás, világos huszárral:
+     1) védtelen gyalog – ingyen üthető; 2) védett gyalog – a testőr visszaüt; 3) két gyalog közül a védtelent kell kiválasztani.
+     targets: melyik mezőre lépés mit jelent (free = ingyen, guarded = a testőr visszaüt); guard: a testőr mezője. */
+  const GUARD = [
+    { fen: '7k/8/4p3/8/3N4/8/8/K7 w - - 0 1', from: 'd4', targets: { e6: 'free' }, mark: ['e6'],
+      say: N('Itt egy fekete gyalog. Senki sem védi! Üsd le a huszárral! 🎁') },
+    { fen: '7k/3p4/4p3/8/3N4/8/8/K7 w - - 0 1', from: 'd4', targets: { e6: 'guarded' }, mark: ['e6'], guard: 'd7',
+      say: N('Ennek a gyalognak testőre van! Próbáld meg leütni, és nézd meg, mi történik! 🛡️') },
+    { fen: '7k/3p4/4p3/1p6/3N4/8/8/K7 w - - 0 1', from: 'd4', targets: { b5: 'free', e6: 'guarded' }, mark: [], guard: 'd7', choose: true,
+      say: N('Melyik gyalogot üthetod le biztonságosan? Amelyiknek nincs testőre! 🤔') }
+  ];
+
+  Object.assign(EXP, { ML, MOVE_ORDER, fenFrom, lessonSteps, GUARD });
 })(typeof module !== 'undefined' && module.exports ? module.exports : (window.SE.Kinder = window.SE.Kinder || {}));

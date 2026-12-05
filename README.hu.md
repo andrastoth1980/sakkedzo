@@ -31,6 +31,7 @@
   - a susztermatt-kísérlet elhárítása.
 
   A gép ellenfélként ugyanezeket a megnyitásokat játssza, így a játszmákban is gyakorol.
+- **Testőr-lecke** a Lépésiskolában: a gyerek huszárral leüt egy védtelen gyalogot, aztán egy védettet (a testőr visszaüt, animációval), végül két gyalog közül a védtelent kell kiválasztania. A játszma végén a 🛟 gomb egyetlen saját hibája kijavításához visz.
 - **Feladványok:** ingyen bábu, „Mentsd meg!”, villa, matt egy lépésben (200 db).
 - **Alapsori matt:**
   - **Tananyag:** 5 oldal képekkel. Mi az alapsori matt, mi az „ablak”, és hogyan védekezz ellene.

@@ -1239,6 +1239,8 @@
     const reason = status.reason === 'flag' ? flagText : status.reason === 'flagdraw' ?
       flagText + ' ' + T('A másik fél nem tud mattot adni, ezért döntetlen.') : T(REASONS[status.reason] || '');
     const kidEnd = kinder() && g.mode === 'train';
+    const retryEx = (g.mode === 'train' || g.mode === 'tournament') ? firstReviewExercise(hist, positionsOf(hist)) : null;   // egyetlen saját hiba kijavítása
+    const retryBtn = retryEx ? [{ label: kinder() ? '🛟' : '🛟 ' + T('Javítsd ki a hibádat!'), title: T('Javítsd ki a hibádat!'), cls: 'accent', onClick: () => go(reviewRetry, hist, retryEx) }] : [];
     setTimeout(() => {
       if (activeGame !== g) return;
       modal({
@@ -1249,6 +1251,7 @@
           ${xp.length ? `<ul class="xplist">${xp.map(([n, r]) => `<li><span>${esc(r)}</span><b>+${n} XP</b></li>`).join('')}<li><span><b>${T('Összesen')}</b></span><b>+${total} XP</b></li></ul>` : ''}
           ${phaseMsg ? `<p class="notice">${esc(phaseMsg)}</p>` : ''}`,
         buttons: kidEnd ? [
+          ...retryBtn,
           { label: '▶', title: T('Új játék'), cls: 'good big', onClick: () => go(startGame, { mode: 'train', kid: 'w', bot: Math.min(st().rec.bot || 1, 2) }) },
           { label: '🏠', title: T('Főoldal'), cls: 'secondary big', onClick: () => go(home) }
         ] : g.mode === 'develop' ? [
@@ -1257,6 +1260,7 @@
           { label: T('🔄 Újra'), cls: 'secondary', onClick: () => go(startGame, { mode: 'develop', kid: Math.random() < 0.5 ? 'w' : 'b', bot: 2, training: g.training && !g.trainNext }) },
           { label: T('🏫 Iskola'), cls: 'secondary', onClick: () => go(schoolView) }
         ] : [
+          ...retryBtn,
           { label: T('🔍 Nézzük át!'), cls: 'accent', onClick: () => go(review, hist) },
           ...((g.mode === 'endgame' || g.mode === 'pawn') ? [{ label: T('🔄 Újra'), cls: 'secondary', onClick: () => go(startGame, { mode: g.mode, kid: g.kid, bot: 4, startFen: g.startFen, endgameId: g.endgameId, lessonId: g.lessonId }) }] : []),
           { label: (g.mode === 'endgame' || g.mode === 'pawn') ? T('Másik feladat') : T('Új játék'), cls: 'secondary', onClick: () => go((g.mode === 'endgame' || g.mode === 'pawn') ? endgameMenu : gameSetup) },
@@ -1264,6 +1268,17 @@
         ]
       });
     }, 700);
+  }
+  function positionsOf(h) {
+    const ps = [new Position(h.startFen)];
+    for (const u of h.moves) {
+      const p = ps[ps.length - 1].clone();
+      const m = p.moveFromUci(u);
+      if (!m) break;
+      p.make(m);
+      ps.push(p);
+    }
+    return ps;
   }
   function countKidMoves(g) {
     const start = new Position(g.startFen);
@@ -1933,6 +1948,87 @@
       el.onclick = () => go(moveLesson, type);
       $('#tiles').appendChild(el);
     }
+    const gel = document.createElement('button');
+    gel.className = 'tile' + (done.guard ? ' sel' : '');
+    gel.innerHTML = `<span class="ico">🛡️</span><span class="t">${esc(T('Testőr'))}</span><span class="kck">${done.guard ? '✅' : ''}</span>`;
+    gel.onclick = () => go(guardLesson);
+    $('#tiles').appendChild(gel);
+  }
+
+  /* Testőr-lecke: védtelen és védett gyalog; a testőr visszaüt – látni, nem olvasni. */
+  function guardLesson() {
+    const steps = SE.Kinder.GUARD, sq = SE.sqIndex, BLACK_PAWN = 1 | (BLACK << 3);
+    view().appendChild(back(T('Lépésiskola'), kinderMoves));
+    const c = document.createElement('div');
+    c.innerHTML = `<h1>🛡️ ${esc(T('Testőr'))}</h1>
+      <div class="game"><div><div class="boardhost" id="bh"></div></div>
+      <div class="side"><div class="coach"><span class="owl">🦉</span><div class="bubble" id="bubble"></div></div>
+        <div class="row" id="krow"><button class="btn accent big" id="khint" title="${esc(T('Segítség'))}" aria-label="${esc(T('Segítség'))}">💡</button></div></div></div>`;
+    view().appendChild(c);
+    const board = new Board($('#bh'));
+    cleanup.push(() => board.destroy());
+    board.orient = board.kidColor = WHITE;
+    board.showCheck = false;
+    board.onLockedTry = () => { sound.wrong(); setBubble(T('Ezt a bábut mozgasd! 👆'), 'tip'); };
+    let i = 0, alive = true, idle = null;
+    cleanup.push(() => { alive = false; clearTimeout(idle); });
+    const hint = () => {
+      if (!alive || !board.interactive) return;
+      const s = steps[i];
+      if (s.choose) { board.arrow(sq(s.guard), sq('e6'), 'red'); board.mark(sq('e6'), 'danger'); }
+      else board.arrow(sq(s.from), sq(Object.keys(s.targets)[0]), 'green');
+      board.render();
+      setBubble(s.choose ? T('Ezt védi egy testőr! Nézd meg! 👀') : T('Üss le egy gyalogot a huszárral! 🎯'), 'tip');
+    };
+    const show = () => {
+      const s = steps[i];
+      s.pos = new Position(s.fen);
+      board.clearMarks();
+      s.mark.forEach(t => board.mark(sq(t), 'hint'));
+      board.lock = sq(s.from);
+      board.setPos(s.pos, null);
+      board.interactive = true;
+      setBubble(T(s.say), 'tip');
+      clearTimeout(idle);
+      idle = setTimeout(hint, 15000);
+    };
+    $('#khint').onclick = hint;
+    board.onMove = m => {
+      if (!board.interactive) return;
+      const s = steps[i];
+      const kind = s.targets[sqName(m.to)];
+      if (!kind) {   // nem ütés: a huszár visszaáll
+        sound.wrong();
+        board.setPos(s.pos, null);
+        board.lock = sq(s.from);
+        setBubble(T('Üss le egy gyalogot a huszárral! 🎯'), 'tip');
+        return;
+      }
+      board.interactive = false;
+      clearTimeout(idle);
+      if (kind === 'guarded') {   // a testőr visszaüt
+        board.demo([{ from: m.from, to: m.to, piece: m.piece, keep: true, gone: true }, { from: sq(s.guard), to: m.to, piece: BLACK_PAWN, capture: true, burst: '💥' }], { pause: 700 });
+        sound.warn();
+        setBubble(T('Látod? A testőr visszaüt! 💥 Védett bábut ne üss le ingyen!'), s.choose ? 'warn' : 'good');
+        setTimeout(() => { if (!alive) return; if (!s.choose) i++; show(); }, 2600);
+        return;
+      }
+      s.pos.make(m);
+      board.clearMarks();
+      board.setPos(s.pos, m);
+      sound.good();
+      if (i < steps.length - 1) { i++; setTimeout(() => { if (alive) show(); }, 900); return; }
+      const kd = st().kinder, first = !kd.moves.guard;
+      kd.moves.guard = true;
+      if (first) kd.stars += 3;
+      save();
+      if (first) addXP(8, T('Testőr'));
+      renderHeader();
+      setBubble(T('Ügyes! Ez nem volt védve, így ingyen kaptad! 🎁 Kész, értesz a védelemhez! 🌟'), 'good');
+      $('#krow').innerHTML = `<button class="btn good big" id="kdone" title="${esc(T('Tovább'))}" aria-label="${esc(T('Tovább'))}">▶</button>`;
+      $('#kdone').onclick = () => go(kinderMoves);
+    };
+    show();
   }
 
   function moveLesson(type) {

@@ -370,6 +370,7 @@
   "Lejárt az időd.",
   "Lejárt az ellenfél ideje.",
   "A másik fél nem tud mattot adni, ezért döntetlen.",
+  "Javítsd ki a hibádat!",
   "Lógó bábu: <b>{a}</b> · Kihagyott lehetőség: <b>{b}</b>",
   "⏳ Türelem-csillag: <b>{n}</b>",
   "Összesen",
@@ -494,8 +495,13 @@
   "Szia, {name}! Mivel játszunk? 👆",
   "Lépésiskola",
   "Válassz egy bábut, és megmutatom, hogyan lép! 👆",
+  "Testőr",
   "Segítség",
   "Ezt a bábut mozgasd! 👆",
+  "Ezt védi egy testőr! Nézd meg! 👀",
+  "Üss le egy gyalogot a huszárral! 🎯",
+  "Látod? A testőr visszaüt! 💥 Védett bábut ne üss le ingyen!",
+  "Ügyes! Ez nem volt védve, így ingyen kaptad! 🎁 Kész, értesz a védelemhez! 🌟",
   "Most üsd le a fekete gyalogot! 🎯",
   "Vidd ide! ⭐",
   "Ügyes! Most a következő csillagra! ⭐",
@@ -702,7 +708,10 @@
   "A vezér a legerősebb: egyenesen és átlósan is léphet, akár messzire. Vidd a csillagra! ⭐",
   "A huszár L betűt rajzol: kettőt egyenesen, egyet oldalra. Ő átugorhat más bábukat is. Vidd a csillagra! ⭐",
   "A király csak egy mezőt lép, bármelyik irányba. Vidd a csillagra! ⭐",
-  "A gyalog előre lép egyet, az első lépésében kettőt is léphet. Ütni csak átlósan tud. Vidd a csillagra! ⭐"
+  "A gyalog előre lép egyet, az első lépésében kettőt is léphet. Ütni csak átlósan tud. Vidd a csillagra! ⭐",
+  "Itt egy fekete gyalog. Senki sem védi! Üsd le a huszárral! 🎁",
+  "Ennek a gyalognak testőre van! Próbáld meg leütni, és nézd meg, mi történik! 🛡️",
+  "Melyik gyalogot üthetod le biztonságosan? Amelyiknek nincs testőre! 🤔"
  ],
  "openings.js": [
   "Világossal: olasz játék – rövid terv",

@@ -36,6 +36,21 @@ for (const type of K.MOVE_ORDER) {
     if (i > 0) ok(s.from === steps[i - 1].goal, `${NAME[type]} ${i + 1}. lépés: az előző csillagról indul`);
   });
 }
+/* Testőr-lecke: a „védetlen” mezőn nincs visszaütés, a „védett” mezőn van (és a testőr a megadott mezőn áll) */
+K.GUARD.forEach((g, i) => {
+  const pos = new E.Position(g.fen), from = E.sqIndex(g.from), legal = pos.legalMoves();
+  ok(((pos.board[from] & 7) === 2) && pos.board[from] >> 3 === 0, `Testőr ${i + 1}. állás: a ${g.from} mezőn világos huszár áll`);
+  for (const [t, kind] of Object.entries(g.targets)) {
+    const m = legal.find(x => x.from === from && x.to === E.sqIndex(t));
+    ok(!!m && m.captured, `Testőr ${i + 1}. állás: a huszár leüthet a(z) ${t} mezőn`);
+    pos.make(m);
+    const back = pos.legalMoves().some(r => r.to === E.sqIndex(t) && r.captured);
+    ok(kind === 'guarded' ? back : !back, `Testőr ${i + 1}. állás: ${t} – ${kind === 'guarded' ? 'a testőr visszaüt' : 'nincs visszaütés (ingyen)'}`);
+    if (kind === 'guarded') ok(pos.legalMoves().some(r => r.from === E.sqIndex(g.guard) && r.to === E.sqIndex(t)), `Testőr ${i + 1}. állás: a ${g.guard} gyalog a visszaütő`);
+    pos.undo();
+  }
+});
+
 /* Óvodás módban a gombokon csak az első „szó” (az emoji) látszik: minden nyelven emoji + szóköz + szöveg alakúnak kell lennie. */
 const LABELS = ['💡 Tipp', '⏭ Másikat kérek', '🆘 Segíts!', '↩️ Visszalépés', '🏳️ Feladom', '⏸️ Szünet'];
 for (const code of ['en', 'de', 'fr', 'es', 'it', 'pl']) {

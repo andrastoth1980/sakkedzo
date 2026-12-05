@@ -36,6 +36,7 @@ The app speaks 7 languages (Hungarian, English, German, French, Spanish, Italian
   - defending against the scholar's mate attempt.
 
   The computer opponent plays the same openings, so the child practises them in real games too.
+- **Bodyguard lesson ("Testőr")** in the Move School: with a knight the child captures an unprotected pawn, then a protected one (the guard strikes back, animated), and finally has to pick the unprotected one of two. At the end of a game a 🛟 button takes the child to fix one of their own mistakes.
 - **Puzzles:** free piece, "Save it!", fork, mate in one (200 puzzles).
 - **Back-rank mate:**
   - **Lesson:** 5 illustrated pages. What a back-rank mate is, what a "window" (luft) is and how to defend.
