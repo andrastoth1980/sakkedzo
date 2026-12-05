@@ -7,7 +7,7 @@
 **Indítás (offline):** kattints duplán a `Sakkedzo.html` fájlra. Megnyílik a böngészőben (Edge, Chrome), nem kell telepíteni, internet sem kell.
 
 ## Mit tanít?
-- **Lógó bábu:** a „Bölcs Bagoly” figyeli a lépéseket. A segítséget fokozatosan elveszi:
+- **Lógó bábu:** a „Bölcs Bagoly” figyeli a lépéseket. A veszélyt *megmutatja*, nem elolvastatja: a táblán lejátssza az ellenfél ütését (vagy mattját) egy kis felvillanással, egy képecske mutatja, melyik bábu melyiket üti le, a szöveg pedig az „Elolvasom” mögött van. Ugyanezek az animációk lejátszódnak az átnézésben és a „Mentsd meg!” feladványokban is. A segítség fokozatai:
   - **Segítő mód:** szól, és nyíllal megmutatja a veszélyt.
   - **Kérdező mód:** csak annyit kérdez: „Biztos?”.
   - **Önálló mód:** nem szól közbe, a játszma végén együtt átnézitek.
@@ -100,7 +100,7 @@ A felolvasás az **eszközön telepített** hangot használja (a böngésző be�
 
 ## Fejlesztőknek
 - A forrás az `src/` mappában van. Építés: `node build.js`, ez létrehozza a `Sakkedzo.html`-t.
-- Tesztek: `node tests/perft.test.js` (szabályok), `node tests/coach.test.js` (edző), `node tests/openings.test.js` (megnyitások), `node tests/puzzles.test.js` (feladványok), `node tests/kpk.test.js` (gyalogvégjáték-tábla és leckék), `node tests/backrank.test.js` (alapsori matt), `node tests/school.test.js` (Megnyitás-iskola kérdései), `node tests/speak.test.js` (felolvasás), `node tests/save.test.js` (mentés-ellenőrzés), `node tests/kinder.test.js` (óvodás mód lépésiskolája).
+- Tesztek: `node tests/perft.test.js` (szabályok), `node tests/coach.test.js` (edző), `node tests/openings.test.js` (megnyitások), `node tests/puzzles.test.js` (feladványok), `node tests/kpk.test.js` (gyalogvégjáték-tábla és leckék), `node tests/backrank.test.js` (alapsori matt), `node tests/school.test.js` (Megnyitás-iskola kérdései), `node tests/speak.test.js` (felolvasás), `node tests/save.test.js` (mentés-ellenőrzés), `node tests/kinder.test.js` (óvodás mód lépésiskolája), `node tests/patience.test.js` (türelem-csillag), `node tests/demo.test.js` (veszély-bemutató).
 - „Virtuális gyerek” próbajátékos: a `tests/virtual-kid.js` a futó oldalba tölthető (helyi webszerverről). Kezdő módjára játszik, és naplózza a hibákat meg a felugró ablakokat.
 - Többnyelvűség: a forrásban a magyar szöveg a kulcs – `T('Szia, {name}!', { name })`; táblázatokban `N('…')` jelöli meg a szöveget, megjelenítéskor `T()` fordítja. A fordítások az `src/lang/<nyelvkód>.json` fájlokban vannak (magyar szöveg → fordítás).
   - Új vagy módosított szöveg után: `node tools/i18n.js` megmutatja, melyik nyelvből mi hiányzik (hiányzó fordításnál a program a magyar szöveget mutatja). Teszt: `node tests/i18n.test.js`.

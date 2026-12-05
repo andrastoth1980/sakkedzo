@@ -449,6 +449,34 @@
     if (force || st().settings.speak) SE.Speak.say(plain, SE.lang(), force);
     else SE.Speak.text = plain;      // némítva is megjegyezzük, hogy a visszakapcsolás a látható szöveget mondja
   }
+  /* A lépés „lejátszása” a táblán: a gyerek tervezett lépése, majd az ellenfél válasza (ütés / matt). pos: a lépés ELŐTTI állás. */
+  function demoSteps(pos, m, reply) {
+    const steps = [{ from: m.from, to: m.to, piece: m.piece, keep: true, gone: !!m.captured }];
+    if (reply) {
+      const q = pos.clone(); q.make(m); q.make(reply);
+      const mated = q.inCheck() && q.legalMoves().length === 0;
+      const kingSq = typeOf(m.piece) === KING ? m.to : pos.kings[colorOf(m.piece)];
+      steps.push({ from: reply.from, to: reply.to, piece: reply.piece, capture: !!reply.captured && !mated, hit: mated ? kingSq : (reply.captured ? reply.to : null), burst: mated ? '👑💥' : '💥' });
+    }
+    return steps;
+  }
+  /* Képes összefoglaló a figyelmeztetéshez: ki üti le kit (olvasás nélkül is érthető). */
+  function visBlunder(g, ex, m) {
+    const P = SE.pieceHtml, r = ex.reply;
+    if (!r) return '<span class="vis">⚠️</span>';
+    const mate = ex.kind === 'mate' || ex.kind === 'backrank';
+    if (mate) return `<span class="vis">${P(r.piece)} <b>➜</b> ${P(6 | (g.kidColor << 3))} 👑💥</span>`;
+    if (ex.kind === 'fork') return `<span class="vis">${P(r.piece)} <b>➜</b> ❗❗</span>`;
+    return `<span class="vis">${P(r.piece)} <b>➜</b> ${P(r.captured || ex.piece || m.piece)} 💥</span>`;
+  }
+  /* Újralejátszó gomb a buborékban (a 🔊 mellett). */
+  function addDemoButton(fn) {
+    const b = $('#bubble');
+    const sp = b && b.querySelector('span[aria-live="off"]');
+    if (!sp) return;
+    sp.insertAdjacentHTML('afterbegin', `<button type="button" class="say demo" title="${esc(T('Mutasd újra'))}" aria-label="${esc(T('Mutasd újra'))}">🎬</button>`);
+    sp.firstChild.onclick = fn;
+  }
   let lastBubble = null;
   function setBubble(text, kind) {
     const b = $('#bubble');
@@ -621,7 +649,14 @@
       if (dg.length && canWarn(g)) {
         dg.forEach(x => g.board.mark(x.sq, 'danger'));
         g.board.render();
-        setBubble(SE.pieceMsg('danger', typeOf(dg[0].piece), SE.sqp(sqName(dg[0].sq))), 'warn');
+        const tm = SE.threatMove(g.pos, dg[0].sq);
+        setBubble((tm ? `<span class="vis">${SE.pieceHtml(tm.piece)} <b>➜</b> ${SE.pieceHtml(dg[0].piece)} 💥</span><br>` : '') + SE.pieceMsg('danger', typeOf(dg[0].piece), SE.sqp(sqName(dg[0].sq))), 'warn');
+        if (tm) {
+          const ply0 = g.moves.length;
+          const demo = () => { if (activeGame === g && !g.over && g.moves.length === ply0 && g.board.interactive && !g.board.drag && g.board.sel < 0 && g.pos.turn === g.kidColor && document.body.contains(g.board.wrap)) g.board.demo([{ from: tm.from, to: tm.to, piece: tm.piece, capture: true }]); };
+          addDemoButton(demo);
+          setTimeout(demo, 600);
+        }
         return;
       }
       if (g.an.best - g.an.base >= 250 && g.an.best < SE.MATE / 2 && rememberPrompt(g, 'free')) {
@@ -667,24 +702,30 @@
           if (ex.reply) g.board.arrow(ex.reply.from, ex.reply.to, 'red');
           g.board.render();
         };
+        let warnOpen = true;
+        const ply0 = g.moves.length;
         modal({
-          cls: 'warn', title: T('🦉 Állj meg egy pillanatra!'), dismiss: false,
-          body: `${fastNote}<p>${esc(text)}</p>${ex.replySan ? `<p class="small muted">${T('Az ellenfél erre ezt léphetné: <b>{move}</b> (piros nyíl)', { move: esc(ex.replySan) })}</p>` : ''}`,
+          cls: 'warn dock', title: T('🦉 Állj meg egy pillanatra!'), dismiss: false,
+          body: `${fastNote}<div class="visrow">${visBlunder(g, ex, m)}</div><details class="more"><summary>${T('📖 Elolvasom')}</summary><p>${esc(text)}</p>${ex.replySan ? `<p class="small muted">${T('Az ellenfél erre ezt léphetné: <b>{move}</b> (piros nyíl)', { move: esc(ex.replySan) })}</p>` : ''}</details>`,
           buttons: [
             kbtn(T('Inkább mást lépek'), '↩️', { cls: 'good', onClick: () => {
               g.records.push({ ply: g.moves.length, kind: 'saved', text: T('Meghallgattad a baglyot, és nem léptél bele a csapdába: {text}', { text }), played: pos.uci(m) });
               st().stats.saved++;
               savedMoveXP(g);
               persist(g);
+              warnOpen = false;
+              g.board.stopDemo();
               g.board.clearMarks();
               g.board.render();
               g.board.interactive = true;
               setBubble(T('Jó döntés! Keress egy biztonságos lépést. 👍'), 'good');
             } }),
-            kbtn(T('Mégis ezt lépem'), '➡️', { cls: 'secondary', onClick: () => { g.board.clearMarks(); commit(g, m, cls, ex); } })
+            kbtn(T('Mégis ezt lépem'), '➡️', { cls: 'secondary', onClick: () => { g.board.clearMarks(); warnOpen = false; g.board.stopDemo(); commit(g, m, cls, ex); } }),
+            ...(ex.reply ? [{ label: '🎬', title: T('Mutasd újra'), cls: 'secondary', keep: true, onClick: () => { if (warnOpen) g.board.demo(demoSteps(pos, m, ex.reply)); } }] : [])
           ]
         });
         mark();
+        if (ex.reply) setTimeout(() => { if (warnOpen && activeGame === g && !g.over && g.moves.length === ply0 && document.body.contains(g.board.wrap)) g.board.demo(demoSteps(pos, m, ex.reply)); }, 450);
       } else {
         modal({
           cls: 'ask', title: T('🦉 Biztos?'), dismiss: false,
@@ -1211,6 +1252,19 @@
       board.setPos(positions[cur], cur > 0 ? movesObj[cur - 1] : null);
       $('#plyinfo').textContent = cur === 0 ? T('Kezdőállás') : T('{n}. lépés: {move}', { n: Math.ceil(cur / 2), move: sans[cur - 1] });
       $$('.moment').forEach(b => b.classList.toggle('cur', !!rec && +b.dataset.i === moments.indexOf(rec)));
+      if (rec) {   // nem elolvasni kell, hanem látni: lejátsszuk, mi történt (vagy mi lett volna jobb)
+        const p0 = positions[rec.ply] || positions[0];
+        let steps = null;
+        if (rec.kind === 'blunder' && typeof rec.played === 'string') {
+          const pl = p0.moveFromUci(rec.played), aft = positions[rec.ply + 1];
+          const rp = typeof rec.reply === 'string' && aft ? aft.moveFromUci(rec.reply) : null;
+          if (pl && rp) steps = demoSteps(p0, pl, rp);
+        } else if ((rec.kind === 'missed' || rec.kind === 'missedMate') && typeof rec.best === 'string') {
+          const bm = p0.moveFromUci(rec.best);
+          if (bm) steps = [{ from: bm.from, to: bm.to, piece: bm.piece, capture: !!bm.captured, burst: '🎁' }];
+        }
+        if (steps) { const at = cur; const run = () => { if (cur === at && document.body.contains(board.wrap)) board.demo(steps); }; addDemoButton(run); setTimeout(run, 500); }
+      }
     };
     const box = $('#moments');
     if (exercise) {
@@ -2012,6 +2066,8 @@
     cleanup.push(() => { alive = false; });
     setBubble(kinder() ? T(p.n === 2 ? TH.task2 : TH.task) : T('Nézd meg, mit támad az ellenfél, aztán lépj! 🤔'), '');
     const sol0 = pos.moveFromUci(p.sol[0]);
+    const threatDemo = () => { const tm = p.t === 'mentsd' && p.h ? SE.threatMove(pos, SE.sqIndex(p.h.sq)) : null; if (tm && alive && board.interactive) board.demo([{ from: tm.from, to: tm.to, piece: tm.piece, capture: true }]); };
+    if (p.t === 'mentsd') { addDemoButton(threatDemo); setTimeout(threatDemo, 800); }
     const showHint = () => {
       hintLevel++;
       usedHint = true;
@@ -2032,6 +2088,7 @@
       } else {
         revealed = true;
         board.arrow(sol0.from, sol0.to, 'green');
+        setTimeout(() => { if (alive && board.interactive) board.demo([{ from: sol0.from, to: sol0.to, piece: sol0.piece, capture: !!sol0.captured, burst: '🎁' }]); }, 350);
         setBubble(T('Így kell: <b>{move}</b> (zöld nyíl). Lépd meg te!', { move: esc(pos.san(sol0, 'hu')) }), 'tip');
       }
       board.render();

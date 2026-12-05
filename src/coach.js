@@ -78,6 +78,17 @@
     return r;
   }
 
+  /* A `sq` mezőn álló bábut (a soron következő fél bábuját) az ellenfél melyik lépéssel ütné le? A legkisebb értékű támadót választjuk.
+     Az animációhoz kell: így a gyerek nem elolvassa, hanem látja a veszélyt. */
+  function threatMove(pos, sq) {
+    if (pos.inCheck()) return null;
+    pos.makeNull();
+    let best = null;
+    for (const o of pos.legalMoves()) if (o.to === sq && o.captured && (!best || SEEV[typeOf(o.piece)] < SEEV[typeOf(best.piece)])) best = o;
+    pos.undoNull();
+    return best;
+  }
+
   function pieceSafeAfter(pos, m) {
     // Sáncoláskor a bástya is lép, a királyt szabályosan nem lehet leütni.
     const sq = m.flags & F_CASTLE ? (m.from + m.to) / 2 : m.to;
@@ -541,7 +552,7 @@
   }
 
   Object.assign(EXP, {
-    patientMove, SEEV, NAMES, art, Art, sqp, pieceMsg, pieceMsgKeys, see, threats, backRankMate, isBackRankMated, findMate, mateThreat, threatsAgainst, isMateMove, mateInOne, forkTargets,
+    threatMove, patientMove, SEEV, NAMES, art, Art, sqp, pieceMsg, pieceMsgKeys, see, threats, backRankMate, isBackRankMated, findMate, mateThreat, threatsAgainst, isMateMove, mateInOne, forkTargets,
     analyzeTurn, exactValue, classifyMove, explainBlunder, explainText, missedText,
     undevelopedMinors, newOpeningCtx, openingFeedback, hintFor, TIPS, pieceSafeAfter, castleOption, developmentStar,
     selfCheckDue, isUnassisted, cleanGameBonus, reviewDanger, openingMistakes,

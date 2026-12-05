@@ -12,7 +12,7 @@ The app speaks 7 languages (Hungarian, English, German, French, Spanish, Italian
 
 ## What it teaches
 
-- **Hanging pieces:** the "Wise Owl" watches every move and gradually takes its help away:
+- **Hanging pieces:** the "Wise Owl" watches every move and gradually takes its help away. It *shows* the danger instead of making the child read: the board animates the opponent's capture (or mate) with a short flash, a small picture says "this piece takes that piece", and the text sits behind a "Read it" fold-out. The same animations replay in the game review and in the "Save it!" puzzles. The help levels:
   - **Helper mode:** speaks up and shows the danger with an arrow.
   - **Question mode:** only asks "Are you sure?".
   - **Independent mode:** stays quiet; you review the game together afterwards.
@@ -109,7 +109,7 @@ Read aloud uses a voice that is **installed on the device** (the browser's built
 ## For developers
 
 - The source is in `src/`. Build with `node build.js`; it creates `Sakkedzo.html` (and `Sakkedzo-online.html` for hosting inside a web page).
-- Tests: `node tests/perft.test.js` (rules), `node tests/coach.test.js` (coach), `node tests/openings.test.js` (openings), `node tests/puzzles.test.js` (puzzles), `node tests/kpk.test.js` (pawn endgame table and lessons), `node tests/backrank.test.js` (back-rank mate), `node tests/school.test.js` (Opening School questions), `node tests/i18n.test.js` (translations), `node tests/speak.test.js` (read aloud), `node tests/save.test.js` (save-file validation), `node tests/kinder.test.js` (Kindergarten mode lessons).
+- Tests: `node tests/perft.test.js` (rules), `node tests/coach.test.js` (coach), `node tests/openings.test.js` (openings), `node tests/puzzles.test.js` (puzzles), `node tests/kpk.test.js` (pawn endgame table and lessons), `node tests/backrank.test.js` (back-rank mate), `node tests/school.test.js` (Opening School questions), `node tests/i18n.test.js` (translations), `node tests/speak.test.js` (read aloud), `node tests/save.test.js` (save-file validation), `node tests/kinder.test.js` (Kindergarten mode lessons), `node tests/patience.test.js` (patience stars), `node tests/demo.test.js` (danger demo).
 - "Virtual kid" test player: `tests/virtual-kid.js` can be loaded into the running page (from a local web server). It plays like a beginner and logs mistakes and pop-up windows.
 - Internationalisation: **Hungarian is the source language and the key**: `T('Szia, {name}!', { name })`. In tables, `N('…')` only marks a text for extraction, and `T()` translates it when it is shown. Translations live in `src/lang/<code>.json` (Hungarian text → translation).
   - After adding or changing a text, `node tools/i18n.js` shows what is missing in each language (a missing translation falls back to Hungarian). Test: `node tests/i18n.test.js`.

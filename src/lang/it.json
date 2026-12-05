@@ -1017,5 +1017,7 @@
  "⏳ Türelem-csillag: <b>{n}</b>": "⏳ Stelle della pazienza: <b>{n}</b>",
  "⏳ Türelem-csillag (legalább {s} mp-ig nézte a táblát, és jól lépett): <b>{n}</b>": "⏳ Stelle della pazienza (ha guardato la scacchiera per almeno {s} s e ha giocato bene): <b>{n}</b>",
  "Türelmes": "Paziente",
- "Szerezz 20 türelem-csillagot: nézd meg jól a táblát, mielőtt lépsz!": "Ottieni 20 stelle della pazienza: guarda bene la scacchiera prima di muovere!"
+ "Szerezz 20 türelem-csillagot: nézd meg jól a táblát, mielőtt lépsz!": "Ottieni 20 stelle della pazienza: guarda bene la scacchiera prima di muovere!",
+ "📖 Elolvasom": "📖 Leggi",
+ "Mutasd újra": "Mostra di nuovo"
 }

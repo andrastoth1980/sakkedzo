@@ -438,6 +438,7 @@
       window.addEventListener('pointercancel', this._cancel);
     }
     destroy() {
+      this.stopDemo();
       window.removeEventListener('pointermove', this._mv);
       window.removeEventListener('pointerup', this._up);
       window.removeEventListener('pointercancel', this._cancel);
@@ -448,6 +449,7 @@
     sqAt(i) { const r = i >> 3, c = i & 7; return this.orient === WHITE ? (7 - r) * 16 + c : r * 16 + (7 - c); }
     idxOf(s) { const r = s >> 4, f = s & 7; return this.orient === WHITE ? (7 - r) * 8 + f : r * 8 + (7 - f); }
     setPos(pos, last) {
+      this.stopDemo();
       this.pos = pos;
       this.legal = pos.legalMoves();
       this.sel = -1;
@@ -455,6 +457,62 @@
       this.render();
     }
     clearMarks() { this.marks = new Map(); this.arrows = []; }
+    /* Animáció: a bábu „végigmegy” a lépésen, az ütésnél felvillan. steps: [{ from, to, piece, keep, capture, hit, burst }]
+       keep: a bábu a célmezőn marad (a gyerek tervezett lépése); capture/hit: a hit mezőn rázkódás és felvillanás. */
+    demo(steps, opts) {
+      this.stopDemo();
+      if (!this.wrap || !steps || !steps.length) return;
+      const D = this._demo = { stop: false, timers: [], els: [], cells: [], cls: [], kept: [] };
+      const addCls = (c, k) => { c.classList.add(k); D.cells.push(c); D.cls.push([c, k]); };
+      const layer = document.createElement('div');
+      layer.className = 'demo-layer';
+      this.wrap.appendChild(layer);
+      D.els.push(layer);
+      const after = (ms, fn) => { D.timers.push(setTimeout(() => { if (!D.stop) fn(); }, ms)); };
+      const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const cell = s => this.cells[this.idxOf(s)];
+      const px = s => { const i = this.idxOf(s), w = this.wrap.clientWidth / 8; return { x: (i & 7) * w, y: (i >> 3) * w, w }; };
+      let k = 0;
+      const next = () => {
+        if (k >= steps.length) { after(opts && opts.pause != null ? opts.pause : 900, () => { this.stopDemo(); if (opts && opts.done) opts.done(); }); return; }
+        const s = steps[k++];
+        const a = px(s.from), b = px(s.to);
+        const fc = cell(s.from);
+        addCls(fc, 'demo-from');
+        const g = document.createElement('div');
+        g.className = 'demo-ghost';
+        g.style.cssText = `width:${a.w}px;height:${a.w}px;left:${a.x}px;top:${a.y}px`;
+        g.innerHTML = pieceHtml(s.piece);
+        layer.appendChild(g);
+        if (s.keep) D.kept.push({ el: g, sq: s.to });
+        after(80, () => { g.style.transform = `translate(${b.x - a.x}px, ${b.y - a.y}px)`; });
+        const arrive = reduced ? 160 : 780;
+        after(arrive, () => {
+          if (s.gone) addCls(cell(s.to), 'demo-gone');   // a tervezett lépéssel leütött bábu eltűnik a célmezőről
+          const hq = s.hit != null ? s.hit : (s.capture ? s.to : null);
+          if (hq == null) { after(300, next); return; }
+          const hc = cell(hq), h = px(hq);
+          addCls(hc, 'demo-hit');
+          if (s.capture) { addCls(hc, 'demo-gone'); D.kept.filter(x => x.sq === hq && x.el !== g).forEach(x => x.el.remove()); }
+          const bu = document.createElement('div');
+          bu.className = 'demo-burst';
+          bu.style.cssText = `width:${h.w}px;height:${h.w}px;left:${h.x}px;top:${h.y}px`;
+          bu.textContent = s.burst || '💥';
+          layer.appendChild(bu);
+          after(800, next);
+        });
+      };
+      next();
+    }
+    stopDemo() {
+      const D = this._demo;
+      if (!D) return;
+      D.stop = true;
+      D.timers.forEach(clearTimeout);
+      D.els.forEach(e => e.remove());
+      D.cells.forEach(c => c.classList.remove('demo-from', 'demo-hit', 'demo-gone'));
+      this._demo = null;
+    }
     mark(sq, kind) { this.marks.set(sq, kind); }
     arrow(from, to, color) { this.arrows.push({ from, to, color }); }
     render() {
@@ -481,6 +539,7 @@
         if ((i >> 3) === 7) html += `<span class="co fl">${'abcdefgh'[s & 7]}</span>`;
         c.innerHTML = html;
       }
+      if (this._demo) this._demo.cls.forEach(([c, k]) => c.classList.add(k));   // a render felülírta a mezők osztályait – az animációét visszatesszük
       this.drawArrows();
     }
     drawArrows() {
@@ -504,7 +563,8 @@
       return this.interactive && p && colorOf(p) === this.pos.turn && this.pos.turn === this.kidColor;
     }
     down(e) {
-      if (e.isPrimary === false) return;   // a második ujjat nem vesszük figyelembe
+      if (e.isPrimary === false) return;
+      if (this._demo) this.stopDemo();   // a második ujjat nem vesszük figyelembe
       if (this.drag) { const had = !!this.drag.ghost; if (had) this.drag.ghost.remove(); this.drag = null; if (had) this.render(); }
       if ((!this.interactive && !this.onSquare) || !this.pos) return;
       const cell = e.target.closest('.sq');

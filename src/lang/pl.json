@@ -1017,5 +1017,7 @@
  "⏳ Türelem-csillag: <b>{n}</b>": "⏳ Gwiazdki cierpliwości: <b>{n}</b>",
  "⏳ Türelem-csillag (legalább {s} mp-ig nézte a táblát, és jól lépett): <b>{n}</b>": "⏳ Gwiazdki cierpliwości (patrzył na szachownicę co najmniej {s} s i dobrze zagrał): <b>{n}</b>",
  "Türelmes": "Cierpliwy",
- "Szerezz 20 türelem-csillagot: nézd meg jól a táblát, mielőtt lépsz!": "Zdobądź 20 gwiazdek cierpliwości: dobrze obejrzyj szachownicę, zanim ruszysz!"
+ "Szerezz 20 türelem-csillagot: nézd meg jól a táblát, mielőtt lépsz!": "Zdobądź 20 gwiazdek cierpliwości: dobrze obejrzyj szachownicę, zanim ruszysz!",
+ "📖 Elolvasom": "📖 Przeczytaj",
+ "Mutasd újra": "Pokaż jeszcze raz"
 }
