@@ -281,7 +281,7 @@
  "Jó döntés!": "¡Buena decisión!",
  "Átgondoltad a lépést, és találtál egy jobbat. 👍": "Pensaste otra vez la jugada y encontraste una mejor. 👍",
  "Észrevetted a veszélyt, és megmentetted a bábudat! 👀": "¡Viste el peligro y salvaste tu pieza! 👀",
- "Észrevetted a veszélyt!": "¡Viste el peligro!",
+ "Észrevetted a veszélyt!": "¡Detectaste el peligro!",
  "Ügyes! Leütötted az ingyen bábut ({move}).": "¡Muy bien! Capturaste la pieza gratis ({move}).",
  "Ingyen bábu!": "¡Pieza gratis!",
  "Itt tértél el a tervtől: a megnyitás-terv szerint {move} jött volna. Nem baj, ha mást lépsz – de a terv biztos és jól bevált.": "Aquí te saliste del plan: según el plan de apertura tocaba {move}. No pasa nada si juegas otra cosa, pero el plan es seguro y funciona bien.",
@@ -1019,5 +1019,10 @@
  "Türelmes": "Paciente",
  "Szerezz 20 türelem-csillagot: nézd meg jól a táblát, mielőtt lépsz!": "Consigue 20 estrellas de paciencia: ¡mira bien el tablero antes de mover!",
  "📖 Elolvasom": "📖 Leer",
- "Mutasd újra": "Mostrar otra vez"
+ "Mutasd újra": "Mostrar otra vez",
+ "Hol a veszély? Koppints arra a bábudra, amit az ellenfél le tudna ütni! 👆": "¿Dónde está el peligro? ¡Toca la pieza que el rival podría capturar! 👆",
+ "Észrevetted! 👀 Most mentsd meg a bábut!": "¡Lo viste! 👀 ¡Ahora salva la pieza!",
+ "Nem ez az. Nézd meg újra, melyik bábut támadja az ellenfél! 🔍": "Esa no. Mira otra vez: ¿qué pieza ataca el rival? 🔍",
+ "Ezt a bábut támadják. Nézd meg, aztán mentsd meg! 🛟": "Esta pieza está atacada. ¡Mira y luego sálvala! 🛟",
+ "Kéz az ölbe, szem a táblán": "Manos quietas, ojos en el tablero"
 }

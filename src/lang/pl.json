@@ -281,7 +281,7 @@
  "Jó döntés!": "Dobra decyzja!",
  "Átgondoltad a lépést, és találtál egy jobbat. 👍": "Chwila namysłu i znalazł się lepszy ruch. 👍",
  "Észrevetted a veszélyt, és megmentetted a bábudat! 👀": "Niebezpieczeństwo zauważone, bierka uratowana! 👀",
- "Észrevetted a veszélyt!": "Niebezpieczeństwo zauważone!",
+ "Észrevetted a veszélyt!": "Zauważyłeś zagrożenie!",
  "Ügyes! Leütötted az ingyen bábut ({move}).": "Brawo! Darmowa bierka zbita ({move}).",
  "Ingyen bábu!": "Darmowa bierka!",
  "Itt tértél el a tervtől: a megnyitás-terv szerint {move} jött volna. Nem baj, ha mást lépsz – de a terv biztos és jól bevált.": "Tu twoja gra odeszła od planu: według planu debiutowego teraz było {move}. Nic nie szkodzi, jeśli grasz inaczej – ale plan jest pewny i sprawdzony.",
@@ -1019,5 +1019,10 @@
  "Türelmes": "Cierpliwy",
  "Szerezz 20 türelem-csillagot: nézd meg jól a táblát, mielőtt lépsz!": "Zdobądź 20 gwiazdek cierpliwości: dobrze obejrzyj szachownicę, zanim ruszysz!",
  "📖 Elolvasom": "📖 Przeczytaj",
- "Mutasd újra": "Pokaż jeszcze raz"
+ "Mutasd újra": "Pokaż jeszcze raz",
+ "Hol a veszély? Koppints arra a bábudra, amit az ellenfél le tudna ütni! 👆": "Gdzie jest zagrożenie? Dotknij bierki, którą przeciwnik mógłby zbić! 👆",
+ "Észrevetted! 👀 Most mentsd meg a bábut!": "Zauważyłeś! 👀 Teraz uratuj bierkę!",
+ "Nem ez az. Nézd meg újra, melyik bábut támadja az ellenfél! 🔍": "To nie ta. Spójrz jeszcze raz: którą bierkę atakuje przeciwnik? 🔍",
+ "Ezt a bábut támadják. Nézd meg, aztán mentsd meg! 🛟": "Ta bierka jest atakowana. Zobacz, a potem ją uratuj! 🛟",
+ "Kéz az ölbe, szem a táblán": "Ręce z dala, oczy na szachownicy"
 }

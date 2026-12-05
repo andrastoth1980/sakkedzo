@@ -281,7 +281,7 @@
  "Jó döntés!": "Buona decisione!",
  "Átgondoltad a lépést, és találtál egy jobbat. 👍": "Hai ripensato alla mossa e ne hai trovata una migliore. 👍",
  "Észrevetted a veszélyt, és megmentetted a bábudat! 👀": "Hai notato il pericolo e hai salvato il tuo pezzo! 👀",
- "Észrevetted a veszélyt!": "Hai notato il pericolo!",
+ "Észrevetted a veszélyt!": "Hai individuato il pericolo!",
  "Ügyes! Leütötted az ingyen bábut ({move}).": "Ben fatto! Hai catturato il pezzo gratis ({move}).",
  "Ingyen bábu!": "Pezzo gratis!",
  "Itt tértél el a tervtől: a megnyitás-terv szerint {move} jött volna. Nem baj, ha mást lépsz – de a terv biztos és jól bevált.": "Qui hai lasciato il piano: secondo il piano d'apertura toccava a {move}. Non fa niente se giochi altro – ma il piano è sicuro e collaudato.",
@@ -1019,5 +1019,10 @@
  "Türelmes": "Paziente",
  "Szerezz 20 türelem-csillagot: nézd meg jól a táblát, mielőtt lépsz!": "Ottieni 20 stelle della pazienza: guarda bene la scacchiera prima di muovere!",
  "📖 Elolvasom": "📖 Leggi",
- "Mutasd újra": "Mostra di nuovo"
+ "Mutasd újra": "Mostra di nuovo",
+ "Hol a veszély? Koppints arra a bábudra, amit az ellenfél le tudna ütni! 👆": "Dov’è il pericolo? Tocca il pezzo che l’avversario potrebbe catturare! 👆",
+ "Észrevetted! 👀 Most mentsd meg a bábut!": "L’hai visto! 👀 Ora salva il pezzo!",
+ "Nem ez az. Nézd meg újra, melyik bábut támadja az ellenfél! 🔍": "Non quello. Guarda ancora: quale pezzo attacca l’avversario? 🔍",
+ "Ezt a bábut támadják. Nézd meg, aztán mentsd meg! 🛟": "Questo pezzo è attaccato. Guarda, poi salvalo! 🛟",
+ "Kéz az ölbe, szem a táblán": "Mani ferme, occhi sulla scacchiera"
 }

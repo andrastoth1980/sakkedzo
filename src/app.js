@@ -384,6 +384,7 @@
             <button class="btn accent" id="pressclock" disabled>${T('Óra ⏱')}</button></div>` : ''}
           ${g.mode === 'develop' ? '<div class="card" id="devstars"></div>' : ''}
           <div class="coach">${tour ? '' : '<span class="owl">🦉</span>'}<div class="bubble" id="bubble"></div></div>
+          <div class="ritual" id="ritual" role="img" hidden title="${esc(T('Kéz az ölbe, szem a táblán'))}" aria-label="${esc(T('Kéz az ölbe, szem a táblán'))}"><span>🙌</span><i>➜</i><span>👀</span><i>➜</i><span>🧐</span><i>➜</i><span>♟️</span></div>
           <div class="moves" id="moves"></div>
           <div class="row">
             ${ph === 'A' || ph === 'B' ? `<button class="btn small accent" id="hint"${kt(T('🆘 Segíts!'))}>${kl(T('🆘 Segíts!'))}</button><button class="btn small secondary" id="undo"${kt(T('↩️ Visszalépés'))}>${kl(T('↩️ Visszalépés'))}</button>` : ''}
@@ -568,10 +569,42 @@
     return true;
   }
 
+  /* „Kéz az ölbe, szem a táblán”: a lépés előtt ~2,6 mp-es, szavak nélküli rutin. A tábla halványul (kéz le), az ellenfél utolsó lépése villog
+     (nézd meg, mit lépett), majd a saját bábuk ugrándoznak (nézd meg, mid van), és csak utána lehet lépni. A gyakorlás előrehaladtával ritkul. */
+  const RITUAL_MS = 2600;
+  function startRitual(g) {
+    // előbb mindig letakarítjuk az előző (félbeszakadt) rutint: időzítők, osztályok, csík
+    clearTimeout(g.ritualTimer); clearTimeout(g.ritualT2); clearTimeout(g.ritualT3);
+    g.ritualId = (g.ritualId || 0) + 1;
+    const strip = $('#ritual');
+    if (strip) { strip.hidden = true; strip.classList.remove('run'); }
+    if (g.board && g.board.wrap) g.board.wrap.classList.remove('rt-1', 'rt-2', 'rt-3');
+    if (!strip || !g.board || !SE.ritualDue({ on: st().settings.ritual !== false, mode: g.mode, phase: g.phase, kidMoves: countKidMoves(g), assisted: g.assistedPly === g.moves.length })) return;
+    const board = g.board, w = board.wrap, id = g.ritualId;
+    board.interactive = false;
+    w.classList.toggle('kid-w', g.kidColor === WHITE);
+    w.classList.toggle('kid-b', g.kidColor !== WHITE);
+    strip.hidden = false;
+    strip.classList.remove('run');
+    void strip.offsetWidth;
+    strip.classList.add('run');
+    const step = n => { if (g.ritualId !== id) return; w.classList.remove('rt-1', 'rt-2', 'rt-3'); if (n) w.classList.add('rt-' + n); };
+    step(1);
+    g.ritualT2 = setTimeout(() => step(2), 900);
+    g.ritualT3 = setTimeout(() => step(3), 1800);
+    g.ritualTimer = setTimeout(() => {
+      if (g.ritualId !== id) return;
+      step(0);
+      strip.hidden = true;
+      strip.classList.remove('run');
+      if (activeGame === g && !g.over && g.pos.turn === g.kidColor) board.interactive = true;
+    }, RITUAL_MS);
+    cleanup.push(() => { clearTimeout(g.ritualT2); clearTimeout(g.ritualT3); clearTimeout(g.ritualTimer); });
+  }
   /* Türelem-csillag: ha a gyerek legalább PATIENCE_MS ideig nézte a táblát, és a lépése nem hiba. */
   const PATIENCE_MS = 4000;
   function patienceStar(g, cls, ply) {
-    if (!SE.patientMove({ mode: g.mode, phase: g.phase, kind: cls.kind, assistedPly: g.assistedPly, ply, turnStart: g.turnStart, now: Date.now(), ms: PATIENCE_MS })) return;
+    if (!SE.patientMove({ mode: g.mode, phase: g.phase, kind: cls.kind, assistedPly: g.assistedPly, ply, turnStart: g.turnStart, now: g.moveAt || Date.now(), ms: PATIENCE_MS })) return;
     g.patient = (g.patient || 0) + 1;
     const s = st();
     s.stats.patient = (s.stats.patient || 0) + 1;
@@ -629,6 +662,7 @@
       g.turnStart = Date.now();
       showKidTurn(g);
       board.interactive = true;
+      startRitual(g);
       renderClocks(g);
     };
     if (g.mode === 'tournament') ready(); else setTimeout(ready, 20);
@@ -679,6 +713,7 @@
     if (activeGame !== g || g.over || g.pos.turn !== g.kidColor) return;
     if (checkFlag(g)) return;
     if (g.mode === 'pawn') return onKidPawnMove(g, m);
+    g.moveAt = Date.now();   // a gyerek lépésének pillanata (a kiértékelés ideje nem számít bele a türelembe)
     const pos = g.pos;
     const tAnalysis = Date.now();
     if (!g.an) g.an = SE.analyzeTurn(pos);
@@ -2067,8 +2102,39 @@
     setBubble(kinder() ? T(p.n === 2 ? TH.task2 : TH.task) : T('Nézd meg, mit támad az ellenfél, aztán lépj! 🤔'), '');
     const sol0 = pos.moveFromUci(p.sol[0]);
     const threatDemo = () => { const tm = p.t === 'mentsd' && p.h ? SE.threatMove(pos, SE.sqIndex(p.h.sq)) : null; if (tm && alive && board.interactive) board.demo([{ from: tm.from, to: tm.to, piece: tm.piece, capture: true }]); };
-    if (p.t === 'mentsd') { addDemoButton(threatDemo); setTimeout(threatDemo, 800); }
+    /* Veszélyvadászat: előbb a gyerek koppint arra a bábujára, amit az ellenfél le tudna ütni; találatnál megmutatjuk a támadást, és jöhet a mentés. */
+    let hunting = false;
+    const endHunt = found => {
+      hunting = false;
+      board.onSquare = null;
+      board.clearMarks();
+      board.mark(SE.sqIndex(p.h.sq), 'danger');
+      board.render();
+      threatDemo();
+      if (found) {
+        const s0 = st();
+        s0.stats.hunted = (s0.stats.hunted || 0) + 1;
+        if (kinder()) s0.kinder.stars++;
+        save();
+        addXP(3, T('Észrevetted a veszélyt!'));
+      } else usedHint = true;
+    };
+    if (p.t === 'mentsd' && p.h && p.h.sq) {
+      hunting = true;
+      let misses = 0;
+      setBubble(T('Hol a veszély? Koppints arra a bábudra, amit az ellenfél le tudna ütni! 👆'), 'tip');
+      board.onSquare = s => {
+        if (!hunting || !alive) return;
+        if (s === SE.sqIndex(p.h.sq)) { sound.good(); endHunt(true); setBubble(T('Észrevetted! 👀 Most mentsd meg a bábut!'), 'good'); return; }
+        misses++;
+        sound.wrong();
+        if (misses >= 3) { endHunt(false); setBubble(T('Ezt a bábut támadják. Nézd meg, aztán mentsd meg! 🛟'), 'tip'); }
+        else setBubble(T('Nem ez az. Nézd meg újra, melyik bábut támadja az ellenfél! 🔍'), 'tip');
+      };
+      addDemoButton(() => { if (!hunting) threatDemo(); });
+    } else if (p.t === 'mentsd') { addDemoButton(threatDemo); setTimeout(threatDemo, 800); }
     const showHint = () => {
+      if (hunting) { endHunt(false); setBubble(T('Ezt a bábut támadják. Nézd meg, aztán mentsd meg! 🛟'), 'tip'); return; }
       hintLevel++;
       usedHint = true;
       board.clearMarks();
@@ -2327,6 +2393,7 @@
         <label for="f-mode">${T('Mód')}</label><select id="f-mode"><option value="school" ${kinder() ? '' : 'selected'}>${T('Iskolás')}</option><option value="kinder" ${kinder() ? 'selected' : ''}>${T('Óvodás (olvasás nélkül)')}</option></select>
         <label for="f-speak">${T('Felolvasás')}</label><select id="f-speak"><option value="1" ${s.settings.speak ? 'selected' : ''}>${T('be')}</option><option value="0" ${s.settings.speak ? '' : 'selected'}>${T('ki')}</option></select>
         <span></span>${SE.Speak.supported ? `<button type="button" class="btn small secondary" id="voicehelp">${T('Nincs hang?')}</button>` : '<span></span>'}
+        <label for="f-ritual">${T('Kéz az ölbe, szem a táblán')}</label><select id="f-ritual"><option value="1" ${s.settings.ritual !== false ? 'selected' : ''}>${T('be')}</option><option value="0" ${s.settings.ritual !== false ? '' : 'selected'}>${T('ki')}</option></select>
         <label for="f-phase">${T('Bagoly-segítség')}</label><select id="f-phase">${PHASE_ORDER.map(p => `<option value="${p}" ${s.phase === p ? 'selected' : ''}>${T(PHASES[p].name)}</option>`).join('')}</select>
         <label for="f-auto">${T('Automatikus fokozás')}</label><select id="f-auto"><option value="1" ${s.settings.autoPhase ? 'selected' : ''}>${T('igen (ajánlott)')}</option><option value="0" ${s.settings.autoPhase ? '' : 'selected'}>${T('nem')}</option></select>
         <label for="f-pin">${T('Szülői PIN (nem kötelező)')}</label><input id="f-pin" value="${esc(s.settings.pin)}" inputmode="numeric" placeholder="${esc(T('üresen hagyva nincs védelem'))}">
@@ -2354,6 +2421,7 @@
       s.settings.notation = kinder() || $('#f-notation').value !== 'standard' ? 'simple' : 'standard';
       SE.setNotation(s.settings.notation);
       s.settings.autoPhase = $('#f-auto').value === '1';
+      s.settings.ritual = $('#f-ritual').value === '1';
       s.settings.pin = $('#f-pin').value.trim().slice(0, 12);
       const ph = $('#f-phase').value;
       if (ph !== s.phase) { s.phase = ph; s.phaseStats = { games: 0, good: 0, bad: 0 }; }

@@ -281,7 +281,7 @@
  "Jó döntés!": "Bonne décision !",
  "Átgondoltad a lépést, és találtál egy jobbat. 👍": "Tu as réfléchi à ton coup et tu en as trouvé un meilleur. 👍",
  "Észrevetted a veszélyt, és megmentetted a bábudat! 👀": "Tu as vu le danger et tu as sauvé ta pièce ! 👀",
- "Észrevetted a veszélyt!": "Tu as vu le danger !",
+ "Észrevetted a veszélyt!": "Tu as repéré le danger !",
  "Ügyes! Leütötted az ingyen bábut ({move}).": "Bravo ! Tu as pris la pièce gratuite ({move}).",
  "Ingyen bábu!": "Pièce gratuite !",
  "Itt tértél el a tervtől: a megnyitás-terv szerint {move} jött volna. Nem baj, ha mást lépsz – de a terv biztos és jól bevált.": "Ici, tu as quitté le plan : d'après le plan d'ouverture, c'était {move}. Ce n'est pas grave de jouer autre chose – mais le plan est sûr et il a fait ses preuves.",
@@ -1019,5 +1019,10 @@
  "Türelmes": "Patient",
  "Szerezz 20 türelem-csillagot: nézd meg jól a táblát, mielőtt lépsz!": "Gagne 20 étoiles de patience : regarde bien l’échiquier avant de jouer !",
  "📖 Elolvasom": "📖 Lire",
- "Mutasd újra": "Montrer encore"
+ "Mutasd újra": "Montrer encore",
+ "Hol a veszély? Koppints arra a bábudra, amit az ellenfél le tudna ütni! 👆": "Où est le danger ? Touche la pièce que l’adversaire pourrait prendre ! 👆",
+ "Észrevetted! 👀 Most mentsd meg a bábut!": "Tu l’as vu ! 👀 Maintenant, sauve la pièce !",
+ "Nem ez az. Nézd meg újra, melyik bábut támadja az ellenfél! 🔍": "Pas celle-là. Regarde encore : quelle pièce l’adversaire attaque-t-il ? 🔍",
+ "Ezt a bábut támadják. Nézd meg, aztán mentsd meg! 🛟": "Cette pièce est attaquée. Regarde, puis sauve-la ! 🛟",
+ "Kéz az ölbe, szem a táblán": "Les mains sagement, les yeux sur l’échiquier"
 }

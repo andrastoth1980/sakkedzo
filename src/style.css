@@ -436,3 +436,21 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
   .overlay:has(> .modal.dock) { align-items: center; justify-content: flex-end; padding: 16px max(16px, calc((100vw - 1180px) / 2 + 8px)); }
   .overlay:has(> .modal.dock) .modal { max-width: 340px; box-shadow: 0 6px 28px rgba(0, 0, 0, .3); }
 }
+
+/* „Kéz az ölbe, szem a táblán” rutin */
+.ritual { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.7rem; padding: 8px 12px; border-radius: 18px; background: var(--accent-soft); border: 2px dashed var(--accent); }
+.ritual[hidden] { display: none; }
+.ritual span { opacity: .35; transform: scale(.9); display: inline-block; }
+.ritual i { font-style: normal; opacity: .4; font-size: 1.1rem; }
+.ritual.run span:nth-of-type(1) { animation: rlit .9s 0s both; }
+.ritual.run span:nth-of-type(2) { animation: rlit .9s .9s both; }
+.ritual.run span:nth-of-type(3) { animation: rlit .9s 1.8s both; }
+.ritual.run span:nth-of-type(4) { animation: rstay .5s 2.5s both; }
+@keyframes rlit { 0%, 100% { opacity: .35; transform: scale(.9); } 20%, 80% { opacity: 1; transform: scale(1.35); } }
+@keyframes rstay { to { opacity: 1; transform: scale(1.3); } }
+.board.rt-1 { filter: saturate(.55) brightness(.93); }
+.board.rt-2 .sq.last { animation: lookpulse .6s ease-in-out 3; }
+@keyframes lookpulse { 50% { box-shadow: inset 0 0 0 10px #3a76c4; } }
+.board.rt-3.kid-w .pc.w, .board.rt-3.kid-b .pc.b { animation: ownbob .6s ease-in-out 3; }
+@keyframes ownbob { 50% { transform: translateY(-9%); } }
+@media (prefers-reduced-motion: reduce) { .ritual.run span, .board.rt-2 .sq.last, .board.rt-3 .pc { animation: none; } .ritual span { opacity: 1; transform: none; } }

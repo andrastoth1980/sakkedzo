@@ -281,7 +281,7 @@
  "Jó döntés!": "Gute Entscheidung!",
  "Átgondoltad a lépést, és találtál egy jobbat. 👍": "Du hast über den Zug nachgedacht und einen besseren gefunden. 👍",
  "Észrevetted a veszélyt, és megmentetted a bábudat! 👀": "Du hast die Gefahr bemerkt und deine Figur gerettet! 👀",
- "Észrevetted a veszélyt!": "Du hast die Gefahr bemerkt!",
+ "Észrevetted a veszélyt!": "Du hast die Gefahr entdeckt!",
  "Ügyes! Leütötted az ingyen bábut ({move}).": "Gut gemacht! Du hast die Gratis-Figur geschlagen ({move}).",
  "Ingyen bábu!": "Gratis-Figur!",
  "Itt tértél el a tervtől: a megnyitás-terv szerint {move} jött volna. Nem baj, ha mást lépsz – de a terv biztos és jól bevált.": "Hier bist du vom Plan abgewichen: Nach dem Eröffnungsplan wäre {move} gekommen. Es ist nicht schlimm, wenn du etwas anderes ziehst – aber der Plan ist sicher und bewährt.",
@@ -1019,5 +1019,10 @@
  "Türelmes": "Geduldig",
  "Szerezz 20 türelem-csillagot: nézd meg jól a táblát, mielőtt lépsz!": "Sammle 20 Geduldssterne: schau dir das Brett gut an, bevor du ziehst!",
  "📖 Elolvasom": "📖 Lesen",
- "Mutasd újra": "Nochmal zeigen"
+ "Mutasd újra": "Nochmal zeigen",
+ "Hol a veszély? Koppints arra a bábudra, amit az ellenfél le tudna ütni! 👆": "Wo ist die Gefahr? Tippe auf die Figur, die der Gegner schlagen könnte! 👆",
+ "Észrevetted! 👀 Most mentsd meg a bábut!": "Entdeckt! 👀 Jetzt rette die Figur!",
+ "Nem ez az. Nézd meg újra, melyik bábut támadja az ellenfél! 🔍": "Die nicht. Schau noch einmal: Welche Figur greift der Gegner an? 🔍",
+ "Ezt a bábut támadják. Nézd meg, aztán mentsd meg! 🛟": "Diese Figur wird angegriffen. Sieh hin und rette sie dann! 🛟",
+ "Kéz az ölbe, szem a táblán": "Hände weg, Augen aufs Brett"
 }

@@ -551,8 +551,16 @@
     return !!o.turnStart && o.now - o.turnStart >= o.ms;
   }
 
+  /* „Kéz az ölbe, szem a táblán”: a lépés előtti rövid rutin. Eleinte (A fokozat: az első 8, B: az első 4 saját lépésnél) fut,
+     később elmarad; ha a bagoly már közbeszólt, nem duplázzuk; versenyórás helyzetben sosem. */
+  function ritualDue(o) {
+    if (!o.on || !(o.mode === 'train' || o.mode === 'develop') || o.assisted) return false;
+    const limit = o.phase === 'A' ? 8 : o.phase === 'B' ? 4 : 0;
+    return o.kidMoves < limit;
+  }
+
   Object.assign(EXP, {
-    threatMove, patientMove, SEEV, NAMES, art, Art, sqp, pieceMsg, pieceMsgKeys, see, threats, backRankMate, isBackRankMated, findMate, mateThreat, threatsAgainst, isMateMove, mateInOne, forkTargets,
+    ritualDue, threatMove, patientMove, SEEV, NAMES, art, Art, sqp, pieceMsg, pieceMsgKeys, see, threats, backRankMate, isBackRankMated, findMate, mateThreat, threatsAgainst, isMateMove, mateInOne, forkTargets,
     analyzeTurn, exactValue, classifyMove, explainBlunder, explainText, missedText,
     undevelopedMinors, newOpeningCtx, openingFeedback, hintFor, TIPS, pieceSafeAfter, castleOption, developmentStar,
     selfCheckDue, isUnassisted, cleanGameBonus, reviewDanger, openingMistakes,
