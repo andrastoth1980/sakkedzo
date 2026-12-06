@@ -708,6 +708,7 @@
     if (g.pos.inCheck() || !g.an || !g.board) {
       const q = g.pos.inCheck() ? T('Először hárítsd el a sakkot!') : T('Mit támad most az ellenfél? Ha ezt lépem, mit üthet le?');
       setBubble(pend ? pend.text + '<br><br>🤔 ' + q : q, 'tip');
+      if (pend) applyVis(g, pend.vis);
       persist(g);
       return true;
     }
@@ -715,6 +716,7 @@
     const prefix = pend ? pend.text + '<br><br>' : '';
     let misses = 0, over = false;
     setBubble(prefix + T('🧐 Mit támad az ellenfél? Koppints arra a bábudra, amit le tudna ütni! Ha egyik sem veszélyben van, nyomd meg a 👍 gombot.'), 'tip');
+    if (pend) applyVis(g, pend.vis);
     const row = $('.side .ctl');
     if (row) row.insertAdjacentHTML('afterbegin', `<button type="button" class="btn good" id="askok" title="${esc(T('Nincs veszély'))}" aria-label="${esc(T('Nincs veszély'))}">👍</button>`);
     const finish = () => { over = true; board.onSquare = null; const b = $('#askok'); if (b) b.remove(); persist(g); };
@@ -800,15 +802,24 @@
     if (g.mode === 'tournament') ready(); else setTimeout(ready, 20);
   }
 
+  /* „Ne csak olvasd, lásd is!”: a buborék szövegéhez tartozó nyilak és jelölések a táblán. vis = { arrows: [[honnan, hová, szín]], marks: [[mező, fajta]] } */
+  function applyVis(g, vis) {
+    if (!vis || !g.board) return;
+    (vis.marks || []).forEach(([s, k]) => g.board.mark(s, k));
+    (vis.arrows || []).forEach(([f, t, c]) => g.board.arrow(f, t, c));
+    g.board.render();
+  }
+
   function showKidTurn(g) {
     const pend = g.pendingBubble;
     g.pendingBubble = null;
     if (askBeforeMove(g, pend)) return;
-    if (g.lessonTip) { setBubble(pend ? pend.text : g.lessonTip, pend ? pend.kind : 'tip'); return; }
+    if (g.lessonTip) { setBubble(pend ? pend.text : g.lessonTip, pend ? pend.kind : 'tip'); if (pend) applyVis(g, pend.vis); return; }
     if (g.phase === 'A') {
       const dg = g.an.danger.filter(x => x.gain >= 200);
       if (g.an.mate1 && rememberPrompt(g, 'mate')) {
         setBubble(T('Psszt… mattot adhatsz egy lépésben! Keresd meg! 👑'), 'tip');
+        applyVis(g, { marks: [[g.pos.kings[g.kidColor ^ 1], 'target']] });   // a lila keret az ellenfél királyán: ide kell a mattot adni
         persist(g);
         return;
       }
@@ -827,6 +838,8 @@
       }
       if (g.an.best - g.an.base >= 250 && g.an.best < SE.MATE / 2 && rememberPrompt(g, 'free')) {
         setBubble(T('Nézd meg jól a táblát… van ott valami ingyen? 👀'), 'tip');
+        const fr = g.an.free.filter(x => x.gain >= 200);
+        applyVis(g, { marks: fr.length ? fr.map(x => [x.sq, 'free']) : (g.an.bestMove ? [[g.an.bestMove.from, 'hint']] : []) });   // zöld keret az ingyen elvihető bábun; ha nincs ilyen (pl. villa), narancs keret az ügyes lépés bábuján
         persist(g);
         return;
       }
@@ -834,7 +847,9 @@
     if (g.mode === 'develop' && !g.dev.castled && !g.castleHinted && SE.castleOption(g.pos, g.an) && rememberPrompt(g, 'castle')) {
       g.castleHinted = true;
       setBubble(T('Most sáncolhatsz is. Így biztonságba kerül a királyod! 🏰'), 'tip');
-    } else if (pend) setBubble(pend.text, pend.kind);
+      const cm = g.pos.legalMoves().find(x => (x.flags & SE.F_CASTLE) && SE.pieceSafeAfter(g.pos, x));
+      if (cm) applyVis(g, { arrows: [[cm.from, cm.to, 'green']] });   // zöld nyíl: a király a sáncoláskor ide lép
+    } else if (pend) { setBubble(pend.text, pend.kind); applyVis(g, pend.vis); }
     else if (!g.patientHinted && g.moves.length < 12 && (g.mode === 'train' || g.mode === 'develop') && g.phase !== 'D') {
       g.patientHinted = true;   // az első lépésnél egyszer elmondjuk, mi a türelem-csillag
       setBubble(T('Te jössz. Ha legalább {s} másodpercig nézed a táblát, és jól lépsz, türelem-csillagot kapsz! ⏳', { s: PATIENCE_MS / 1000 }), 'tip');
@@ -1107,8 +1122,8 @@
       if (!g.xpPlies.includes(ply)) { g.xpPlies.push(ply); st().stats.freeTaken++; if (g.xpPlies.filter(x => x >= 0).length <= 3) gameMoveXP(g, 10, T('Ingyen bábu!')); }
     }
     if (fb.tip) g.records.push({ ply, kind: 'tip', san, played: uci, text: fb.tip.text });
-    if (fb.tip && (g.phase === 'A' || g.phase === 'B')) g.pendingBubble = { text: '💡 ' + fb.tip.text, kind: 'tip' };
-    else if (fb.praise && g.mode !== 'develop' && (g.phase === 'A' || g.phase === 'B')) g.pendingBubble = { text: fb.praise.text, kind: 'good' };
+    if (fb.tip && (g.phase === 'A' || g.phase === 'B')) g.pendingBubble = { text: '💡 ' + fb.tip.text, kind: 'tip', vis: fb.tip.id === 'castle-soon' ? null : { arrows: [[m.from, m.to, 'blue']] } };
+    else if (fb.praise && g.mode !== 'develop' && (g.phase === 'A' || g.phase === 'B')) g.pendingBubble = { text: fb.praise.text, kind: 'good', vis: { arrows: [[m.from, m.to, 'blue']] } };
     // eltérés a tanult tervtől (csak az első alkalommal szól)
     if (planMoves && planMoves.length && !followedPlan && !g.devNoted && g.mode !== 'pawn' && g.mode !== 'endgame') {
       g.devNoted = true;
@@ -1222,7 +1237,7 @@
         if (!m) { checkEnd(g); return; }
         if (bm && bm.length && !bm.includes(g.pos.uci(m)) && !g.oppDev && (g.phase === 'A' || g.phase === 'B' || g.mode === 'develop')) {
           g.oppDev = true;
-          g.pendingBubble = { text: T('🧭 Az ellenfél letért a megszokott útról! Innentől a 3 aranyszabály vezet: közép, bábuk ki, sánc. Ha furcsát lépett, örülj – használd ki!'), kind: 'tip' };
+          g.pendingBubble = { text: T('🧭 Az ellenfél letért a megszokott útról! Innentől a 3 aranyszabály vezet: közép, bábuk ki, sánc. Ha furcsát lépett, örülj – használd ki!'), kind: 'tip', vis: { arrows: [[m.from, m.to, 'red']] } };
         }
         const thinkMs = timed ? Math.min(800 + Math.random() * 700, Math.max(150, g.botClockMs / 5)) : 510;
         const wait = Math.max(0, thinkMs - (Date.now() - now));
@@ -1267,9 +1282,10 @@
     const h = SE.hintFor(g.pos);
     if (h.danger.length || SE.mateThreat(g.pos)) noteWarning(g);
     g.board.clearMarks();
+    h.danger.forEach(s => g.board.mark(s, 'danger'));   // a kért segítségnél minden fázisban látszik, melyik bábu van veszélyben
     if (g.phase === 'A') {
-      h.danger.forEach(s => g.board.mark(s, 'danger'));
       h.free.forEach(s => g.board.mark(s, 'free'));
+      if (h.mate) g.board.mark(g.pos.kings[g.kidColor ^ 1], 'target');
     }
     let extra = '';
     const book = SE.buildBook(SE, g.kid).get(g.pos.key());
@@ -1641,6 +1657,8 @@
     board.orient = board.kidColor = pos.turn;
     board.showCheck = false;
     board.setPos(pos, null);
+    board.arrow(m.from, m.to, 'blue');   // kék nyíl: ezt lépted
+    board.render();
     const san = pos.san(m, 'hu');
     const question = danger.type === 'capture' ? T('Melyik bábudat üthetné le az ellenfél? Koppints arra a bábura!') :
       T('Az ellenfél mattot adhatna. Koppints arra a bábudra, amelyik mattot kapna!');
@@ -1872,7 +1890,7 @@
     if (star) msg = '⭐ ' + praise[star];
     else if (t === SE.QUEEN && d.minors.length < 2) msg = T('😴 A vezér még fáradt – előbb a többiek jöjjenek ki!');
     else if (t === SE.PAWN && !m.captured && ((m.from & 7) === 0 || (m.from & 7) === 7)) msg = T('🤔 A szélső gyalog most nem segít. Középre lépj, vagy hozz ki egy bábut!');
-    if (msg) g.pendingBubble = { text: msg, kind: star ? 'good' : 'tip' };
+    if (msg) g.pendingBubble = { text: msg, kind: star ? 'good' : 'tip', vis: { arrows: [[m.from, m.to, 'blue']] } };
   }
   function devStars(g) { const d = g.dev || { center: 0, minors: [], castled: false }; return d.center + d.minors.length + (d.castled ? 1 : 0); }
   function renderDevStars(g) {
@@ -1991,6 +2009,8 @@
         sound.move();
         board.clearMarks();
         board.setPos(pos, m);
+        board.arrow(m.from, m.to, 'red');   // az ellenfél lépése nyíllal is
+        board.render();
         if (line.notes[i]) setBubble(`<b>${esc(sans[sans.length - 1])}</b> – ${esc(T(line.notes[i]))}<br>${T('Most te jössz!')}`, '');
         else setBubble(T('Az ellenfél lépése: <b>{move}</b>. Most te jössz!', { move: esc(sans[sans.length - 1]) }), '');
         i++;
@@ -2494,7 +2514,7 @@
       if (step === 1) {
         const mm = SE.mateInOne(pos);
         if (mm && hintLevel >= 2) { revealed = true; board.arrow(mm.from, mm.to, 'green'); setBubble(T('Így kell: <b>{move}</b> (zöld nyíl).', { move: esc(pos.san(mm, 'hu')) }), 'tip'); }
-        else setBubble(T('A király a saját gyalogjai mögött ül. Melyik bábud (bástya vagy vezér) tud most az alapsorára lépni sakkal?'), 'tip');
+        else { board.mark(pos.kings[pos.turn ^ 1], 'target'); setBubble(T('A király a saját gyalogjai mögött ül. Melyik bábud (bástya vagy vezér) tud most az alapsorára lépni sakkal?'), 'tip'); }
         board.render();
         return;
       }
@@ -2543,6 +2563,8 @@
           pos.make(reply);
           sound.move();
           board.setPos(pos, reply);
+          board.arrow(reply.from, reply.to, 'red');   // az ellenfél lépése nyíllal is
+          board.render();
           board.interactive = true;
           hintLevel = 0;  // a 2. lépés tippjei újra kezdődnek, de a usedHint/revealed megmarad
           setBubble(T('Az ellenfél ezt lépte: <b>{move}</b>. Most jön a matt! 👑', { move: esc(san2) }), 'tip');
@@ -2557,6 +2579,7 @@
         pos.make(m);
         board.clearMarks();
         board.setPos(pos, m);
+        if (pos.inCheck() && pos.legalMoves().length === 0) { board.mark(pos.kings[pos.turn], 'danger'); board.render(); }   // a mattolt király piros kerete
         sound.good();
         let msg = '';
         const ft = SE.forkTargets(pos, m.to);
@@ -2587,17 +2610,20 @@
         stepWrong++;
         sound.wrong();
         let why = T('Nem egészen. Próbáld újra!');
+        let replyMate = null;   // ha a rossz lépés után mattot kapnál: piros nyíl mutatja
         if (p.t === 'mentsd') {
           pos.make(m);
           const still = SE.threats(pos).some(x => SE.sqName(x.sq) === p.h.sq || (x.sq === m.to && SE.sqName(m.from) === p.h.sq));
           const mate = SE.mateInOne(pos);
           pos.undo();
+          replyMate = mate;
           why = mate ? T('Ez után mattot kapnál! Keress mást!') : still ? T('A bábu még mindig veszélyben van! Lépj el vele, vagy védd meg!') : T('A bábut így megmentetted, de máshol veszítenél. Van ennél jobb lépés!');
         } else if (p.t === 'ablak') {
           pos.make(m);
           const mate = SE.mateInOne(pos);
           const msan = mate ? pos.san(mate, 'hu') : '';
           pos.undo();
+          replyMate = mate;
           why = mate ? T('Ez után az ellenfél mattot ad: {move}! Keress mást!', { move: msan }) : T('Így azonnal nem kapsz mattot, de az ellenfél így is előnyhöz jut (bábut nyer, vagy később mégis mattot ad). Van ennél jobb!');
         } else if (p.t === 'alapsor' && p.n === 2 && step === 0) {
           why = T('Ez még nem elég erős. Keress egy lépést (gyakran sakkot vagy ütést), ami után a matt már nem kerülhető el!');
@@ -2609,6 +2635,9 @@
         board.setPos(pos, null);
         if (stepWrong >= 2 && hintLevel < stepWrong) { showHint(); setBubble(esc(why) + '<br>' + (lastBubble ? lastBubble.text : ''), lastBubble ? lastBubble.kind : 'tip'); }
         else setBubble(esc(why), 'tip');
+        board.arrows = board.arrows.filter(x => !x.why);   // az előző rossz lépés nyilai ne halmozódjanak
+        if (replyMate) { [[m.from, m.to, 'blue'], [replyMate.from, replyMate.to, 'red']].forEach(([f, t, c]) => { board.arrow(f, t, c); board.arrows[board.arrows.length - 1].why = true; }); }   // kék: amit léptél, piros: a matt
+        board.render();
       }
     };
   }
