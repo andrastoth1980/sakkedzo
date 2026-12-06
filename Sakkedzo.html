@@ -6,7 +6,7 @@
 <title>Sakkedző</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
 <style>
-/* Sakkedző – megjelenés. Egyetlen (világos, meleg) téma, minden szín itt van megadva. */
+/* Sakkedző – megjelenés. Világos (meleg) téma, a telefon sötét módjánál sötét, minden szín itt van megadva. */
 :root {
   color-scheme: light;
   --bg: #f6efe2;
@@ -37,6 +37,9 @@
   --frame: #7a5230;
   --frame-d: #55381f;
   --radius: 20px;
+  --surface: #ffffff;
+  --surface-hover: #fff8ec;
+  --track: #ece2d0;
   --shadow: 0 1px 2px rgba(70, 45, 15, .06), 0 6px 18px rgba(70, 45, 15, .08);
   --shadow-up: 0 2px 4px rgba(70, 45, 15, .08), 0 14px 28px rgba(70, 45, 15, .14);
   --font: "Nunito", "Baloo 2", "Segoe UI Variable Text", "Segoe UI", "Trebuchet MS", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
@@ -119,8 +122,8 @@ main#view {
 }
 .btn:hover { filter: brightness(1.06); }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--primary-d); }
-.btn.secondary { background: #fff; color: var(--ink); box-shadow: 0 0 0 2px var(--line) inset, 0 3px 0 var(--line); }
-.btn.secondary:hover { filter: none; background: #fff8ec; }
+.btn.secondary { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--line) inset, 0 3px 0 var(--line); }
+.btn.secondary:hover { filter: none; background: var(--surface-hover); }
 .btn.secondary:active { box-shadow: 0 0 0 2px var(--line) inset, 0 1px 0 var(--line); }
 .btn.accent { background: var(--accent); color: #fff; box-shadow: 0 4px 0 var(--accent-d); }
 .btn.accent:active { box-shadow: 0 1px 0 var(--accent-d); }
@@ -150,15 +153,15 @@ main#view {
 }
 .tile .t { font-weight: 800; font-size: 1.08rem; line-height: 1.25; }
 .tile .d { color: var(--muted); font-size: .9rem; line-height: 1.4; }
-.tile.big { border-color: var(--accent); background: linear-gradient(140deg, #fffdf9 30%, var(--accent-soft)); }
-.tile.big .ico { background: #fff; box-shadow: 0 0 0 2px var(--accent-soft); }
+.tile.big { border-color: var(--accent); background: linear-gradient(140deg, var(--card) 30%, var(--accent-soft)); }
+.tile.big .ico { background: var(--surface); box-shadow: 0 0 0 2px var(--accent-soft); }
 .tile.sel { border-color: var(--primary); background: var(--primary-soft); }
-.tile.sel .ico { background: #fff; }
+.tile.sel .ico { background: var(--surface); }
 .row > .tile { flex: 1 1 150px; }
 .tag { display: inline-block; font-size: .76rem; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-ink); }
 .tag.green { background: var(--good-soft); color: #1f6a3b; }
 .tag.blue { background: var(--info-soft); color: #234f8a; }
-.progress { height: 12px; background: #ece2d0; border-radius: 99px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(80, 55, 20, .14); }
+.progress { height: 12px; background: var(--track); border-radius: 99px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(80, 55, 20, .14); }
 .progress > i { display: block; height: 100%; background: linear-gradient(180deg, #55c482, var(--good)); border-radius: 99px; transition: width .5s ease; }
 .section { margin-top: 22px; }
 .backlink { margin-bottom: 14px; }
@@ -180,7 +183,7 @@ main#view {
 .quest .qt { flex: 1; min-width: 0; }
 .quest.done .qt { text-decoration: line-through; color: var(--muted); }
 .phase-steps { display: flex; gap: 6px; flex-wrap: wrap; }
-.phase-steps span { padding: 4px 12px; border-radius: 99px; background: #ece2d0; font-size: .85rem; font-weight: 800; color: var(--muted); }
+.phase-steps span { padding: 4px 12px; border-radius: 99px; background: var(--track); font-size: .85rem; font-weight: 800; color: var(--muted); }
 .phase-steps span.on { background: var(--primary); color: #fff; }
 
 /* ---------- tábla ---------- */
@@ -239,7 +242,7 @@ svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
   background: var(--card); border-radius: 50%; box-shadow: var(--shadow), inset 0 0 0 3px var(--primary-soft);
 }
 .bubble {
-  position: relative; flex: 1; min-width: 0; background: #fff; border: 3px solid var(--primary-soft);
+  position: relative; flex: 1; min-width: 0; background: var(--surface); border: 3px solid var(--primary-soft);
   border-radius: 18px; padding: 11px 15px; min-height: 54px; font-size: 1.02rem; overflow-wrap: anywhere;
   box-shadow: 0 2px 0 rgba(70, 45, 15, .05);
 }
@@ -253,7 +256,7 @@ svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .bubble.tip { border-color: var(--accent); background: var(--accent-soft); }
 .moves {
   max-height: 200px; overflow: auto; font-family: var(--font), var(--symbols);
-  font-size: 1.05rem; line-height: 2; background: #fff; border-radius: 14px; padding: 6px 12px; border: 1px solid var(--line);
+  font-size: 1.05rem; line-height: 2; background: var(--surface); border-radius: 14px; padding: 6px 12px; border: 1px solid var(--line);
 }
 .moves span.mv { white-space: nowrap; font-variant-numeric: tabular-nums; margin-right: 10px; padding: 2px 5px; border-radius: 8px; }
 .fig { display: inline-block; vertical-align: -0.32em; line-height: 1; }
@@ -302,7 +305,7 @@ svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 }
 .promo button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--sq-dark); }
 .langs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 10px; }
-.textin { display: block; width: 100%; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--line); background: #fff; }
+.textin { display: block; width: 100%; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); }
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 49; }
 .confetti i {
   position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 3px; opacity: .9;
@@ -318,7 +321,7 @@ svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 
 /* ---------- egyéb ---------- */
 .stars { color: #f2b01e; letter-spacing: 2px; font-size: 1.15rem; }
-.stars .off { color: #ded5c5; }
+.stars .off { color: var(--track); }
 .badges { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
 .badge { text-align: center; padding: 16px 10px; }
 .badge .ico { font-size: 2.6rem; line-height: 1.2; }
@@ -326,22 +329,22 @@ svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .badge .t { font-weight: 800; }
 .badge .d { font-size: .8rem; color: var(--muted); }
 .ladder { display: flex; gap: 8px; flex-wrap: wrap; }
-.ladder .st { flex: 1; min-width: 110px; text-align: center; padding: 10px; border-radius: 16px; background: #fff; border: 2px solid var(--line); }
+.ladder .st { flex: 1; min-width: 110px; text-align: center; padding: 10px; border-radius: 16px; background: var(--surface); border: 2px solid var(--line); }
 .ladder .st.cur { border-color: var(--accent); background: var(--accent-soft); }
 .ladder .st.done { border-color: var(--good); background: var(--good-soft); }
 .ladder .st .ico { font-size: 1.8rem; }
 .moment {
-  padding: 10px 14px; border-radius: 14px; border: 2px solid var(--line); border-left-width: 8px; background: #fff;
+  padding: 10px 14px; border-radius: 14px; border: 2px solid var(--line); border-left-width: 8px; background: var(--surface);
   cursor: pointer; margin-bottom: 8px; text-align: left; width: 100%;
 }
-.moment:hover { background: #fff8ec; }
+.moment:hover { background: var(--surface-hover); }
 .moment.blunder, .moment.stalemate { border-color: var(--danger); }
 .moment.missed, .moment.missedMate { border-color: var(--accent); }
 .moment.good, .moment.saved, .moment.selfSaved { border-color: var(--good); }
 .moment.tip { border-color: var(--info); }
 .moment.cur { box-shadow: 0 0 0 3px var(--primary); }
 .formgrid { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 10px 14px; align-items: center; }
-.formgrid input, .formgrid select { padding: 8px 10px; border-radius: 12px; border: 2px solid var(--line); background: #fff; min-width: 0; width: 100%; }
+.formgrid input, .formgrid select { padding: 8px 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); min-width: 0; width: 100%; }
 table.tbl { border-collapse: collapse; width: 100%; font-size: .9rem; }
 table.tbl th, table.tbl td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
 table.tbl th { color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
@@ -385,7 +388,7 @@ table.tbl th { color: var(--muted); font-size: .82rem; text-transform: uppercase
 
 /* Felolvasás */
 .bubble { position: relative; }
-.bubble .say { position: absolute; right: 6px; bottom: 6px; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 2px solid rgba(0,0,0,.12); background: #fff; font-size: 1.05rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+.bubble .say { position: absolute; right: 6px; bottom: 6px; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 2px solid rgba(0,0,0,.12); background: var(--surface); font-size: 1.05rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
 .bubble .say:hover { filter: brightness(.96); }
 .bubble:has(.say) { padding-right: 46px; }
 #speakbtn { min-width: 40px; text-align: center; }
@@ -586,6 +589,35 @@ button, .tile, .btn, .hbtn, summary { touch-action: manipulation; }
 .sq.mk-miss::after { content: '❌'; position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--sq, 70px) * .5); pointer-events: none; animation: missfade .8s ease-out forwards; }
 @keyframes missfade { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); opacity: .85; } }
 @media (prefers-reduced-motion: reduce) { .sq.mk-miss::after { animation: none; } }
+
+/* ---------- sötét téma (a készülék sötét módját követi) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #171c22; --bg-dot: #1e252c;
+    --card: #222a32; --surface: #2b343d; --surface-hover: #35404b; --track: #38424d;
+    --ink: #eceff2; --muted: #a3afba; --line: #3a4552;
+    --primary: #23917f; --primary-d: #1a6c5e; --primary-soft: #1f4a44;
+    --accent-soft: #4a3320; --accent-ink: #ffcf9f;
+    --danger-soft: #4d2a2a; --good-soft: #214532; --info-soft: #243a57;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .3);
+    --shadow-up: 0 2px 4px rgba(0, 0, 0, .35), 0 14px 28px rgba(0, 0, 0, .45);
+  }
+  header.top { background: linear-gradient(135deg, #1b5f54 0%, #17524a 45%, #12403a 100%); }
+  .card { border-color: rgba(255, 255, 255, .06); }
+  .btn.secondary { color: var(--ink); }
+  .tag.green { color: #9be3b8; }
+  .tag.blue { color: #a9c9f3; }
+  .opt.good { color: #bff0d1; }
+  .stars .off { color: #4a5663; }
+  .toast { background: #11161b; border: 1px solid var(--line); }
+  .modal { color: var(--ink); }
+  .overlay { background: rgba(0, 0, 0, .62); }
+  .sq.dot::after { background: rgba(10, 40, 25, .45); }
+  .sq.cap::after { border-color: rgba(10, 40, 25, .45); }
+  .moves, .bubble, .textin, .formgrid input, .formgrid select { color: var(--ink); }
+  .board { box-shadow: 0 0 0 3px #0c0f12, 0 0 0 10px #5a3d24, 0 0 0 11px #0c0f12, 0 14px 30px rgba(0, 0, 0, .55); }
+}
 
 </style>
 </head>
@@ -6635,7 +6667,7 @@ SE.WORKER_SRC = "var window = self;\n/* Sakkedző – sakkmotor: szabályok, lé
     const line = (f, col) => `<polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" points="${games.map((g, i) => `${x(i)},${y(g[f] || 0)}`).join(' ')}"/>` +
       games.map((g, i) => `<circle cx="${x(i)}" cy="${y(g[f] || 0)}" r="4" fill="${col}"><title>${esc(g.date)}: ${g[f] || 0}</title></circle>`).join('');
     let grid = '';
-    for (let v = 0; v <= maxY; v++) grid += `<line x1="${P}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${P - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    for (let v = 0; v <= maxY; v++) grid += `<line x1="${P}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="${P - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
     return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%">${grid}${line('missed', '#ef8b21')}${line('blunders', '#d9534f')}
       <text x="${P}" y="${H - 6}">${T('régebbi')}</text><text x="${W - P}" y="${H - 6}" text-anchor="end">${T('legújabb')}</text></svg>`;
   }

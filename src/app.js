@@ -2895,7 +2895,7 @@
     const line = (f, col) => `<polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" points="${games.map((g, i) => `${x(i)},${y(g[f] || 0)}`).join(' ')}"/>` +
       games.map((g, i) => `<circle cx="${x(i)}" cy="${y(g[f] || 0)}" r="4" fill="${col}"><title>${esc(g.date)}: ${g[f] || 0}</title></circle>`).join('');
     let grid = '';
-    for (let v = 0; v <= maxY; v++) grid += `<line x1="${P}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${P - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    for (let v = 0; v <= maxY; v++) grid += `<line x1="${P}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="${P - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
     return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%">${grid}${line('missed', '#ef8b21')}${line('blunders', '#d9534f')}
       <text x="${P}" y="${H - 6}">${T('régebbi')}</text><text x="${W - P}" y="${H - 6}" text-anchor="end">${T('legújabb')}</text></svg>`;
   }
