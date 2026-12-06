@@ -808,9 +808,10 @@
   /* „Ne csak olvasd, lásd is!”: a buborék szövegéhez tartozó nyilak és jelölések a táblán. vis = { arrows: [[honnan, hová, szín]], marks: [[mező, fajta]] } */
   /* Rossz koppintás: a mezőn egy pillanatra piros ❌ villan (a gyerek lássa, hogy nem ez az). */
   function flashMiss(board, s) {
+    const prev = board.marks && board.marks.get(s);
     board.mark(s, 'miss');
     board.render();
-    setTimeout(() => { if (board.marks && board.marks.get(s) === 'miss') { board.marks.delete(s); board.render(); } }, 800);
+    setTimeout(() => { if (board.marks && board.marks.get(s) === 'miss') { if (prev && prev !== 'miss') board.marks.set(s, prev); else board.marks.delete(s); board.render(); } }, 800);
   }
   function applyVis(g, vis) {
     if (!vis || !g.board) return;
@@ -2621,13 +2622,15 @@
         let why = T('Nem egészen. Próbáld újra!');
         let replyMate = null;   // ha a rossz lépés után mattot kapnál: piros nyíl mutatja
         let whyMarks = [];      // a magyarázathoz tartozó keretek
+        let showOwn = false;    // matt/alapsor: a gyerek lépése kék nyílként (a tábla a lépés előtti állást mutatja)
+        let hinted = false;     // ha a tipp már megmutatta a megoldást, a magyarázó nyilak nem kellenek mellé
         if (p.t === 'mentsd') {
           pos.make(m);
           const still = SE.threats(pos).some(x => SE.sqName(x.sq) === p.h.sq || (x.sq === m.to && SE.sqName(m.from) === p.h.sq));
           const mate = SE.mateInOne(pos);
           pos.undo();
           replyMate = mate;
-          if (!mate) { const ex = SE.explainBlunder(pos, m); if (ex && ex.reply) { replyMate = ex.reply; if (ex.sq != null) whyMarks.push([ex.sq, 'danger']); } }   // nincs matt: az ellenfél legjobb válasza (ütés) látszik
+          if (!mate) { const ex = SE.explainBlunder(pos, m); if (ex && ex.reply) { replyMate = ex.reply; if (ex.sq != null && ex.sq !== m.to) whyMarks.push([ex.sq, 'danger']); } }   // nincs matt: az ellenfél legjobb válasza (ütés) látszik
           why = mate ? T('Ez után mattot kapnál! Keress mást!') : still ? T('A bábu még mindig veszélyben van! Lépj el vele, vagy védd meg!') : T('A bábut így megmentetted, de máshol veszítenél. Van ennél jobb lépés!');
         } else if (p.t === 'ablak') {
           pos.make(m);
@@ -2641,15 +2644,18 @@
           why = T('Ez még nem elég erős. Keress egy lépést (gyakran sakkot vagy ütést), ami után a matt már nem kerülhető el!');
         } else if (p.t === 'matt1' || p.t === 'alapsor') {
           pos.make(m);
-          whyMarks = pos.inCheck() ? pos.legalMoves().map(o => [o.to, 'free']) : [[pos.kings[pos.turn], 'target']];   // sakk: zöld keret, ahová a király elmenekülhet; nem sakk: lila keret a célponton
+          showOwn = true;
+          whyMarks = pos.inCheck() ? pos.legalMoves().filter(o => o.from === pos.kings[pos.turn]).map(o => [o.to, 'free']) : [[pos.kings[pos.turn], 'target']];   // sakk: zöld keret, ahová a király elmenekülhet; nem sakk: lila keret a célponton
           why = pos.inCheck() ? T('Sakk – de a király még el tud menekülni. Keress olyat, ahonnan nincs menekvés!') : T('Ez nem sakk. A mattnál a király sakkban van, és nem tud menekülni.');
           pos.undo();
         }
         board.setPos(pos, null);
-        if (stepWrong >= 2 && hintLevel < stepWrong) { showHint(); setBubble(esc(why) + '<br>' + (lastBubble ? lastBubble.text : ''), lastBubble ? lastBubble.kind : 'tip'); }
+        if (stepWrong >= 2 && hintLevel < stepWrong) { hinted = true; showHint(); setBubble(esc(why) + '<br>' + (lastBubble ? lastBubble.text : ''), lastBubble ? lastBubble.kind : 'tip'); }
         else setBubble(esc(why), 'tip');
         board.arrows = board.arrows.filter(x => !x.why);   // az előző rossz lépés nyilai ne halmozódjanak
-        if (replyMate) { [[m.from, m.to, 'blue'], [replyMate.from, replyMate.to, 'red']].forEach(([f, t, c]) => { board.arrow(f, t, c); board.arrows[board.arrows.length - 1].why = true; }); }   // kék: amit léptél, piros: a matt
+        (board.whySqs || []).forEach(q => { if (board.marks) board.marks.delete(q); });   // és a keretei sem
+        board.whySqs = whyMarks.map(x => x[0]);
+        if (!hinted && (replyMate || showOwn)) { (replyMate ? [[m.from, m.to, 'blue'], [replyMate.from, replyMate.to, 'red']] : [[m.from, m.to, 'blue']]).forEach(([f, t, c]) => { board.arrow(f, t, c); board.arrows[board.arrows.length - 1].why = true; }); }   // kék: amit léptél, piros: a matt
         whyMarks.forEach(([s, k]) => board.mark(s, k));
         board.render();
       }
