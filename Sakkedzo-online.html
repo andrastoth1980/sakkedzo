@@ -494,6 +494,88 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
 .bagrow .pc { --sq: 34px; filter: none; }
 @media (prefers-reduced-motion: reduce) { .bag.bounce, .opp .av.munch { animation: none; } }
 
+/* ===== Telefon-barát elrendezés (mobil átnézés után) ===== */
+button, .tile, .btn, .hbtn, summary { touch-action: manipulation; }
+.modal { max-height: 92vh; }
+@supports (height: 100dvh) { .modal { max-height: 92dvh; } }
+.phasebadge { white-space: nowrap; }
+/* kontraszt: sötétebb narancs, zöld és piros gomb (fehér felirat, legalább 4,5:1) */
+.btn.accent { background: #b8500a; box-shadow: 0 4px 0 #8a3a06; }
+.btn.accent:active { box-shadow: 0 1px 0 #8a3a06; }
+.btn.good { background: #1f7a43; box-shadow: 0 4px 0 #165c32; }
+.btn.good:active { box-shadow: 0 1px 0 #165c32; }
+.btn.danger { background: #c23b3b; box-shadow: 0 4px 0 #8f2a2a; }
+.btn.danger:active { box-shadow: 0 1px 0 #8f2a2a; }
+.co { font-size: clamp(10px, calc(var(--sq, 70px) * .18), 14px); }
+
+@media (max-width: 860px), (pointer: coarse) {
+  .btn.small, .hbtn { min-height: 44px; }
+  .hbtn { min-width: 44px; }
+  .bubble .say { width: 44px; height: 44px; }
+  .bubble:has(.say) { padding-right: 58px; }
+  .bubble .say.demo { right: 56px; }
+  .bubble:has(.demo) { padding-right: 108px; }
+  .modal details.more summary { padding: 10px 0; }
+  .modal.dock .mbtns .btn { min-height: 44px; }
+}
+
+@media (max-width: 860px) {
+  /* játszma közben egy sorba fér a fejléc (az XP-sáv a főoldalon látszik), így a tábla és a gombok a képernyőn maradnak */
+  body:has(main#view .game) .hdr-level { display: none; }
+  body:has(main#view .game) header.top { padding-block: 6px; }
+  body:has(main#view .game) main#view { padding-top: 8px; padding-bottom: 36px; }
+  .boardhost { width: max(min(100%, 240px), min(100%, calc(100vh - 300px), 660px)); }
+  @supports (height: 100dvh) { .boardhost { width: max(min(100%, 240px), min(100%, calc(100dvh - 300px), 660px)); } }
+  /* a tábla alatt: figyelmeztetés/buborék, majd a gombok; az ellenfél kártyája és a lépéslista lejjebb */
+  .game.gm .side > .tournament-clock { order: -6; }
+  .game.gm .side > .ritual { order: -5; }
+  .game.gm .side > #devstars { order: -4; }
+  .game.gm .side > .coach { order: -3; }
+  .game.gm .side > .ctl { order: -2; }
+}
+@media (max-width: 520px) {
+  #bots .tile:not(.sel) .d, #modes .tile:not(.sel) .d { display: none; }
+  #colors { flex-wrap: nowrap; gap: 8px; }
+  #colors .tile { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; text-align: center; padding: 10px 6px; gap: 4px; }
+  .kgrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr)); gap: 12px; }
+  .kgrid .tile .ico { width: 84px; height: 84px; font-size: 3rem; }
+  .kgrid .tile .ico .pc { --sq: 62px; }
+  .kcoach .owl { font-size: 2.6rem; }
+}
+/* fekvő telefon: a tábla balra, a többi mellette */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .game { grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
+  .boardhost { width: min(calc(100vh - 84px), 56vw); }
+  @supports (height: 100dvh) { .boardhost { width: min(calc(100dvh - 84px), 56vw); } }
+  .game.gm .side > .tournament-clock, .game.gm .side > .ritual, .game.gm .side > #devstars, .game.gm .side > .coach, .game.gm .side > .ctl { order: 0; }
+  /* a figyelmeztető kártya a tábla jobb oldalán áll, nem takarja a táblát */
+  .overlay:has(> .modal.dock) { justify-content: flex-end; align-items: center; padding: 8px; }
+  .overlay:has(> .modal.dock) .modal { max-width: calc(100vw - 340px); max-height: calc(100dvh - 16px); }
+  .game.gm .side > .opp { order: 5; }
+  .game.gm .side > .moves { order: 6; }
+}
+/* „Próbáld ki!”: telefonon a kártya csak egy keskeny gombsor a képernyő alján (a tábla és a buborék alatt, a gombsor helyén), így sem a tábla, sem a visszajelzés nem takarodik */
+@media (max-width: 860px) {
+  .overlay.trying .modal.dock .visrow, .overlay.trying .modal.dock details, .overlay.trying .modal.dock h2, .overlay.trying .modal.dock .tryhide { display: none; }
+  .overlay.trying .modal.dock { padding: 8px 10px; }
+  .overlay.trying .modal.dock .mbtns { margin-top: 0; }
+}
+/* nagyon keskeny telefon (320–400 px): egysoros fejléc játszma közben, kisebb bagoly, a tábla kicsit kisebb, hogy a buborék és a gombok is elférjenek */
+@media (max-width: 400px) {
+  body:has(main#view .game) .streak, body:has(main#view .game) .brand { display: none; }
+  body:has(main#view .game) header.top { justify-content: flex-end; }
+  .coach { gap: 8px; }
+  .coach .owl { width: 38px; height: 38px; font-size: 1.4rem; }
+  .coach .bubble { font-size: .95rem; padding-block: 10px; padding-left: 12px; }
+  body.kinder .bubble { font-size: 1rem; }
+  body:has(main#view .game) h1 { font-size: 1.1rem; margin-bottom: .15em; }
+  .tournament-clock { flex-wrap: nowrap; gap: 8px; }
+  .tournament-clock .btn { padding: 8px 10px; font-size: .9rem; }
+  .coach .bubble::before { top: 12px; }
+  .boardhost { width: max(min(100%, 224px), min(100%, calc(100vh - 340px), 660px)); }
+  @supports (height: 100dvh) { .boardhost { width: max(min(100%, 224px), min(100%, calc(100dvh - 340px), 660px)); } }
+}
+
 </style>
 <header class="top" id="hdr"></header>
 <main id="view"></main>
@@ -1205,6 +1287,8 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
   });
 })(typeof module !== 'undefined' && module.exports ? module.exports : (window.SE = window.SE || {}));
 
+/* ===== worker (Web Worker forrás) ===== */
+SE.WORKER_SRC = "var window = self;\n/* Sakkedző – sakkmotor: szabályok, lépésgenerálás, FEN, lépésjelölés, keresés.\n   Böngészőben a window.SE névtérbe, Node-ban module.exports-ba exportál. */\n(function (EXP) {\n  'use strict';\n\n  const WHITE = 0, BLACK = 1;\n  const PAWN = 1, KNIGHT = 2, BISHOP = 3, ROOK = 4, QUEEN = 5, KING = 6;\n  const mk = (t, c) => t | (c << 3);\n  const colorOf = p => (p >> 3) & 1;\n  const typeOf = p => p & 7;\n  const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\n  const FILES = 'abcdefgh';\n  const PIECE_CHARS = ' pnbrqk';\n  const sqName = s => FILES[s & 7] + ((s >> 4) + 1);\n  const sqIndex = n => (n.charCodeAt(1) - 49) * 16 + (n.charCodeAt(0) - 97);\n  const onBoard = s => s >= 0 && (s & 0x88) === 0;\n\n  const KNIGHT_D = [33, 31, 18, 14, -33, -31, -18, -14];\n  const KING_D = [1, -1, 16, -16, 17, 15, -17, -15];\n  const BISHOP_D = [17, 15, -17, -15];\n  const ROOK_D = [16, -16, 1, -1];\n\n  const F_CAPTURE = 1, F_EP = 2, F_CASTLE = 4, F_DOUBLE = 8, F_PROMO = 16;\n  const WK = 1, WQ = 2, BK = 4, BQ = 8;\n\n  const CASTLE_MASK = new Array(128).fill(15);\n  CASTLE_MASK[0x04] = 15 & ~(WK | WQ);\n  CASTLE_MASK[0x00] = 15 & ~WQ;\n  CASTLE_MASK[0x07] = 15 & ~WK;\n  CASTLE_MASK[0x74] = 15 & ~(BK | BQ);\n  CASTLE_MASK[0x70] = 15 & ~BQ;\n  CASTLE_MASK[0x77] = 15 & ~BK;\n\n  const HU_LETTERS = ['', '', 'H', 'F', 'B', 'V', 'K'];\n  /* Lépésjelölés: 'standard' (Hf3, Fxc6+) vagy 'simple' (♘ g1→f3, ♗ b5×c6 sakk) a még olvasni tanuló gyerekeknek. */\n  let NOTATION = 'standard';\n  const setNotation = mode => { NOTATION = mode === 'simple' ? 'simple' : 'standard'; };\n  const FIG_W = ['', '\\u2659', '\\u2658', '\\u2657', '\\u2656', '\\u2655', '\\u2654'];\n  const FIG_B = ['', '\\u265F', '\\u265E', '\\u265D', '\\u265C', '\\u265B', '\\u265A'];\n  /* A lépésjelölés nyelvfüggő részei (bábubetűk, „sakk”, „matt”, sánc, átváltozás) – az alkalmazás állítja be. */\n  let LOC = {\n    letters: HU_LETTERS, check: ' sakk', mate: ' matt', castleShort: 'sánc (rövid)', castleLong: 'sánc (hosszú)',\n    promo: ['', '', '– huszár lesz', '– futó lesz', '– bástya lesz', '– vezér lesz', '']\n  };\n  const setSanLocale = o => { LOC = Object.assign({}, LOC, o); };\n  /* A lépés végéről leveszi a sakk/matt jelzést (verseny-próbán a lista nem árulja el). */\n  const stripCheck = s => { for (const x of [LOC.check, LOC.mate, '+', '#']) if (x && s.endsWith(x)) return s.slice(0, -x.length); return s; };\n  const EN_LETTERS = ['', '', 'N', 'B', 'R', 'Q', 'K'];\n\n  class Position {\n    constructor(fen) {\n      this.board = new Int8Array(128);\n      this.kings = [-1, -1];\n      this.turn = WHITE;\n      this.castling = 0;\n      this.ep = -1;\n      this.halfmove = 0;\n      this.fullmove = 1;\n      this.stack = [];\n      this.load(fen || START_FEN);\n    }\n\n    load(fen) {\n      const parts = String(fen).trim().split(/\\s+/);\n      const rows = parts[0].split('/');\n      if (rows.length !== 8) throw new Error('Hibás FEN: ' + fen);\n      this.board.fill(0);\n      this.kings = [-1, -1];\n      this.stack = [];\n      for (let i = 0; i < 8; i++) {\n        const rank = 7 - i;\n        let file = 0;\n        for (const ch of rows[i]) {\n          if (ch >= '1' && ch <= '8') { file += ch.charCodeAt(0) - 48; continue; }\n          const lower = ch.toLowerCase();\n          const t = PIECE_CHARS.indexOf(lower);\n          if (t < 1 || file > 7) throw new Error('Hibás FEN: ' + fen);\n          const c = ch === lower ? BLACK : WHITE;\n          const s = rank * 16 + file;\n          this.board[s] = mk(t, c);\n          if (t === KING) this.kings[c] = s;\n          file++;\n        }\n        if (file !== 8) throw new Error('Hibás FEN: ' + fen);\n      }\n      if (this.kings[0] < 0 || this.kings[1] < 0) throw new Error('Hiányzó király: ' + fen);\n      this.turn = parts[1] === 'b' ? BLACK : WHITE;\n      const cs = parts[2] || '-';\n      this.castling = 0;\n      if (cs.includes('K') && this.board[0x04] === mk(KING, WHITE) && this.board[0x07] === mk(ROOK, WHITE)) this.castling |= WK;\n      if (cs.includes('Q') && this.board[0x04] === mk(KING, WHITE) && this.board[0x00] === mk(ROOK, WHITE)) this.castling |= WQ;\n      if (cs.includes('k') && this.board[0x74] === mk(KING, BLACK) && this.board[0x77] === mk(ROOK, BLACK)) this.castling |= BK;\n      if (cs.includes('q') && this.board[0x74] === mk(KING, BLACK) && this.board[0x70] === mk(ROOK, BLACK)) this.castling |= BQ;\n      this.ep = (parts[3] && /^[a-h][36]$/.test(parts[3])) ? sqIndex(parts[3]) : -1;\n      this.halfmove = parseInt(parts[4] || '0', 10) || 0;\n      this.fullmove = parseInt(parts[5] || '1', 10) || 1;\n    }\n\n    fen() {\n      let s = '';\n      for (let r = 7; r >= 0; r--) {\n        let empty = 0;\n        for (let f = 0; f < 8; f++) {\n          const p = this.board[r * 16 + f];\n          if (!p) { empty++; continue; }\n          if (empty) { s += empty; empty = 0; }\n          const ch = PIECE_CHARS[typeOf(p)];\n          s += colorOf(p) === WHITE ? ch.toUpperCase() : ch;\n        }\n        if (empty) s += empty;\n        if (r) s += '/';\n      }\n      let c = '';\n      if (this.castling & WK) c += 'K';\n      if (this.castling & WQ) c += 'Q';\n      if (this.castling & BK) c += 'k';\n      if (this.castling & BQ) c += 'q';\n      return `${s} ${this.turn ? 'b' : 'w'} ${c || '-'} ${this.ep >= 0 ? sqName(this.ep) : '-'} ${this.halfmove} ${this.fullmove}`;\n    }\n\n    /* Ismétlés-figyeléshez: állás + lépő fél + sáncjog + (csak valóban üthető) en passant. */\n    key() {\n      const f = this.fen().split(' ');\n      let ep = '-';\n      if (this.ep >= 0 && this.legalMoves().some(m => m.flags & F_EP)) ep = f[3];\n      return `${f[0]} ${f[1]} ${f[2]} ${ep}`;\n    }\n\n    clone() { return new Position(this.fen()); }\n\n    pieceAt(name) { return this.board[sqIndex(name)]; }\n\n    isAttacked(sq, by) {\n      const b = this.board;\n      let s;\n      if (by === WHITE) {\n        const wp = mk(PAWN, WHITE);\n        s = sq - 15; if (onBoard(s) && b[s] === wp) return true;\n        s = sq - 17; if (onBoard(s) && b[s] === wp) return true;\n      } else {\n        const bp = mk(PAWN, BLACK);\n        s = sq + 15; if (onBoard(s) && b[s] === bp) return true;\n        s = sq + 17; if (onBoard(s) && b[s] === bp) return true;\n      }\n      const kn = mk(KNIGHT, by);\n      for (let i = 0; i < 8; i++) { s = sq + KNIGHT_D[i]; if (onBoard(s) && b[s] === kn) return true; }\n      const kg = mk(KING, by);\n      for (let i = 0; i < 8; i++) { s = sq + KING_D[i]; if (onBoard(s) && b[s] === kg) return true; }\n      const bi = mk(BISHOP, by), ro = mk(ROOK, by), qu = mk(QUEEN, by);\n      for (let i = 0; i < 4; i++) {\n        const d = BISHOP_D[i];\n        s = sq + d;\n        while (onBoard(s)) { const p = b[s]; if (p) { if (p === bi || p === qu) return true; break; } s += d; }\n      }\n      for (let i = 0; i < 4; i++) {\n        const d = ROOK_D[i];\n        s = sq + d;\n        while (onBoard(s)) { const p = b[s]; if (p) { if (p === ro || p === qu) return true; break; } s += d; }\n      }\n      return false;\n    }\n\n    inCheck(color) {\n      const c = color === undefined ? this.turn : color;\n      return this.isAttacked(this.kings[c], c ^ 1);\n    }\n\n    /* Álszabályos lépések (a király sakkban hagyását nem szűri). capsOnly: ütések + átváltozások. */\n    genMoves(capsOnly) {\n      const moves = [];\n      const b = this.board, us = this.turn, them = us ^ 1;\n      const add = (from, to, piece, captured, flags, promo) => {\n        moves.push({ from, to, piece, captured, flags, promo: promo || 0 });\n      };\n      const addPromos = (from, to, piece, captured) => {\n        const fl = F_PROMO | (captured ? F_CAPTURE : 0);\n        add(from, to, piece, captured, fl, mk(QUEEN, us));\n        if (!capsOnly) {\n          add(from, to, piece, captured, fl, mk(ROOK, us));\n          add(from, to, piece, captured, fl, mk(BISHOP, us));\n          add(from, to, piece, captured, fl, mk(KNIGHT, us));\n        }\n      };\n      for (let s = 0; s < 128; s++) {\n        if (s & 0x88) { s += 7; continue; }\n        const p = b[s];\n        if (!p || colorOf(p) !== us) continue;\n        const t = typeOf(p);\n        if (t === PAWN) {\n          const fwd = us === WHITE ? 16 : -16;\n          const r = s >> 4;\n          const startRank = us === WHITE ? 1 : 6;\n          const preRank = us === WHITE ? 6 : 1;\n          const to = s + fwd;\n          if (onBoard(to) && !b[to]) {\n            if (r === preRank) addPromos(s, to, p, 0);\n            else if (!capsOnly) {\n              add(s, to, p, 0, 0);\n              if (r === startRank && !b[to + fwd]) add(s, to + fwd, p, 0, F_DOUBLE);\n            }\n          }\n          for (const dc of [fwd - 1, fwd + 1]) {\n            const c = s + dc;\n            if (!onBoard(c)) continue;\n            const q = b[c];\n            if (q && colorOf(q) === them) {\n              if (r === preRank) addPromos(s, c, p, q);\n              else add(s, c, p, q, F_CAPTURE);\n            } else if (!q && c === this.ep) {\n              add(s, c, p, mk(PAWN, them), F_CAPTURE | F_EP);\n            }\n          }\n        } else if (t === KNIGHT || t === KING) {\n          const D = t === KNIGHT ? KNIGHT_D : KING_D;\n          for (let i = 0; i < 8; i++) {\n            const to = s + D[i];\n            if (!onBoard(to)) continue;\n            const q = b[to];\n            if (!q) { if (!capsOnly) add(s, to, p, 0, 0); }\n            else if (colorOf(q) === them) add(s, to, p, q, F_CAPTURE);\n          }\n          if (t === KING && !capsOnly) this._genCastles(s, p, add);\n        } else {\n          const D = t === BISHOP ? BISHOP_D : t === ROOK ? ROOK_D : KING_D;\n          for (let i = 0; i < D.length; i++) {\n            const d = D[i];\n            let to = s + d;\n            while (onBoard(to)) {\n              const q = b[to];\n              if (!q) { if (!capsOnly) add(s, to, p, 0, 0); }\n              else { if (colorOf(q) === them) add(s, to, p, q, F_CAPTURE); break; }\n              to += d;\n            }\n          }\n        }\n      }\n      return moves;\n    }\n\n    _genCastles(s, p, add) {\n      const b = this.board, us = this.turn, them = us ^ 1;\n      if (us === WHITE && s === 0x04) {\n        if ((this.castling & WK) && !b[0x05] && !b[0x06] && b[0x07] === mk(ROOK, WHITE) &&\n          !this.isAttacked(0x04, them) && !this.isAttacked(0x05, them) && !this.isAttacked(0x06, them)) add(0x04, 0x06, p, 0, F_CASTLE);\n        if ((this.castling & WQ) && !b[0x03] && !b[0x02] && !b[0x01] && b[0x00] === mk(ROOK, WHITE) &&\n          !this.isAttacked(0x04, them) && !this.isAttacked(0x03, them) && !this.isAttacked(0x02, them)) add(0x04, 0x02, p, 0, F_CASTLE);\n      } else if (us === BLACK && s === 0x74) {\n        if ((this.castling & BK) && !b[0x75] && !b[0x76] && b[0x77] === mk(ROOK, BLACK) &&\n          !this.isAttacked(0x74, them) && !this.isAttacked(0x75, them) && !this.isAttacked(0x76, them)) add(0x74, 0x76, p, 0, F_CASTLE);\n        if ((this.castling & BQ) && !b[0x73] && !b[0x72] && !b[0x71] && b[0x70] === mk(ROOK, BLACK) &&\n          !this.isAttacked(0x74, them) && !this.isAttacked(0x73, them) && !this.isAttacked(0x72, them)) add(0x74, 0x72, p, 0, F_CASTLE);\n      }\n    }\n\n    make(m) {\n      const b = this.board, us = this.turn;\n      this.stack.push({ m, castling: this.castling, ep: this.ep, half: this.halfmove, full: this.fullmove });\n      b[m.to] = m.promo ? m.promo : m.piece;\n      b[m.from] = 0;\n      if (m.flags & F_EP) b[us === WHITE ? m.to - 16 : m.to + 16] = 0;\n      if (m.flags & F_CASTLE) {\n        if (m.to === m.from + 2) { b[m.from + 1] = b[m.from + 3]; b[m.from + 3] = 0; }\n        else { b[m.from - 1] = b[m.from - 4]; b[m.from - 4] = 0; }\n      }\n      if (typeOf(m.piece) === KING) this.kings[us] = m.to;\n      this.castling &= CASTLE_MASK[m.from] & CASTLE_MASK[m.to];\n      this.ep = (m.flags & F_DOUBLE) ? (m.from + m.to) >> 1 : -1;\n      this.halfmove = (typeOf(m.piece) === PAWN || m.captured) ? 0 : this.halfmove + 1;\n      if (us === BLACK) this.fullmove++;\n      this.turn = us ^ 1;\n    }\n\n    undo() {\n      const u = this.stack.pop();\n      const m = u.m;\n      this.turn ^= 1;\n      const us = this.turn, b = this.board;\n      b[m.from] = m.piece;\n      if (m.flags & F_EP) { b[m.to] = 0; b[us === WHITE ? m.to - 16 : m.to + 16] = m.captured; }\n      else b[m.to] = m.captured;\n      if (m.flags & F_CASTLE) {\n        if (m.to === m.from + 2) { b[m.from + 3] = b[m.from + 1]; b[m.from + 1] = 0; }\n        else { b[m.from - 4] = b[m.from - 1]; b[m.from - 1] = 0; }\n      }\n      if (typeOf(m.piece) === KING) this.kings[us] = m.from;\n      this.castling = u.castling; this.ep = u.ep; this.halfmove = u.half; this.fullmove = u.full;\n    }\n\n    makeNull() {\n      this.stack.push({ m: null, castling: this.castling, ep: this.ep, half: this.halfmove, full: this.fullmove });\n      this.ep = -1;\n      this.turn ^= 1;\n    }\n\n    undoNull() {\n      const u = this.stack.pop();\n      this.turn ^= 1;\n      this.castling = u.castling; this.ep = u.ep; this.halfmove = u.half; this.fullmove = u.full;\n    }\n\n    legalMoves() {\n      const out = [];\n      const us = this.turn;\n      for (const m of this.genMoves(false)) {\n        this.make(m);\n        if (!this.isAttacked(this.kings[us], us ^ 1)) out.push(m);\n        this.undo();\n      }\n      return out;\n    }\n\n    /* Egy bábu által támadott mezők (védett saját bábuk mezői is). */\n    attacksFrom(s) {\n      const p = this.board[s];\n      const out = [];\n      if (!p) return out;\n      const t = typeOf(p), c = colorOf(p);\n      if (t === PAWN) {\n        for (const d of (c === WHITE ? [15, 17] : [-15, -17])) if (onBoard(s + d)) out.push(s + d);\n      } else if (t === KNIGHT || t === KING) {\n        for (const d of (t === KNIGHT ? KNIGHT_D : KING_D)) if (onBoard(s + d)) out.push(s + d);\n      } else {\n        const D = t === BISHOP ? BISHOP_D : t === ROOK ? ROOK_D : KING_D;\n        for (const d of D) {\n          let to = s + d;\n          while (onBoard(to)) { out.push(to); if (this.board[to]) break; to += d; }\n        }\n      }\n      return out;\n    }\n\n    uci(m) {\n      return sqName(m.from) + sqName(m.to) + (m.promo ? ' pnbrqk'[typeOf(m.promo)] : '');\n    }\n\n    moveFromUci(u) {\n      if (!u || u.length < 4) return null;\n      const from = sqIndex(u.slice(0, 2)), to = sqIndex(u.slice(2, 4));\n      const pr = u.length > 4 ? ' pnbrqk'.indexOf(u[4]) : 0;\n      for (const m of this.legalMoves()) {\n        if (m.from === from && m.to === to && (!m.promo || typeOf(m.promo) === (pr || QUEEN))) return m;\n      }\n      return null;\n    }\n\n    /* Gyerekbarát lépésleírás: bábu-képecske, honnan → hova (ütésnél ×), sakk/matt kiírva. */\n    simpleText(m) {\n      const fig = (colorOf(m.piece) === WHITE ? FIG_W : FIG_B)[typeOf(m.piece)] + '\\uFE0E';\n      let s;\n      if (m.flags & F_CASTLE) s = fig + ' ' + (m.to > m.from ? LOC.castleShort : LOC.castleLong);\n      else s = `${fig} ${sqName(m.from)}${m.captured ? '×' : '→'}${sqName(m.to)}`;\n      if (m.promo) s += ' ' + LOC.promo[typeOf(m.promo)];\n      this.make(m);\n      if (this.inCheck()) s += this.legalMoves().length ? LOC.check : LOC.mate;\n      this.undo();\n      return s;\n    }\n\n    san(m, lang, legal) {\n      if (NOTATION === 'simple' && lang !== 'en') return this.simpleText(m);\n      const L = lang === 'en' ? EN_LETTERS : LOC.letters;\n      let s;\n      if (m.flags & F_CASTLE) {\n        const o = lang === 'en' ? 'O' : '0';\n        s = m.to > m.from ? `${o}-${o}` : `${o}-${o}-${o}`;\n      } else {\n        const t = typeOf(m.piece);\n        if (t === PAWN) {\n          s = m.captured ? FILES[m.from & 7] + 'x' + sqName(m.to) : sqName(m.to);\n          if (m.promo) s += '=' + L[typeOf(m.promo)];\n        } else {\n          s = L[t];\n          const all = legal || this.legalMoves();\n          const amb = all.filter(o => o.piece === m.piece && o.to === m.to && o.from !== m.from);\n          if (amb.length) {\n            const sameFile = amb.some(o => (o.from & 7) === (m.from & 7));\n            const sameRank = amb.some(o => (o.from >> 4) === (m.from >> 4));\n            if (!sameFile) s += FILES[m.from & 7];\n            else if (!sameRank) s += String((m.from >> 4) + 1);\n            else s += sqName(m.from);\n          }\n          if (m.captured) s += 'x';\n          s += sqName(m.to);\n        }\n      }\n      this.make(m);\n      if (this.inCheck()) s += this.legalMoves().length ? '+' : '#';\n      this.undo();\n      return s;\n    }\n\n    /* Van-e a `color` félnek elég anyaga a mattadáshoz (idő lejártakor számít)? */\n    hasMatingMaterial(color) {\n      let knights = 0, bishops = 0, bishopColors = 0;\n      let pawnsOrKnights = false, opposingBlocker = false;\n      for (let s = 0; s < 128; s++) {\n        if (s & 0x88) { s += 7; continue; }\n        const p = this.board[s];\n        if (!p) continue;\n        const t = typeOf(p);\n        if (t === BISHOP) bishopColors |= 1 << (((s >> 4) + (s & 7)) & 1);\n        if (t === PAWN || t === KNIGHT) pawnsOrKnights = true;\n        if (colorOf(p) === color) {\n          if (t === PAWN || t === ROOK || t === QUEEN) return true;\n          if (t === KNIGHT) knights++;\n          if (t === BISHOP) bishops++;\n        } else if (t !== KING && t !== QUEEN) opposingBlocker = true;\n      }\n      if (knights) return knights + bishops >= 2 || opposingBlocker;\n      return bishops > 0 && (bishopColors === 3 || pawnsOrKnights);\n    }\n\n    insufficientMaterial() {\n      const minors = [[], []];\n      for (let s = 0; s < 128; s++) {\n        if (s & 0x88) { s += 7; continue; }\n        const p = this.board[s];\n        if (!p) continue;\n        const t = typeOf(p);\n        if (t === PAWN || t === ROOK || t === QUEEN) return false;\n        if (t === KNIGHT || t === BISHOP) minors[colorOf(p)].push({ t, sc: ((s >> 4) + (s & 7)) & 1 });\n      }\n      const total = minors[0].length + minors[1].length;\n      if (total <= 1) return true;\n      const all = minors[0].concat(minors[1]);\n      if (all.every(x => x.t === BISHOP) && all.every(x => x.sc === all[0].sc)) return true;\n      return false;\n    }\n\n    /* Játszma állapota. repCount: hányszor fordult elő a mostani állás. */\n    status(repCount) {\n      const legal = this.legalMoves();\n      if (!legal.length) {\n        if (this.inCheck()) return { over: true, winner: this.turn ^ 1, reason: 'mate' };\n        return { over: true, winner: -1, reason: 'stalemate' };\n      }\n      if (this.insufficientMaterial()) return { over: true, winner: -1, reason: 'material' };\n      if (this.halfmove >= 100) return { over: true, winner: -1, reason: 'fifty' };\n      if (repCount >= 3) return { over: true, winner: -1, reason: 'repetition' };\n      return { over: false };\n    }\n  }\n\n  /* ---------------- Értékelés ---------------- */\n\n  const PV = [0, 100, 320, 330, 500, 900, 0];   // keresés értékei\n  const MV = [0, 100, 300, 300, 500, 900, 0];   // gyerekbarát anyagérték (gyalog 1, könnyűtiszt 3...)\n\n  const PST = [null,\n    [0, 0, 0, 0, 0, 0, 0, 0, 50, 50, 50, 50, 50, 50, 50, 50, 10, 10, 20, 30, 30, 20, 10, 10, 5, 5, 10, 25, 25, 10, 5, 5,\n      0, 0, 0, 20, 20, 0, 0, 0, 5, -5, -10, 0, 0, -10, -5, 5, 5, 10, 10, -20, -20, 10, 10, 5, 0, 0, 0, 0, 0, 0, 0, 0],\n    [-50, -40, -30, -30, -30, -30, -40, -50, -40, -20, 0, 0, 0, 0, -20, -40, -30, 0, 10, 15, 15, 10, 0, -30, -30, 5, 15, 20, 20, 15, 5, -30,\n      -30, 0, 15, 20, 20, 15, 0, -30, -30, 5, 10, 15, 15, 10, 5, -30, -40, -20, 0, 5, 5, 0, -20, -40, -50, -40, -30, -30, -30, -30, -40, -50],\n    [-20, -10, -10, -10, -10, -10, -10, -20, -10, 0, 0, 0, 0, 0, 0, -10, -10, 0, 5, 10, 10, 5, 0, -10, -10, 5, 5, 10, 10, 5, 5, -10,\n      -10, 0, 10, 10, 10, 10, 0, -10, -10, 10, 10, 10, 10, 10, 10, -10, -10, 5, 0, 0, 0, 0, 5, -10, -20, -10, -10, -10, -10, -10, -10, -20],\n    [0, 0, 0, 0, 0, 0, 0, 0, 5, 10, 10, 10, 10, 10, 10, 5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5,\n      -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, 0, 0, 0, 5, 5, 0, 0, 0],\n    [-20, -10, -10, -5, -5, -10, -10, -20, -10, 0, 0, 0, 0, 0, 0, -10, -10, 0, 5, 5, 5, 5, 0, -10, -5, 0, 5, 5, 5, 5, 0, -5,\n      0, 0, 5, 5, 5, 5, 0, -5, -10, 5, 5, 5, 5, 5, 0, -10, -10, 0, 5, 0, 0, 0, 0, -10, -20, -10, -10, -5, -5, -10, -10, -20]\n  ];\n  const KING_MID = [-30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30,\n    -30, -40, -40, -50, -50, -40, -40, -30, -20, -30, -30, -40, -40, -30, -30, -20, -10, -20, -20, -20, -20, -20, -20, -10,\n    20, 20, 0, 0, 0, 0, 20, 20, 20, 30, 10, 0, 0, 10, 30, 20];\n  const KING_END = [-50, -40, -30, -20, -20, -30, -40, -50, -30, -20, -10, 0, 0, -10, -20, -30, -30, -10, 20, 30, 30, 20, -10, -30,\n    -30, -10, 30, 40, 40, 30, -10, -30, -30, -10, 30, 40, 40, 30, -10, -30, -30, -10, 20, 30, 30, 20, -10, -30,\n    -30, -30, 0, 0, 0, 0, -30, -30, -50, -30, -30, -30, -30, -30, -30, -50];\n\n  const pstIndex = (s, c) => c === WHITE ? (7 - (s >> 4)) * 8 + (s & 7) : (s >> 4) * 8 + (s & 7);\n\n  /* Pozíciós értékelés a lépő fél szemszögéből (centigyalog). */\n  function evaluate(pos) {\n    const b = pos.board;\n    let score = 0;\n    const npm = [0, 0], pawns = [0, 0], bishops = [0, 0];\n    for (let s = 0; s < 128; s++) {\n      if (s & 0x88) { s += 7; continue; }\n      const p = b[s];\n      if (!p) continue;\n      const t = typeOf(p), c = colorOf(p);\n      if (t === KING) continue;\n      const v = PV[t] + PST[t][pstIndex(s, c)];\n      if (t === PAWN) pawns[c]++; else npm[c] += PV[t];\n      if (t === BISHOP) bishops[c]++;\n      score += c === WHITE ? v : -v;\n    }\n    const endgame = npm[0] + npm[1] <= 2600;\n    for (let c = 0; c < 2; c++) {\n      const ks = pos.kings[c];\n      const kv = (endgame ? KING_END : KING_MID)[pstIndex(ks, c)];\n      score += c === WHITE ? kv : -kv;\n      if (bishops[c] >= 2) score += c === WHITE ? 30 : -30;\n      // „mop-up”: magányos király ellen szélre szorítás, királyok közelítése\n      const o = c ^ 1;\n      if (npm[o] === 0 && pawns[o] === 0 && npm[c] >= 500) {\n        const lk = pos.kings[o], wk = pos.kings[c];\n        const lf = lk & 7, lr = lk >> 4;\n        const centerDist = Math.max(3 - lf, lf - 4) + Math.max(3 - lr, lr - 4);\n        const kd = Math.abs((wk & 7) - lf) + Math.abs((wk >> 4) - lr);\n        const bonus = 10 * centerDist + 4 * (14 - kd);\n        score += c === WHITE ? bonus : -bonus;\n      }\n    }\n    return pos.turn === WHITE ? score : -score;\n  }\n\n  /* Csak anyag (gyalog=100, könnyűtiszt=300, bástya=500, vezér=900), a lépő fél szemszögéből. */\n  function evalMaterial(pos) {\n    const b = pos.board;\n    let score = 0;\n    for (let s = 0; s < 128; s++) {\n      if (s & 0x88) { s += 7; continue; }\n      const p = b[s];\n      if (!p) continue;\n      score += colorOf(p) === WHITE ? MV[typeOf(p)] : -MV[typeOf(p)];\n    }\n    return pos.turn === WHITE ? score : -score;\n  }\n\n  /* ---------------- Keresés ---------------- */\n\n  const MATE = 100000;\n  const INF = 1000000;\n\n  class Search {\n    constructor(pos, opts) {\n      opts = opts || {};\n      this.pos = pos;\n      this.evalFn = opts.material ? evalMaterial : evaluate;\n      this.vals = opts.material ? MV : PV;\n      this.useQ = opts.useQ !== false;\n      this.deadline = opts.timeMs ? Date.now() + opts.timeMs : Infinity;\n      this.maxNodes = opts.maxNodes || Infinity;\n      this.nodes = 0;\n      this.stop = false;\n      this.killers = [];\n    }\n\n    tick() {\n      if ((++this.nodes & 1023) === 0 && (Date.now() > this.deadline || this.nodes > this.maxNodes)) this.stop = true;\n      return this.stop;\n    }\n\n    order(moves, ply) {\n      const k = this.killers[ply];\n      const V = this.vals;\n      for (const m of moves) {\n        let sc = 0;\n        if (m.captured) sc = 100000 + V[typeOf(m.captured)] * 10 - V[typeOf(m.piece)];\n        else if (m.promo) sc = 90000 + V[typeOf(m.promo)];\n        else if (k && k.from === m.from && k.to === m.to) sc = 80000;\n        m._s = sc;\n      }\n      moves.sort((a, b) => b._s - a._s);\n      return moves;\n    }\n\n    quiesce(alpha, beta, qply, ply) {\n      if (this.tick()) return 0;\n      const pos = this.pos;\n      const us0 = pos.turn;\n      if (qply < 6 && pos.isAttacked(pos.kings[us0], us0 ^ 1)) {\n        // sakkban nincs „állva maradás”: minden kivédést megnézünk, így a matt is látszik\n        let best = -INF, legal = 0;\n        for (const m of this.order(pos.genMoves(false), 63)) {\n          pos.make(m);\n          if (pos.isAttacked(pos.kings[us0], us0 ^ 1)) { pos.undo(); continue; }\n          legal++;\n          const sc = -this.quiesce(-beta, -alpha, qply + 1, ply + 1);\n          pos.undo();\n          if (this.stop) return 0;\n          if (sc > best) best = sc;\n          if (sc > alpha) alpha = sc;\n          if (alpha >= beta) break;\n        }\n        return legal ? best : -MATE + ply;\n      }\n      const stand = this.evalFn(pos);\n      if (stand >= beta) return stand;\n      if (stand > alpha) alpha = stand;\n      if (qply > 12) return stand;\n      const moves = this.order(pos.genMoves(true), 63);\n      const us = pos.turn;\n      let best = stand;\n      for (const m of moves) {\n        pos.make(m);\n        if (pos.isAttacked(pos.kings[us], us ^ 1)) { pos.undo(); continue; }\n        const sc = -this.quiesce(-beta, -alpha, qply + 1, ply + 1);\n        pos.undo();\n        if (this.stop) return 0;\n        if (sc > best) best = sc;\n        if (sc >= beta) return sc;\n        if (sc > alpha) alpha = sc;\n      }\n      return best;\n    }\n\n    negamax(depth, alpha, beta, ply) {\n      const pos = this.pos;\n      const us = pos.turn;\n      const inChk = pos.isAttacked(pos.kings[us], us ^ 1);\n      if (pos.halfmove >= 100) return (inChk && pos.legalMoves().length === 0) ? -MATE + ply : 0;\n      if (ply > 0 && pos.stack.length && pos.stack[pos.stack.length - 1].m && pos.stack[pos.stack.length - 1].m.captured && pos.insufficientMaterial()) return 0;\n      if (inChk && ply < 10) depth++;\n      if (depth <= 0) return this.useQ ? this.quiesce(alpha, beta, 0, ply) : this.evalFn(pos);\n      if (this.tick()) return 0;\n      const moves = this.order(pos.genMoves(false), ply);\n      let legal = 0, best = -INF;\n      for (const m of moves) {\n        pos.make(m);\n        if (pos.isAttacked(pos.kings[us], us ^ 1)) { pos.undo(); continue; }\n        legal++;\n        const sc = -this.negamax(depth - 1, -beta, -alpha, ply + 1);\n        pos.undo();\n        if (this.stop) return 0;\n        if (sc > best) best = sc;\n        if (sc > alpha) alpha = sc;\n        if (alpha >= beta) {\n          if (!m.captured) this.killers[ply] = m;\n          break;\n        }\n      }\n      if (!legal) return inChk ? -MATE + ply : 0;\n      return best;\n    }\n\n    /* Egy gyökérlépés értéke (a lépő fél szemszögéből) az adott ablakkal. */\n    moveValue(m, depth, alpha, beta) {\n      if (alpha === undefined) alpha = -INF;\n      if (beta === undefined) beta = INF;\n      this.pos.make(m);\n      const v = -this.negamax(depth - 1, -beta, -alpha, 1);\n      this.pos.undo();\n      return v;\n    }\n  }\n\n  /* Gépi lépésválasztás.\n     opts: depth, timeMs, material, useQ, noise (centigyalog zaj), randomChance, rng */\n  function think(pos, opts) {\n    opts = opts || {};\n    const rng = opts.rng || Math.random;\n    const legal = pos.legalMoves();\n    if (!legal.length) return null;\n    if (legal.length === 1) return { move: legal[0], score: 0 };\n    if (opts.randomChance && rng() < opts.randomChance) {\n      return { move: legal[Math.floor(rng() * legal.length)], score: 0, random: true };\n    }\n    const S = new Search(pos, opts);\n    const depth = opts.depth || 3;\n    if (opts.noise > 0) {\n      let best = null;\n      S.order(legal, 0);\n      for (const m of legal) {\n        let v = S.moveValue(m, depth);\n        if (S.stop) break;\n        v += (rng() * 2 - 1) * opts.noise;\n        if (!best || v > best.score) best = { move: m, score: v };\n      }\n      return best || { move: legal[0], score: 0 };\n    }\n    let best = null;\n    let order = S.order(legal.slice(), 0);\n    for (let d = 1; d <= depth; d++) {\n      let alpha = -INF, iterBest = null, complete = true;\n      for (const m of order) {\n        const v = S.moveValue(m, d, alpha, INF);\n        if (S.stop) { complete = false; break; }\n        if (!iterBest || v > iterBest.score) iterBest = { move: m, score: v, depth: d };\n        if (v > alpha) alpha = v;\n      }\n      if (!complete) {\n        // részleges iteráció: az előző legjobb lépést (a sor elején áll) már ebben a mélységben is végignéztük; ha a most talált legjobb más lépés,\n        // az legalább olyan jó (az előző lépés új, mélyebb értéke lehet rosszabb, mint a régi sekély pontszáma – ezért nem a régi pontszámhoz mérjük)\n        if (iterBest && best && iterBest.move !== best.move) best = iterBest;\n        if (!best) best = iterBest;\n        break;\n      }\n      best = iterBest;\n      order = [best.move].concat(order.filter(x => x !== best.move));\n      if (Math.abs(best.score) > MATE - 200) break;\n    }\n    return best || { move: legal[0], score: 0 };\n  }\n\n  /* Perft – a lépésgenerálás helyességének tesztjéhez. */\n  function perft(pos, depth) {\n    if (depth === 0) return 1;\n    const us = pos.turn;\n    let n = 0;\n    for (const m of pos.genMoves(false)) {\n      pos.make(m);\n      if (!pos.isAttacked(pos.kings[us], us ^ 1)) n += depth === 1 ? 1 : perft(pos, depth - 1);\n      pos.undo();\n    }\n    return n;\n  }\n\n  Object.assign(EXP, {\n    WHITE, BLACK, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING,\n    F_CAPTURE, F_EP, F_CASTLE, F_DOUBLE, F_PROMO,\n    START_FEN, MATE, INF, MV, PV,\n    mk, colorOf, typeOf, sqName, sqIndex, onBoard, setNotation, notation: () => NOTATION, setSanLocale, stripCheck,\n    Position, Search, evaluate, evalMaterial, think, perft\n  });\n})(typeof module !== 'undefined' && module.exports ? module.exports : (window.SE = window.SE || {}));\n\n/* Web Worker: a gép gondolkodása külön szálon fut, így a felület közben nem fagy (telefonon sem).\n   A build ezt az engine.js után fűzi össze, és szövegként (SE.WORKER_SRC) építi be az oldalba; az app Blob-URL-ből indítja.\n   Üzenet be: { id, fen, cfg } – üzenet ki: { id, uci, score }. */\n(function () {\n  if (typeof self === 'undefined' || typeof self.postMessage !== 'function') return;\n  self.onmessage = function (e) {\n    const d = e.data || {};\n    let uci = null, score = 0;\n    try {\n      const pos = new self.SE.Position(d.fen);\n      const r = self.SE.think(pos, d.cfg || {});\n      if (r && r.move) { uci = pos.uci(r.move); score = r.score || 0; }\n    } catch (err) {\n      self.postMessage({ id: d.id, error: String(err && err.message || err) });\n      return;\n    }\n    self.postMessage({ id: d.id, uci, score });\n  };\n})();\n";
 /* ===== i18n.js ===== */
 /* Sakkedző – többnyelvűség.
    A forrásban a magyar szöveg a kulcs:  T('Szia, {name}!', { name }).
@@ -3662,7 +3746,9 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
   const BOT_ORDER = [1, 2, 6, 3, 4, 5];
   /* Automatikus nehézség: a gép ereje 0–100 skálán folytonosan igazodik a gyerekhez (játszmák között és játék közben is). */
   const botForSkill = sk => Math.max(1, Math.min(5, Math.round((sk - 10) / 20) + 1));   // a legközelebbi „személy” neve és képe
-  const skillOf = g => (g.autoKind === 'kinder' ? st().kinder.skill : st().rec.skill);
+  /* Friss mentésnél a rec.skill -1 (jelző): az ajánlott szintből számoljuk ki, hogy sehol ne jelenjen meg negatív érték. */
+  function recSkill(s) { if (!(s.rec.skill >= 0)) s.rec.skill = 10 + (s.rec.bot - 1) * 20; return s.rec.skill; }
+  const skillOf = g => (g.autoKind === 'kinder' ? st().kinder.skill : recSkill(st()));
   function skillNow(g) {
     // játék közben: ha a gyerek jóval előnyben van, a gép egy kicsit erősebben, ha hátrányban, gyengébben játszik
     const bal = SE.materialBalance(g.pos, g.kidColor);
@@ -3671,6 +3757,7 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
   }
   function updateSkill(g, res, blunders, status) {
     const s = st(), kd = g.autoKind === 'kinder';
+    recSkill(s);
     const d = res === 'win' ? 6 + (blunders === 0 ? 3 : 0) : res === 'draw' ? 1 : (status.reason === 'resign' ? -3 : -7 - (blunders >= 3 ? 3 : 0));
     const rec = kd ? s.kinder : s.rec, before = Math.round(rec.skill);
     rec.skill = Math.max(0, Math.min(kd ? 45 : 100, rec.skill + d));
@@ -3928,7 +4015,7 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
       el.className = 'tile' + (bot === 'auto' ? ' sel' : '');
       el.dataset.b = 'auto';
       el.innerHTML = `<span class="ico">🎚️</span><span class="t">${T('Automatikus')}</span><span class="d">${T('A gép ereje magától igazodik hozzád: ha nyersz, erősebb lesz, ha veszítesz, gyengébb. Játék közben is egy kicsit.')}</span>
-        <span><span class="tag green">${T('Ajánlott')}</span> <span class="tag blue">${T('Szint: {n}/100', { n: Math.round(s.rec.skill) })}</span></span>`;
+        <span><span class="tag green">${T('Ajánlott')}</span> <span class="tag blue">${T('Szint: {n}/100', { n: Math.round(recSkill(s)) })}</span></span>`;
       botBox.appendChild(el);
     }
     for (const i of BOT_ORDER) {
@@ -3947,7 +4034,7 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
     pick($('#modes'), 'm', v => mode = v);
     $('#start').onclick = () => {
       const kid = color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : color;
-      const begin = () => go(startGame, bot === 'auto' ? { mode, kid, bot: botForSkill(st().rec.skill), auto: true, training: !!opts.training } : { mode, kid, bot, training: !!opts.training });
+      const begin = () => go(startGame, bot === 'auto' ? { mode, kid, bot: botForSkill(recSkill(st())), auto: true, training: !!opts.training } : { mode, kid, bot, training: !!opts.training });
       if (st().currentGame) modal({ cls: 'ask', title: T('Van egy félbehagyott játszmád'), body: ('<p>' + T('Ha újat kezdesz, a félbehagyott játszma elvész. Mit szeretnél?') + '</p>'),
         buttons: [{ label: T('Folytatom a régit'), cls: 'good', onClick: () => go(startGame, { resume: st().currentGame }) }, { label: T('Új játszma'), cls: 'secondary', onClick: begin }] });
       else begin();
@@ -3958,6 +4045,7 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
   function parseClock(c) { if (!c || c === '0') return null; const [m, i] = c.split('+').map(Number); return { ms: m * 60000, inc: (i || 0) * 1000 }; }
 
   function startGame(cfg) {
+    Brain.warm();   // a worker előre elindul, így az első gépi lépés nem vár rá
     let g;
     if (cfg.resume) {
       g = Object.assign({}, cfg.resume);
@@ -4042,7 +4130,7 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
     const ph = g.phase;
     const tour = g.mode === 'tournament';
     view().innerHTML = `
-      <div class="game">
+      <div class="game gm">
         <div><div class="boardhost" id="bh"></div></div>
         <div class="side">
           <div class="card opp"><span class="av">${opp.emoji}</span><div><div class="nm">${esc(T(opp.name))}${g.auto ? ` <span class="tag blue" id="lvl" title="${esc(T('Automatikus nehézség'))}">🎚️ ${Math.round(skillNow(g))}</span>` : ''}</div>
@@ -4055,7 +4143,7 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
           <div class="coach">${tour ? '' : '<span class="owl">🦉</span>'}<div class="bubble" id="bubble"></div></div>
           <div class="ritual" id="ritual" role="img" hidden title="${esc(T('Kéz az ölbe, szem a táblán'))}" aria-label="${esc(T('Kéz az ölbe, szem a táblán'))}"><span>🙌</span><i>➜</i><span>👀</span><i>➜</i><span>🧐</span><i>➜</i><span>♟️</span></div>
           <div class="moves" id="moves"></div>
-          <div class="row">
+          <div class="row ctl">
             ${ph === 'A' || ph === 'B' ? `<button class="btn small accent" id="hint"${kt(T('🆘 Segíts!'))}>${kl(T('🆘 Segíts!'))}</button><button class="btn small secondary" id="undo"${kt(T('↩️ Visszalépés'))}>${kl(T('↩️ Visszalépés'))}</button>` : ''}
             <button class="btn small secondary" id="resign"${kt(T('🏳️ Feladom'))}>${kl(T('🏳️ Feladom'))}</button>
             <button class="btn small secondary" id="leave"${kt(T('⏸️ Szünet'))}>${kl(T('⏸️ Szünet'))}</button>
@@ -4354,7 +4442,7 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
     const prefix = pend ? pend.text + '<br><br>' : '';
     let misses = 0, over = false;
     setBubble(prefix + T('🧐 Mit támad az ellenfél? Koppints arra a bábudra, amit le tudna ütni! Ha egyik sem veszélyben van, nyomd meg a 👍 gombot.'), 'tip');
-    const row = $('.side .row');
+    const row = $('.side .ctl');
     if (row) row.insertAdjacentHTML('afterbegin', `<button type="button" class="btn good" id="askok" title="${esc(T('Nincs veszély'))}" aria-label="${esc(T('Nincs veszély'))}">👍</button>`);
     const finish = () => { over = true; board.onSquare = null; const b = $('#askok'); if (b) b.remove(); persist(g); };
     const showDanger = () => {
@@ -4587,8 +4675,8 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
               setBubble(T('Jó döntés! Keress egy biztonságos lépést. 👍'), 'good');
             } }),
             kbtn(T('Mégis ezt lépem'), '➡️', { cls: 'secondary', onClick: () => { g.cancelWarn = null; warnOpen = false; endTry(); g.board.clearMarks(); g.board.stopDemo(); commit(g, m, cls, ex); } }),
-            ...(ex.reply ? [{ label: '🎬', title: T('Mutasd újra'), cls: 'secondary', keep: true, onClick: () => { if (warnOpen && !trying) g.board.demo(demoSteps(pos, m, ex.reply)); } }, { label: '🎮', title: T('Próbáld ki!'), cls: 'accent', keep: true, onClick: startTry }] : []),
-            ...(SE.Speak.supported ? [{ label: '🔊', title: T('Olvasd fel újra'), cls: 'secondary', keep: true, onClick: () => SE.Speak.say(SE.Speak.toSpeech(SE.kidText(text), speechOpts()), SE.lang(), true) }] : [])
+            ...(ex.reply ? [{ label: '🎬', title: T('Mutasd újra'), cls: 'secondary tryhide', keep: true, onClick: () => { if (warnOpen && !trying) g.board.demo(demoSteps(pos, m, ex.reply)); } }, { label: '🎮', title: T('Próbáld ki!'), cls: 'accent', keep: true, onClick: startTry }] : []),
+            ...(SE.Speak.supported ? [{ label: '🔊', title: T('Olvasd fel újra'), cls: 'secondary tryhide', keep: true, onClick: () => SE.Speak.say(SE.Speak.toSpeech(SE.kidText(text), speechOpts()), SE.lang(), true) }] : [])
           ]
         });
         mark();
@@ -4793,6 +4881,51 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
     return false;
   }
 
+  /* A gép gondolkodása külön szálon (Web Worker, Blob-URL-ből): a felület közben nem fagy. Ha a worker nem indul vagy elakad,
+     a hívó a régi, szinkron úton számol tovább (think() mindig { uci } vagy { fail: true } értékkel teljesül, soha nem utasít el). */
+  const Brain = (function () {
+    let w = null, dead = false, seq = 0, errs = 0;
+    const pending = new Map();
+    function kill() {
+      if (w) { try { w.terminate(); } catch (e) { /* már leállt */ } }
+      w = null;
+      pending.forEach(p => { clearTimeout(p.t); p.done({ fail: true }); });
+      pending.clear();
+    }
+    function start() {
+      if (w || dead) return w;
+      try {
+        if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || !SE.WORKER_SRC) throw new Error('nincs worker');
+        const url = URL.createObjectURL(new Blob([SE.WORKER_SRC], { type: 'text/javascript' }));
+        w = new Worker(url);
+        URL.revokeObjectURL(url);
+        w.onmessage = e => {
+          const d = e.data || {}, p = pending.get(d.id);
+          if (!p) return;
+          pending.delete(d.id);
+          clearTimeout(p.t);
+          if (d.error) { if (++errs >= 2) dead = true; p.done({ fail: true }); } else { errs = 0; p.done({ uci: d.uci }); }
+        };
+        w.onerror = () => { if (++errs >= 2) dead = true; kill(); };
+      } catch (e) { dead = true; w = null; }
+      return w;
+    }
+    return {
+      warm: start,
+      think(pos, cfg) {
+        return new Promise(resolve => {
+          if (pending.size) kill();   // egy elavult számolás ne tartsa fel az újat
+          const wk = start();
+          if (!wk) { resolve({ fail: true }); return; }
+          const id = ++seq;
+          const t = setTimeout(() => { if (!document.hidden && ++errs >= 2) dead = true; kill(); }, (cfg.timeMs || 1500) + 4000);   // háttérbe tett lap: a lefagyasztott időzítő nem számít hibának
+          pending.set(id, { t, done: resolve });
+          try { wk.postMessage({ id, fen: pos.fen(), cfg }); } catch (e) { dead = true; kill(); }
+        });
+      }
+    };
+  })();
+
   function computerMove(g, now = Date.now()) {
     if (activeGame !== g || g.over) return;
     g.board.interactive = false;
@@ -4812,30 +4945,35 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
       if (bm && bm.length && (!bot || Math.random() < bot.book)) m = g.pos.moveFromUci(bm[Math.floor(Math.random() * bm.length)]);
       if (!m && g.trick) m = trickMove(g);
       if (!m && g.mode === 'pawn') m = SE.KPK.bestMove(g.pos, null, g.reps);
-      if (!m) {
-        const base = g.auto ? SE.skillCfg(skillNow(g)) : g.botCfg;
-        const cfg = timed ? { ...base, timeMs: Math.max(1, Math.min(base.timeMs || 1500, clockLeft(g, false))) } : base;
-        const r = SE.think(g.pos, cfg);
-        m = r && r.move;
-      }
-      if (!m) { checkEnd(g); return; }
-      if (bm && bm.length && !bm.includes(g.pos.uci(m)) && !g.oppDev && (g.phase === 'A' || g.phase === 'B' || g.mode === 'develop')) {
-        g.oppDev = true;
-        g.pendingBubble = { text: T('🧭 Az ellenfél letért a megszokott útról! Innentől a 3 aranyszabály vezet: közép, bábuk ki, sánc. Ha furcsát lépett, örülj – használd ki!'), kind: 'tip' };
-      }
-      const thinkMs = timed ? Math.min(800 + Math.random() * 700, Math.max(150, g.botClockMs / 5)) : 510;
-      const wait = Math.max(0, thinkMs - (Date.now() - now));
-      setTimeout(() => {
-        if (activeGame !== g || g.over) return;
-        const san = g.pos.san(m, 'hu');
-        const playedAt = Date.now();
-        if (checkFlag(g, playedAt)) return;
-        if (timed) settleClock(g, g.clockInc, playedAt);
-        applyMove(g, m, san);
-        $('#think').textContent = '';
-        if (g.mode === 'pawn' ? pawnEnd(g) : checkEnd(g)) return;
-        kidTurn(g);
-      }, wait);
+      const play = m => {
+        if (!m) { checkEnd(g); return; }
+        if (bm && bm.length && !bm.includes(g.pos.uci(m)) && !g.oppDev && (g.phase === 'A' || g.phase === 'B' || g.mode === 'develop')) {
+          g.oppDev = true;
+          g.pendingBubble = { text: T('🧭 Az ellenfél letért a megszokott útról! Innentől a 3 aranyszabály vezet: közép, bábuk ki, sánc. Ha furcsát lépett, örülj – használd ki!'), kind: 'tip' };
+        }
+        const thinkMs = timed ? Math.min(800 + Math.random() * 700, Math.max(150, g.botClockMs / 5)) : 510;
+        const wait = Math.max(0, thinkMs - (Date.now() - now));
+        setTimeout(() => {
+          if (activeGame !== g || g.over) return;
+          const san = g.pos.san(m, 'hu');
+          const playedAt = Date.now();
+          if (checkFlag(g, playedAt)) return;
+          if (timed) settleClock(g, g.clockInc, playedAt);
+          applyMove(g, m, san);
+          $('#think').textContent = '';
+          if (g.mode === 'pawn' ? pawnEnd(g) : checkEnd(g)) return;
+          kidTurn(g);
+        }, wait);
+      };
+      if (m) { play(m); return; }
+      const base = g.auto ? SE.skillCfg(skillNow(g)) : g.botCfg;
+      const cfg = timed ? { ...base, timeMs: Math.max(1, Math.min(base.timeMs || 1500, clockLeft(g, false), Math.max(300, clockLeft(g, false) / 8))) } : base;   // kevés idő: ne égesse el az egészet
+      const ply = g.moves.length, tk = g.thinkTk = (g.thinkTk || 0) + 1;
+      Brain.think(g.pos, cfg).then(res => {
+        if (activeGame !== g || g.over || g.moves.length !== ply || g.thinkTk !== tk) return;   // közben vége lett / kiléptek / újraindult: az elavult válasz eldobva
+        if (res.fail) { const r = SE.think(g.pos, cfg); play(r && r.move); return; }
+        play(res.uci ? g.pos.moveFromUci(res.uci) : null);
+      });
     }, 60);
   }
 
@@ -6312,7 +6450,7 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
           <p>${T('Feladványok: <b>{p}</b> (elsőre: {f}) · Ingyen bábu: {a}, Mentsd meg: {b}, Villa: {c}, Matt: {d}', { p: s.stats.puzzles, f: s.stats.puzzlesFirst, a: s.stats.byTheme.ingyen, b: s.stats.byTheme.mentsd, c: s.stats.byTheme.villa, d: s.stats.byTheme.matt1 })}</p>
           <p>${T('Magától észrevett veszély az új játszmákban: <b>{a}</b>× · Figyelmeztetésre mást lépett: {b}×', { a: s.stats.unassistedSaves, b: s.stats.saved })}</p>
           <p>${T('⏳ Türelem-csillag (legalább {s} mp-ig nézte a táblát, és jól lépett): <b>{n}</b>', { s: PATIENCE_MS / 1000, n: s.stats.patient || 0 })}</p>
-          <p>${T('🎚️ Automatikus gépszint: <b>{n}</b>/100', { n: Math.round(s.rec.skill) })}</p>
+          <p>${T('🎚️ Automatikus gépszint: <b>{n}</b>/100', { n: Math.round(recSkill(s)) })}</p>
           <p>${T('XP: <b>{xp}</b> · Szint: {level} · Sorozat: {n} nap', { xp: s.xp, level: esc(T(SE.LEVELS[SE.levelIndex(s.xp)].name)), n: SE.streakNow() })}</p></div>
       </div>
       <h3 class="section">${T('Hibák játszmánként')}</h3>
@@ -6321,8 +6459,8 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
         <div class="card"><h3>${T('Segítség nélkül')}</h3><p class="small muted">${T('Önálló mód, verseny mód és verseny-próba')}</p>${chartSvg(independent, maxY)}</div>
         <div class="card"><h3>${T('Bagoly-segítséggel')}</h3><p class="small muted">${T('Segítő és kérdező mód')}</p>${chartSvg(assisted, maxY)}</div>
       </div>
-      <div class="card section"><h3>${T('Megnyitások')}</h3><table class="tbl"><tr><th>${T('Vonal')}</th><th>${T('Szín')}</th><th>${T('Csillag')}</th><th>${T('Kész / hibátlan')}</th></tr>
-        ${SE.OPENING_LINES.map(l => { const o = s.openings[l.id] || {}; return `<tr><td>${esc(T(l.name))} ${l.core ? '⭐' : ''}</td><td>${l.side === 'w' ? T('világos') : T('sötét')}</td><td>${starsHtml(lineStars(l.id))}</td><td>${o.done || 0} / ${o.clean || 0}</td></tr>`; }).join('')}</table></div>
+      <div class="card section"><h3>${T('Megnyitások')}</h3><div class="table-scroll"><table class="tbl"><tr><th>${T('Vonal')}</th><th>${T('Szín')}</th><th>${T('Csillag')}</th><th>${T('Kész / hibátlan')}</th></tr>
+        ${SE.OPENING_LINES.map(l => { const o = s.openings[l.id] || {}; return `<tr><td>${esc(T(l.name))} ${l.core ? '⭐' : ''}</td><td>${l.side === 'w' ? T('világos') : T('sötét')}</td><td>${starsHtml(lineStars(l.id))}</td><td>${o.done || 0} / ${o.clean || 0}</td></tr>`; }).join('')}</table></div></div>
       <div class="card section"><h3>${T('Legutóbbi játszmák')}</h3>
         <p class="small muted">${T('A két külön oszlop az első 10 saját lépés hibáit mutatja. Ilyenkor az ellenfél rögtön bábut nyerhetett vagy mattot adhatott.')}</p>
         <div class="table-scroll"><table class="tbl"><tr><th>${T('Dátum')}</th><th>${T('Mód')}</th><th>${T('Ellenfél')}</th><th>${T('Eredmény')}</th><th>${T('Súlyos hiba')}</th><th>${T('Bábuvesztés')}</th><th>${T('Engedett matt')}</th><th>${T('Sánc')}</th><th></th></tr>

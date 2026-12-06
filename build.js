@@ -16,8 +16,12 @@ for (const [code, arr] of Object.entries(packs.langs)) {
   if (missing) console.log(`FIGYELEM: ${code} – ${missing} szöveg fordítása hiányzik vagy hibás (magyarul jelenik meg). Részletek: node tools/i18n.js`);
 }
 
+// A gép gondolkodása Web Workerben fut: a worker forrása = az engine.js + a worker.js (szövegként beépítve, Blob-URL-ből indul).
+const workerSrc = 'var window = self;\n' + src('engine.js') + '\n' + src('worker.js');
+const workerJs = 'SE.WORKER_SRC = ' + JSON.stringify(workerSrc) + ';';
+
 const parts = [
-  ['engine.js'], ['i18n.js'], ['speak.js'], ['kinder.js'], ['save.js'], ['nyelvi táblák (src/lang/*.json)', langJs],
+  ['engine.js'], ['worker (Web Worker forrás)', workerJs], ['i18n.js'], ['speak.js'], ['kinder.js'], ['save.js'], ['nyelvi táblák (src/lang/*.json)', langJs],
   ['coach.js'], ['kpk.js'], ['openings.js'], ['puzzles.js'], ['puzzles-backrank.js'], ['school.js'], ['ui.js'], ['app.js']
 ];
 const js = parts.map(([name, code]) => `/* ===== ${name} ===== */\n${code === undefined ? src(name) : code}`).join('\n');

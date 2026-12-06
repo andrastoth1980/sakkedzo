@@ -490,3 +490,85 @@ body.kinder .bubble:has(.demo) { padding-right: 120px; }
 .bagrow { display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 1.3rem; }
 .bagrow .pc { --sq: 34px; filter: none; }
 @media (prefers-reduced-motion: reduce) { .bag.bounce, .opp .av.munch { animation: none; } }
+
+/* ===== Telefon-barát elrendezés (mobil átnézés után) ===== */
+button, .tile, .btn, .hbtn, summary { touch-action: manipulation; }
+.modal { max-height: 92vh; }
+@supports (height: 100dvh) { .modal { max-height: 92dvh; } }
+.phasebadge { white-space: nowrap; }
+/* kontraszt: sötétebb narancs, zöld és piros gomb (fehér felirat, legalább 4,5:1) */
+.btn.accent { background: #b8500a; box-shadow: 0 4px 0 #8a3a06; }
+.btn.accent:active { box-shadow: 0 1px 0 #8a3a06; }
+.btn.good { background: #1f7a43; box-shadow: 0 4px 0 #165c32; }
+.btn.good:active { box-shadow: 0 1px 0 #165c32; }
+.btn.danger { background: #c23b3b; box-shadow: 0 4px 0 #8f2a2a; }
+.btn.danger:active { box-shadow: 0 1px 0 #8f2a2a; }
+.co { font-size: clamp(10px, calc(var(--sq, 70px) * .18), 14px); }
+
+@media (max-width: 860px), (pointer: coarse) {
+  .btn.small, .hbtn { min-height: 44px; }
+  .hbtn { min-width: 44px; }
+  .bubble .say { width: 44px; height: 44px; }
+  .bubble:has(.say) { padding-right: 58px; }
+  .bubble .say.demo { right: 56px; }
+  .bubble:has(.demo) { padding-right: 108px; }
+  .modal details.more summary { padding: 10px 0; }
+  .modal.dock .mbtns .btn { min-height: 44px; }
+}
+
+@media (max-width: 860px) {
+  /* játszma közben egy sorba fér a fejléc (az XP-sáv a főoldalon látszik), így a tábla és a gombok a képernyőn maradnak */
+  body:has(main#view .game) .hdr-level { display: none; }
+  body:has(main#view .game) header.top { padding-block: 6px; }
+  body:has(main#view .game) main#view { padding-top: 8px; padding-bottom: 36px; }
+  .boardhost { width: max(min(100%, 240px), min(100%, calc(100vh - 300px), 660px)); }
+  @supports (height: 100dvh) { .boardhost { width: max(min(100%, 240px), min(100%, calc(100dvh - 300px), 660px)); } }
+  /* a tábla alatt: figyelmeztetés/buborék, majd a gombok; az ellenfél kártyája és a lépéslista lejjebb */
+  .game.gm .side > .tournament-clock { order: -6; }
+  .game.gm .side > .ritual { order: -5; }
+  .game.gm .side > #devstars { order: -4; }
+  .game.gm .side > .coach { order: -3; }
+  .game.gm .side > .ctl { order: -2; }
+}
+@media (max-width: 520px) {
+  #bots .tile:not(.sel) .d, #modes .tile:not(.sel) .d { display: none; }
+  #colors { flex-wrap: nowrap; gap: 8px; }
+  #colors .tile { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; text-align: center; padding: 10px 6px; gap: 4px; }
+  .kgrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr)); gap: 12px; }
+  .kgrid .tile .ico { width: 84px; height: 84px; font-size: 3rem; }
+  .kgrid .tile .ico .pc { --sq: 62px; }
+  .kcoach .owl { font-size: 2.6rem; }
+}
+/* fekvő telefon: a tábla balra, a többi mellette */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .game { grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
+  .boardhost { width: min(calc(100vh - 84px), 56vw); }
+  @supports (height: 100dvh) { .boardhost { width: min(calc(100dvh - 84px), 56vw); } }
+  .game.gm .side > .tournament-clock, .game.gm .side > .ritual, .game.gm .side > #devstars, .game.gm .side > .coach, .game.gm .side > .ctl { order: 0; }
+  /* a figyelmeztető kártya a tábla jobb oldalán áll, nem takarja a táblát */
+  .overlay:has(> .modal.dock) { justify-content: flex-end; align-items: center; padding: 8px; }
+  .overlay:has(> .modal.dock) .modal { max-width: calc(100vw - 340px); max-height: calc(100dvh - 16px); }
+  .game.gm .side > .opp { order: 5; }
+  .game.gm .side > .moves { order: 6; }
+}
+/* „Próbáld ki!”: telefonon a kártya csak egy keskeny gombsor a képernyő alján (a tábla és a buborék alatt, a gombsor helyén), így sem a tábla, sem a visszajelzés nem takarodik */
+@media (max-width: 860px) {
+  .overlay.trying .modal.dock .visrow, .overlay.trying .modal.dock details, .overlay.trying .modal.dock h2, .overlay.trying .modal.dock .tryhide { display: none; }
+  .overlay.trying .modal.dock { padding: 8px 10px; }
+  .overlay.trying .modal.dock .mbtns { margin-top: 0; }
+}
+/* nagyon keskeny telefon (320–400 px): egysoros fejléc játszma közben, kisebb bagoly, a tábla kicsit kisebb, hogy a buborék és a gombok is elférjenek */
+@media (max-width: 400px) {
+  body:has(main#view .game) .streak, body:has(main#view .game) .brand { display: none; }
+  body:has(main#view .game) header.top { justify-content: flex-end; }
+  .coach { gap: 8px; }
+  .coach .owl { width: 38px; height: 38px; font-size: 1.4rem; }
+  .coach .bubble { font-size: .95rem; padding-block: 10px; padding-left: 12px; }
+  body.kinder .bubble { font-size: 1rem; }
+  body:has(main#view .game) h1 { font-size: 1.1rem; margin-bottom: .15em; }
+  .tournament-clock { flex-wrap: nowrap; gap: 8px; }
+  .tournament-clock .btn { padding: 8px 10px; font-size: .9rem; }
+  .coach .bubble::before { top: 12px; }
+  .boardhost { width: max(min(100%, 224px), min(100%, calc(100vh - 340px), 660px)); }
+  @supports (height: 100dvh) { .boardhost { width: max(min(100%, 224px), min(100%, calc(100dvh - 340px), 660px)); } }
+}

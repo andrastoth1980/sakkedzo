@@ -19,7 +19,9 @@
   const BOT_ORDER = [1, 2, 6, 3, 4, 5];
   /* Automatikus nehézség: a gép ereje 0–100 skálán folytonosan igazodik a gyerekhez (játszmák között és játék közben is). */
   const botForSkill = sk => Math.max(1, Math.min(5, Math.round((sk - 10) / 20) + 1));   // a legközelebbi „személy” neve és képe
-  const skillOf = g => (g.autoKind === 'kinder' ? st().kinder.skill : st().rec.skill);
+  /* Friss mentésnél a rec.skill -1 (jelző): az ajánlott szintből számoljuk ki, hogy sehol ne jelenjen meg negatív érték. */
+  function recSkill(s) { if (!(s.rec.skill >= 0)) s.rec.skill = 10 + (s.rec.bot - 1) * 20; return s.rec.skill; }
+  const skillOf = g => (g.autoKind === 'kinder' ? st().kinder.skill : recSkill(st()));
   function skillNow(g) {
     // játék közben: ha a gyerek jóval előnyben van, a gép egy kicsit erősebben, ha hátrányban, gyengébben játszik
     const bal = SE.materialBalance(g.pos, g.kidColor);
@@ -28,6 +30,7 @@
   }
   function updateSkill(g, res, blunders, status) {
     const s = st(), kd = g.autoKind === 'kinder';
+    recSkill(s);
     const d = res === 'win' ? 6 + (blunders === 0 ? 3 : 0) : res === 'draw' ? 1 : (status.reason === 'resign' ? -3 : -7 - (blunders >= 3 ? 3 : 0));
     const rec = kd ? s.kinder : s.rec, before = Math.round(rec.skill);
     rec.skill = Math.max(0, Math.min(kd ? 45 : 100, rec.skill + d));
@@ -285,7 +288,7 @@
       el.className = 'tile' + (bot === 'auto' ? ' sel' : '');
       el.dataset.b = 'auto';
       el.innerHTML = `<span class="ico">🎚️</span><span class="t">${T('Automatikus')}</span><span class="d">${T('A gép ereje magától igazodik hozzád: ha nyersz, erősebb lesz, ha veszítesz, gyengébb. Játék közben is egy kicsit.')}</span>
-        <span><span class="tag green">${T('Ajánlott')}</span> <span class="tag blue">${T('Szint: {n}/100', { n: Math.round(s.rec.skill) })}</span></span>`;
+        <span><span class="tag green">${T('Ajánlott')}</span> <span class="tag blue">${T('Szint: {n}/100', { n: Math.round(recSkill(s)) })}</span></span>`;
       botBox.appendChild(el);
     }
     for (const i of BOT_ORDER) {
@@ -304,7 +307,7 @@
     pick($('#modes'), 'm', v => mode = v);
     $('#start').onclick = () => {
       const kid = color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : color;
-      const begin = () => go(startGame, bot === 'auto' ? { mode, kid, bot: botForSkill(st().rec.skill), auto: true, training: !!opts.training } : { mode, kid, bot, training: !!opts.training });
+      const begin = () => go(startGame, bot === 'auto' ? { mode, kid, bot: botForSkill(recSkill(st())), auto: true, training: !!opts.training } : { mode, kid, bot, training: !!opts.training });
       if (st().currentGame) modal({ cls: 'ask', title: T('Van egy félbehagyott játszmád'), body: ('<p>' + T('Ha újat kezdesz, a félbehagyott játszma elvész. Mit szeretnél?') + '</p>'),
         buttons: [{ label: T('Folytatom a régit'), cls: 'good', onClick: () => go(startGame, { resume: st().currentGame }) }, { label: T('Új játszma'), cls: 'secondary', onClick: begin }] });
       else begin();
@@ -315,6 +318,7 @@
   function parseClock(c) { if (!c || c === '0') return null; const [m, i] = c.split('+').map(Number); return { ms: m * 60000, inc: (i || 0) * 1000 }; }
 
   function startGame(cfg) {
+    Brain.warm();   // a worker előre elindul, így az első gépi lépés nem vár rá
     let g;
     if (cfg.resume) {
       g = Object.assign({}, cfg.resume);
@@ -399,7 +403,7 @@
     const ph = g.phase;
     const tour = g.mode === 'tournament';
     view().innerHTML = `
-      <div class="game">
+      <div class="game gm">
         <div><div class="boardhost" id="bh"></div></div>
         <div class="side">
           <div class="card opp"><span class="av">${opp.emoji}</span><div><div class="nm">${esc(T(opp.name))}${g.auto ? ` <span class="tag blue" id="lvl" title="${esc(T('Automatikus nehézség'))}">🎚️ ${Math.round(skillNow(g))}</span>` : ''}</div>
@@ -412,7 +416,7 @@
           <div class="coach">${tour ? '' : '<span class="owl">🦉</span>'}<div class="bubble" id="bubble"></div></div>
           <div class="ritual" id="ritual" role="img" hidden title="${esc(T('Kéz az ölbe, szem a táblán'))}" aria-label="${esc(T('Kéz az ölbe, szem a táblán'))}"><span>🙌</span><i>➜</i><span>👀</span><i>➜</i><span>🧐</span><i>➜</i><span>♟️</span></div>
           <div class="moves" id="moves"></div>
-          <div class="row">
+          <div class="row ctl">
             ${ph === 'A' || ph === 'B' ? `<button class="btn small accent" id="hint"${kt(T('🆘 Segíts!'))}>${kl(T('🆘 Segíts!'))}</button><button class="btn small secondary" id="undo"${kt(T('↩️ Visszalépés'))}>${kl(T('↩️ Visszalépés'))}</button>` : ''}
             <button class="btn small secondary" id="resign"${kt(T('🏳️ Feladom'))}>${kl(T('🏳️ Feladom'))}</button>
             <button class="btn small secondary" id="leave"${kt(T('⏸️ Szünet'))}>${kl(T('⏸️ Szünet'))}</button>
@@ -711,7 +715,7 @@
     const prefix = pend ? pend.text + '<br><br>' : '';
     let misses = 0, over = false;
     setBubble(prefix + T('🧐 Mit támad az ellenfél? Koppints arra a bábudra, amit le tudna ütni! Ha egyik sem veszélyben van, nyomd meg a 👍 gombot.'), 'tip');
-    const row = $('.side .row');
+    const row = $('.side .ctl');
     if (row) row.insertAdjacentHTML('afterbegin', `<button type="button" class="btn good" id="askok" title="${esc(T('Nincs veszély'))}" aria-label="${esc(T('Nincs veszély'))}">👍</button>`);
     const finish = () => { over = true; board.onSquare = null; const b = $('#askok'); if (b) b.remove(); persist(g); };
     const showDanger = () => {
@@ -944,8 +948,8 @@
               setBubble(T('Jó döntés! Keress egy biztonságos lépést. 👍'), 'good');
             } }),
             kbtn(T('Mégis ezt lépem'), '➡️', { cls: 'secondary', onClick: () => { g.cancelWarn = null; warnOpen = false; endTry(); g.board.clearMarks(); g.board.stopDemo(); commit(g, m, cls, ex); } }),
-            ...(ex.reply ? [{ label: '🎬', title: T('Mutasd újra'), cls: 'secondary', keep: true, onClick: () => { if (warnOpen && !trying) g.board.demo(demoSteps(pos, m, ex.reply)); } }, { label: '🎮', title: T('Próbáld ki!'), cls: 'accent', keep: true, onClick: startTry }] : []),
-            ...(SE.Speak.supported ? [{ label: '🔊', title: T('Olvasd fel újra'), cls: 'secondary', keep: true, onClick: () => SE.Speak.say(SE.Speak.toSpeech(SE.kidText(text), speechOpts()), SE.lang(), true) }] : [])
+            ...(ex.reply ? [{ label: '🎬', title: T('Mutasd újra'), cls: 'secondary tryhide', keep: true, onClick: () => { if (warnOpen && !trying) g.board.demo(demoSteps(pos, m, ex.reply)); } }, { label: '🎮', title: T('Próbáld ki!'), cls: 'accent', keep: true, onClick: startTry }] : []),
+            ...(SE.Speak.supported ? [{ label: '🔊', title: T('Olvasd fel újra'), cls: 'secondary tryhide', keep: true, onClick: () => SE.Speak.say(SE.Speak.toSpeech(SE.kidText(text), speechOpts()), SE.lang(), true) }] : [])
           ]
         });
         mark();
@@ -1150,6 +1154,51 @@
     return false;
   }
 
+  /* A gép gondolkodása külön szálon (Web Worker, Blob-URL-ből): a felület közben nem fagy. Ha a worker nem indul vagy elakad,
+     a hívó a régi, szinkron úton számol tovább (think() mindig { uci } vagy { fail: true } értékkel teljesül, soha nem utasít el). */
+  const Brain = (function () {
+    let w = null, dead = false, seq = 0, errs = 0;
+    const pending = new Map();
+    function kill() {
+      if (w) { try { w.terminate(); } catch (e) { /* már leállt */ } }
+      w = null;
+      pending.forEach(p => { clearTimeout(p.t); p.done({ fail: true }); });
+      pending.clear();
+    }
+    function start() {
+      if (w || dead) return w;
+      try {
+        if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || !SE.WORKER_SRC) throw new Error('nincs worker');
+        const url = URL.createObjectURL(new Blob([SE.WORKER_SRC], { type: 'text/javascript' }));
+        w = new Worker(url);
+        URL.revokeObjectURL(url);
+        w.onmessage = e => {
+          const d = e.data || {}, p = pending.get(d.id);
+          if (!p) return;
+          pending.delete(d.id);
+          clearTimeout(p.t);
+          if (d.error) { if (++errs >= 2) dead = true; p.done({ fail: true }); } else { errs = 0; p.done({ uci: d.uci }); }
+        };
+        w.onerror = () => { if (++errs >= 2) dead = true; kill(); };
+      } catch (e) { dead = true; w = null; }
+      return w;
+    }
+    return {
+      warm: start,
+      think(pos, cfg) {
+        return new Promise(resolve => {
+          if (pending.size) kill();   // egy elavult számolás ne tartsa fel az újat
+          const wk = start();
+          if (!wk) { resolve({ fail: true }); return; }
+          const id = ++seq;
+          const t = setTimeout(() => { if (!document.hidden && ++errs >= 2) dead = true; kill(); }, (cfg.timeMs || 1500) + 4000);   // háttérbe tett lap: a lefagyasztott időzítő nem számít hibának
+          pending.set(id, { t, done: resolve });
+          try { wk.postMessage({ id, fen: pos.fen(), cfg }); } catch (e) { dead = true; kill(); }
+        });
+      }
+    };
+  })();
+
   function computerMove(g, now = Date.now()) {
     if (activeGame !== g || g.over) return;
     g.board.interactive = false;
@@ -1169,30 +1218,35 @@
       if (bm && bm.length && (!bot || Math.random() < bot.book)) m = g.pos.moveFromUci(bm[Math.floor(Math.random() * bm.length)]);
       if (!m && g.trick) m = trickMove(g);
       if (!m && g.mode === 'pawn') m = SE.KPK.bestMove(g.pos, null, g.reps);
-      if (!m) {
-        const base = g.auto ? SE.skillCfg(skillNow(g)) : g.botCfg;
-        const cfg = timed ? { ...base, timeMs: Math.max(1, Math.min(base.timeMs || 1500, clockLeft(g, false))) } : base;
-        const r = SE.think(g.pos, cfg);
-        m = r && r.move;
-      }
-      if (!m) { checkEnd(g); return; }
-      if (bm && bm.length && !bm.includes(g.pos.uci(m)) && !g.oppDev && (g.phase === 'A' || g.phase === 'B' || g.mode === 'develop')) {
-        g.oppDev = true;
-        g.pendingBubble = { text: T('🧭 Az ellenfél letért a megszokott útról! Innentől a 3 aranyszabály vezet: közép, bábuk ki, sánc. Ha furcsát lépett, örülj – használd ki!'), kind: 'tip' };
-      }
-      const thinkMs = timed ? Math.min(800 + Math.random() * 700, Math.max(150, g.botClockMs / 5)) : 510;
-      const wait = Math.max(0, thinkMs - (Date.now() - now));
-      setTimeout(() => {
-        if (activeGame !== g || g.over) return;
-        const san = g.pos.san(m, 'hu');
-        const playedAt = Date.now();
-        if (checkFlag(g, playedAt)) return;
-        if (timed) settleClock(g, g.clockInc, playedAt);
-        applyMove(g, m, san);
-        $('#think').textContent = '';
-        if (g.mode === 'pawn' ? pawnEnd(g) : checkEnd(g)) return;
-        kidTurn(g);
-      }, wait);
+      const play = m => {
+        if (!m) { checkEnd(g); return; }
+        if (bm && bm.length && !bm.includes(g.pos.uci(m)) && !g.oppDev && (g.phase === 'A' || g.phase === 'B' || g.mode === 'develop')) {
+          g.oppDev = true;
+          g.pendingBubble = { text: T('🧭 Az ellenfél letért a megszokott útról! Innentől a 3 aranyszabály vezet: közép, bábuk ki, sánc. Ha furcsát lépett, örülj – használd ki!'), kind: 'tip' };
+        }
+        const thinkMs = timed ? Math.min(800 + Math.random() * 700, Math.max(150, g.botClockMs / 5)) : 510;
+        const wait = Math.max(0, thinkMs - (Date.now() - now));
+        setTimeout(() => {
+          if (activeGame !== g || g.over) return;
+          const san = g.pos.san(m, 'hu');
+          const playedAt = Date.now();
+          if (checkFlag(g, playedAt)) return;
+          if (timed) settleClock(g, g.clockInc, playedAt);
+          applyMove(g, m, san);
+          $('#think').textContent = '';
+          if (g.mode === 'pawn' ? pawnEnd(g) : checkEnd(g)) return;
+          kidTurn(g);
+        }, wait);
+      };
+      if (m) { play(m); return; }
+      const base = g.auto ? SE.skillCfg(skillNow(g)) : g.botCfg;
+      const cfg = timed ? { ...base, timeMs: Math.max(1, Math.min(base.timeMs || 1500, clockLeft(g, false), Math.max(300, clockLeft(g, false) / 8))) } : base;   // kevés idő: ne égesse el az egészet
+      const ply = g.moves.length, tk = g.thinkTk = (g.thinkTk || 0) + 1;
+      Brain.think(g.pos, cfg).then(res => {
+        if (activeGame !== g || g.over || g.moves.length !== ply || g.thinkTk !== tk) return;   // közben vége lett / kiléptek / újraindult: az elavult válasz eldobva
+        if (res.fail) { const r = SE.think(g.pos, cfg); play(r && r.move); return; }
+        play(res.uci ? g.pos.moveFromUci(res.uci) : null);
+      });
     }, 60);
   }
 
@@ -2669,7 +2723,7 @@
           <p>${T('Feladványok: <b>{p}</b> (elsőre: {f}) · Ingyen bábu: {a}, Mentsd meg: {b}, Villa: {c}, Matt: {d}', { p: s.stats.puzzles, f: s.stats.puzzlesFirst, a: s.stats.byTheme.ingyen, b: s.stats.byTheme.mentsd, c: s.stats.byTheme.villa, d: s.stats.byTheme.matt1 })}</p>
           <p>${T('Magától észrevett veszély az új játszmákban: <b>{a}</b>× · Figyelmeztetésre mást lépett: {b}×', { a: s.stats.unassistedSaves, b: s.stats.saved })}</p>
           <p>${T('⏳ Türelem-csillag (legalább {s} mp-ig nézte a táblát, és jól lépett): <b>{n}</b>', { s: PATIENCE_MS / 1000, n: s.stats.patient || 0 })}</p>
-          <p>${T('🎚️ Automatikus gépszint: <b>{n}</b>/100', { n: Math.round(s.rec.skill) })}</p>
+          <p>${T('🎚️ Automatikus gépszint: <b>{n}</b>/100', { n: Math.round(recSkill(s)) })}</p>
           <p>${T('XP: <b>{xp}</b> · Szint: {level} · Sorozat: {n} nap', { xp: s.xp, level: esc(T(SE.LEVELS[SE.levelIndex(s.xp)].name)), n: SE.streakNow() })}</p></div>
       </div>
       <h3 class="section">${T('Hibák játszmánként')}</h3>
@@ -2678,8 +2732,8 @@
         <div class="card"><h3>${T('Segítség nélkül')}</h3><p class="small muted">${T('Önálló mód, verseny mód és verseny-próba')}</p>${chartSvg(independent, maxY)}</div>
         <div class="card"><h3>${T('Bagoly-segítséggel')}</h3><p class="small muted">${T('Segítő és kérdező mód')}</p>${chartSvg(assisted, maxY)}</div>
       </div>
-      <div class="card section"><h3>${T('Megnyitások')}</h3><table class="tbl"><tr><th>${T('Vonal')}</th><th>${T('Szín')}</th><th>${T('Csillag')}</th><th>${T('Kész / hibátlan')}</th></tr>
-        ${SE.OPENING_LINES.map(l => { const o = s.openings[l.id] || {}; return `<tr><td>${esc(T(l.name))} ${l.core ? '⭐' : ''}</td><td>${l.side === 'w' ? T('világos') : T('sötét')}</td><td>${starsHtml(lineStars(l.id))}</td><td>${o.done || 0} / ${o.clean || 0}</td></tr>`; }).join('')}</table></div>
+      <div class="card section"><h3>${T('Megnyitások')}</h3><div class="table-scroll"><table class="tbl"><tr><th>${T('Vonal')}</th><th>${T('Szín')}</th><th>${T('Csillag')}</th><th>${T('Kész / hibátlan')}</th></tr>
+        ${SE.OPENING_LINES.map(l => { const o = s.openings[l.id] || {}; return `<tr><td>${esc(T(l.name))} ${l.core ? '⭐' : ''}</td><td>${l.side === 'w' ? T('világos') : T('sötét')}</td><td>${starsHtml(lineStars(l.id))}</td><td>${o.done || 0} / ${o.clean || 0}</td></tr>`; }).join('')}</table></div></div>
       <div class="card section"><h3>${T('Legutóbbi játszmák')}</h3>
         <p class="small muted">${T('A két külön oszlop az első 10 saját lépés hibáit mutatja. Ilyenkor az ellenfél rögtön bábut nyerhetett vagy mattot adhatott.')}</p>
         <div class="table-scroll"><table class="tbl"><tr><th>${T('Dátum')}</th><th>${T('Mód')}</th><th>${T('Ellenfél')}</th><th>${T('Eredmény')}</th><th>${T('Súlyos hiba')}</th><th>${T('Bábuvesztés')}</th><th>${T('Engedett matt')}</th><th>${T('Sánc')}</th><th></th></tr>
