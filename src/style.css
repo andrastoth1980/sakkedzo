@@ -582,9 +582,9 @@ button, .tile, .btn, .hbtn, summary { touch-action: manipulation; }
 @keyframes missfade { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); opacity: .85; } }
 @media (prefers-reduced-motion: reduce) { .sq.mk-miss::after { animation: none; } }
 
-/* ---------- sötét téma (a készülék sötét módját követi) ---------- */
+/* ---------- sötét téma: a készülék beállítását követi, a fejléc 🌓 gombjával kézzel is választható (data-theme) ---------- */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --bg: #171c22; --bg-dot: #1e252c;
     --card: #222a32; --surface: #2b343d; --surface-hover: #35404b; --track: #38424d;
@@ -595,18 +595,43 @@ button, .tile, .btn, .hbtn, summary { touch-action: manipulation; }
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .3);
     --shadow-up: 0 2px 4px rgba(0, 0, 0, .35), 0 14px 28px rgba(0, 0, 0, .45);
   }
-  header.top { background: linear-gradient(135deg, #1b5f54 0%, #17524a 45%, #12403a 100%); }
-  .card { border-color: rgba(255, 255, 255, .06); }
-  .btn.secondary { color: var(--ink); }
-  .tag.green { color: #9be3b8; }
-  .tag.blue { color: #a9c9f3; }
-  .opt.good { color: #bff0d1; }
-  .stars .off { color: #4a5663; }
-  .toast { background: #11161b; border: 1px solid var(--line); }
-  .modal { color: var(--ink); }
-  .overlay { background: rgba(0, 0, 0, .62); }
-  .sq.dot::after { background: rgba(10, 40, 25, .45); }
-  .sq.cap::after { border-color: rgba(10, 40, 25, .45); }
-  .moves, .bubble, .textin, .formgrid input, .formgrid select { color: var(--ink); }
-  .board { box-shadow: 0 0 0 3px #0c0f12, 0 0 0 10px #5a3d24, 0 0 0 11px #0c0f12, 0 14px 30px rgba(0, 0, 0, .55); }
+  :root:not([data-theme="light"]) header.top { background: linear-gradient(135deg, #1b5f54 0%, #17524a 45%, #12403a 100%); }
+  :root:not([data-theme="light"]) .card { border-color: rgba(255, 255, 255, .06); }
+  :root:not([data-theme="light"]) .btn.secondary { color: var(--ink); }
+  :root:not([data-theme="light"]) .tag.green { color: #9be3b8; }
+  :root:not([data-theme="light"]) .tag.blue { color: #a9c9f3; }
+  :root:not([data-theme="light"]) .opt.good { color: #bff0d1; }
+  :root:not([data-theme="light"]) .stars .off { color: #4a5663; }
+  :root:not([data-theme="light"]) .toast { background: #11161b; border: 1px solid var(--line); }
+  :root:not([data-theme="light"]) .modal { color: var(--ink); }
+  :root:not([data-theme="light"]) .overlay { background: rgba(0, 0, 0, .62); }
+  :root:not([data-theme="light"]) .sq.dot::after { background: rgba(10, 40, 25, .45); }
+  :root:not([data-theme="light"]) .sq.cap::after { border-color: rgba(10, 40, 25, .45); }
+  :root:not([data-theme="light"]) .moves, :root:not([data-theme="light"]) .bubble, :root:not([data-theme="light"]) .textin, :root:not([data-theme="light"]) .formgrid input, :root:not([data-theme="light"]) .formgrid select { color: var(--ink); }
+  :root:not([data-theme="light"]) .board { box-shadow: 0 0 0 3px #0c0f12, 0 0 0 10px #5a3d24, 0 0 0 11px #0c0f12, 0 14px 30px rgba(0, 0, 0, .55); }
 }
+  :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #171c22; --bg-dot: #1e252c;
+  --card: #222a32; --surface: #2b343d; --surface-hover: #35404b; --track: #38424d;
+  --ink: #eceff2; --muted: #a3afba; --line: #3a4552;
+  --primary: #23917f; --primary-d: #1a6c5e; --primary-soft: #1f4a44;
+  --accent-soft: #4a3320; --accent-ink: #ffcf9f;
+  --danger-soft: #4d2a2a; --good-soft: #214532; --info-soft: #243a57;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .3);
+  --shadow-up: 0 2px 4px rgba(0, 0, 0, .35), 0 14px 28px rgba(0, 0, 0, .45);
+}
+:root[data-theme="dark"] header.top { background: linear-gradient(135deg, #1b5f54 0%, #17524a 45%, #12403a 100%); }
+:root[data-theme="dark"] .card { border-color: rgba(255, 255, 255, .06); }
+:root[data-theme="dark"] .btn.secondary { color: var(--ink); }
+:root[data-theme="dark"] .tag.green { color: #9be3b8; }
+:root[data-theme="dark"] .tag.blue { color: #a9c9f3; }
+:root[data-theme="dark"] .opt.good { color: #bff0d1; }
+:root[data-theme="dark"] .stars .off { color: #4a5663; }
+:root[data-theme="dark"] .toast { background: #11161b; border: 1px solid var(--line); }
+:root[data-theme="dark"] .modal { color: var(--ink); }
+:root[data-theme="dark"] .overlay { background: rgba(0, 0, 0, .62); }
+:root[data-theme="dark"] .sq.dot::after { background: rgba(10, 40, 25, .45); }
+:root[data-theme="dark"] .sq.cap::after { border-color: rgba(10, 40, 25, .45); }
+:root[data-theme="dark"] .moves, :root[data-theme="dark"] .bubble, :root[data-theme="dark"] .textin, :root[data-theme="dark"] .formgrid input, :root[data-theme="dark"] .formgrid select { color: var(--ink); }
+:root[data-theme="dark"] .board { box-shadow: 0 0 0 3px #0c0f12, 0 0 0 10px #5a3d24, 0 0 0 11px #0c0f12, 0 14px 30px rgba(0, 0, 0, .55); }

@@ -97,6 +97,13 @@
     fn(...args);
     renderHeader();
   }
+  /* Téma: auto = a készülék beállítása, vagy kézzel világos / sötét (csak ezen az eszközön, böngészőtárolóban). */
+  function getTheme() { try { const v = localStorage.getItem('sakkedzo-theme'); return v === 'light' || v === 'dark' ? v : 'auto'; } catch (e) { return 'auto'; } }
+  function setTheme(v) { try { if (v === 'auto') localStorage.removeItem('sakkedzo-theme'); else localStorage.setItem('sakkedzo-theme', v); } catch (e) { } applyTheme(); }
+  function applyTheme() { const v = getTheme(); if (v === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', v); }
+  const themeIcon = () => ({ auto: '🌓', light: '☀️', dark: '🌙' }[getTheme()]);
+  applyTheme();
+
   function renderHeader() {
     const s = st();
     const i = SE.levelIndex(s.xp);
@@ -110,8 +117,9 @@
         <div class="xpwrap"><div class="xptext"><b>${esc(T(L.name))}</b> · ${s.xp} XP${NX ? ` · ${T('következő: {name} ({xp})', { name: esc(T(NX.name)), xp: NX.xp })}` : ''}</div>
         <div class="xpbar"><i style="width:${pct}%"></i></div></div></div>
       <span class="streak" title="${esc(T('Ennyi napja teljesíted a napi célt egymás után'))}">${T('🔥 {n} nap', { n: streak })}</span>
-      <button class="hbtn" data-go="home" title="${esc(T('Főoldal'))}">🏠 <span class="hb-t">${T('Főoldal')}</span></button>${!kinder() && !(activeGame && !activeGame.over) ? `<button class="hbtn" id="modebtn" title="${esc(T('Óvodás mód'))}">🧸</button>` : ''}${SE.Speak.supported ? `<button class="hbtn" id="speakbtn" aria-pressed="${speechOn()}" title="${esc(T('Felolvasás'))}">${speechOn() ? '🔊' : '🔇'}</button>` : ''}${activeGame && !activeGame.over ? '' : `<button class="hbtn" id="langbtn" title="${esc(T('Nyelv'))}">🌐 ${SE.lang().toUpperCase()}</button>`}`;
+      <button class="hbtn" data-go="home" title="${esc(T('Főoldal'))}">🏠 <span class="hb-t">${T('Főoldal')}</span></button>${!kinder() && !(activeGame && !activeGame.over) ? `<button class="hbtn" id="modebtn" title="${esc(T('Óvodás mód'))}">🧸</button>` : ''}${SE.Speak.supported ? `<button class="hbtn" id="speakbtn" aria-pressed="${speechOn()}" title="${esc(T('Felolvasás'))}">${speechOn() ? '🔊' : '🔇'}</button>` : ''}<button class="hbtn" id="themebtn" title="${esc(T('Téma'))}">${themeIcon()}</button>${activeGame && !activeGame.over ? '' : `<button class="hbtn" id="langbtn" title="${esc(T('Nyelv'))}">🌐 ${SE.lang().toUpperCase()}</button>`}`;
     $$('[data-go="home"]', $('#hdr')).forEach(b => b.onclick = () => go(home));
+    if ($('#themebtn')) $('#themebtn').onclick = () => { const o = ['auto', 'light', 'dark']; setTheme(o[(o.indexOf(getTheme()) + 1) % 3]); renderHeader(); };
     if ($('#langbtn')) $('#langbtn').onclick = langPicker;
     if ($('#modebtn')) $('#modebtn').onclick = () => applyMode('kinder');
     if ($('#speakbtn')) $('#speakbtn').onclick = () => {
