@@ -457,6 +457,7 @@
       $('#leave').onclick = () => go(g.mode === 'develop' ? schoolView : endgameMenu);
     } else $('#leave').onclick = () => {
       dropWarn(g);
+      g.thinkTk = (g.thinkTk || 0) + 1; Brain.cancel();
       const ok = persist(g);
       go(home);
       if (ok) toast(T('A játszma elmentve – a főoldalon folytathatod.'));
@@ -727,7 +728,8 @@
     if (pend) applyVis(g, pend.vis);
     const row = $('.side .ctl');
     if (row) row.insertAdjacentHTML('afterbegin', `<button type="button" class="btn good" id="askok" title="${esc(T('Nincs veszély'))}" aria-label="${esc(T('Nincs veszély'))}">👍</button>`);
-    const finish = () => { over = true; board.onSquare = null; const b = $('#askok'); if (b) b.remove(); persist(g); };
+    const finish = () => { over = true; g.endAsk = null; board.onSquare = null; const b = $('#askok'); if (b) b.remove(); persist(g); };
+    g.endAsk = () => { if (!over) finish(); };   // a „Segíts!” felfedi a választ: a veszélykeresés ilyenkor lezárul (találati XP nélkül)
     const showDanger = () => {
       board.clearMarks();
       dsq.forEach(s => board.mark(s, 'danger'));
@@ -798,6 +800,7 @@
       g.an = g.mode === 'tournament' ? null : SE.analyzeTurn(g.pos);
       board.clearMarks();
       board.lock = -1;
+      g.endAsk = null;
       board.onSquare = null;   // egy korábbi „Koppints, mit támad!” kérdés maradványa
       const askOld = $('#askok');
       if (askOld) askOld.remove();
@@ -816,10 +819,17 @@
   /* „Ne csak olvasd, lásd is!”: a buborék szövegéhez tartozó nyilak és jelölések a táblán. vis = { arrows: [[honnan, hová, szín]], marks: [[mező, fajta]] } */
   /* Rossz koppintás: a mezőn egy pillanatra piros ❌ villan (a gyerek lássa, hogy nem ez az). */
   function flashMiss(board, s) {
-    const prev = board.marks && board.marks.get(s);
+    board.missT = board.missT || new Map();
+    const running = board.missT.get(s);
+    const prev = running ? running.prev : (board.marks && board.marks.get(s));   // ismételt koppintásnál az eredeti jelölést őrizzük, nem a ❌-et
+    if (running) clearTimeout(running.t);
     board.mark(s, 'miss');
     board.render();
-    setTimeout(() => { if (board.marks && board.marks.get(s) === 'miss') { if (prev && prev !== 'miss') board.marks.set(s, prev); else board.marks.delete(s); board.render(); } }, 800);
+    const t = setTimeout(() => {
+      board.missT.delete(s);
+      if (board.marks && board.marks.get(s) === 'miss') { if (prev && prev !== 'miss') board.marks.set(s, prev); else board.marks.delete(s); board.render(); }
+    }, 800);
+    board.missT.set(s, { t, prev });
   }
   function applyVis(g, vis) {
     if (!vis || !g.board) return;
@@ -1218,13 +1228,14 @@
     }
     return {
       warm: start,
+      cancel() { if (pending.size) kill(); },   // szünet / játszmavég: a függő keresés ne fusson tovább
       think(pos, cfg) {
         return new Promise(resolve => {
           if (pending.size) kill();   // egy elavult számolás ne tartsa fel az újat
           const wk = start();
           if (!wk) { resolve({ fail: true }); return; }
           const id = ++seq;
-          const t = setTimeout(() => { if (!document.hidden && ++errs >= 2) dead = true; kill(); }, (cfg.timeMs || 1500) + 4000);   // háttérbe tett lap: a lefagyasztott időzítő nem számít hibának
+          const t = setTimeout(() => { if (!document.hidden && ++errs >= 2) dead = true; kill(); }, (cfg.timeMs || 1500) + (cfg.graceMs == null ? 4000 : cfg.graceMs));   // háttérbe tett lap: a lefagyasztott időzítő nem számít hibának
           pending.set(id, { t, done: resolve });
           try { wk.postMessage({ id, fen: pos.fen(), cfg }); } catch (e) { dead = true; kill(); }
         });
@@ -1273,11 +1284,14 @@
       };
       if (m) { play(m); return; }
       const base = g.auto ? SE.skillCfg(skillNow(g)) : g.botCfg;
-      const cfg = timed ? { ...base, timeMs: Math.max(1, Math.min(base.timeMs || 1500, clockLeft(g, false), Math.max(300, clockLeft(g, false) / 8))) } : base;   // kevés idő: ne égesse el az egészet
+      const cfg = timed ? { ...base, timeMs: Math.max(1, Math.min(base.timeMs || 1500, clockLeft(g, false), Math.max(300, clockLeft(g, false) / 8))), graceMs: Math.min(4000, Math.max(300, clockLeft(g, false) / 2)) } : base;   // kevés idő: ne égesse el az egészet
       const ply = g.moves.length, tk = g.thinkTk = (g.thinkTk || 0) + 1;
       Brain.think(g.pos, cfg).then(res => {
         if (activeGame !== g || g.over || g.moves.length !== ply || g.thinkTk !== tk) return;   // közben vége lett / kiléptek / újraindult: az elavult válasz eldobva
-        if (res.fail) { const r = SE.think(g.pos, cfg); play(r && r.move); return; }
+        if (res.fail) {   // tartalék, főszálon: a keret a MOST hátralévő időből jön (a worker várakozása közben telt az óra)
+          const fb = timed ? { ...cfg, timeMs: Math.max(1, Math.min(cfg.timeMs, clockLeft(g, false) / 8)) } : cfg;
+          const r = SE.think(g.pos, fb); play(r && r.move); return;
+        }
         play(res.uci ? g.pos.moveFromUci(res.uci) : null);
       });
     }, 60);
@@ -1289,6 +1303,7 @@
     if (g.phase === 'B' && g.hintsUsed >= 3) { toast(T('Kérdező módban játszmánként 3 segítség van. Most rajtad a sor! 💪')); return; }
     g.hintsUsed++;
     g.assistedPly = g.moves.length;
+    if (g.endAsk) g.endAsk();
     if (g.mode === 'pawn') {
       const best = SE.KPK.bestMove(g.pos);
       g.board.clearMarks();
@@ -1360,6 +1375,7 @@
   function endGame(g, status) {
     if (g.over) return;
     g.over = true;
+    Brain.cancel();
     ringStop(g);
     settleClock(g);
     if (g.board) {
@@ -2533,6 +2549,7 @@
         const mm = SE.mateInOne(pos);
         if (mm && hintLevel >= 2) { revealed = true; board.arrow(mm.from, mm.to, 'green'); setBubble(T('Így kell: <b>{move}</b> (zöld nyíl).', { move: esc(pos.san(mm, 'hu')) }), 'tip'); }
         else { board.mark(pos.kings[pos.turn ^ 1], 'target'); setBubble(T('A király a saját gyalogjai mögött ül. Melyik bábud (bástya vagy vezér) tud most az alapsorára lépni sakkal?'), 'tip'); }
+        board.hintSqs = [...board.marks.keys()]; board.arrows.forEach(x => { x.hint = true; });
         board.render();
         return;
       }
@@ -2548,6 +2565,7 @@
         setTimeout(() => { if (alive && board.interactive) board.demo([{ from: sol0.from, to: sol0.to, piece: sol0.piece, capture: !!sol0.captured, burst: '🎁' }]); }, 350);
         setBubble(T('Így kell: <b>{move}</b> (zöld nyíl). Lépd meg te!', { move: esc(pos.san(sol0, 'hu')) }), 'tip');
       }
+      board.hintSqs = [...board.marks.keys()]; board.arrows.forEach(x => { x.hint = true; });   // a tipp saját nyilai/keretei: a hibamagyarázat nem törli, nem keveredik velük
       board.render();
     };
     $('#hintbtn').onclick = () => { if (!done && !waiting) showHint(); };
@@ -2666,10 +2684,11 @@
         board.setPos(pos, null);
         board.arrows = board.arrows.filter(x => !x.why);   // az előző rossz lépés nyilai ne halmozódjanak
         (board.whySqs || []).forEach(q => { if (board.marks) board.marks.delete(q); });   // és a keretei sem (még a tipp előtt, hogy a tipp keretét ne vigye el)
-        const newWhy = whyMarks.map(x => x[0]);
+        const newWhy = whyMarks.map(x => x[0]).filter(q => !(board.hintSqs || []).includes(q));   // a tipp keretét nem a magyarázat „birtokolja”
         if (stepWrong >= 2 && hintLevel < stepWrong) { hinted = true; showHint(); setBubble(esc(why) + '<br>' + (lastBubble ? lastBubble.text : ''), lastBubble ? lastBubble.kind : 'tip'); }
         else setBubble(esc(why), 'tip');
         board.whySqs = newWhy;
+        if (board.arrows.some(x => x.hint)) hinted = true;   // a (korábban kért) tipp nyila már a táblán van: mellé nem rakunk magyarázó nyilakat
         if (!hinted && (replyMate || showOwn)) { (replyMate ? [[m.from, m.to, 'blue'], [replyMate.from, replyMate.to, 'red']] : [[m.from, m.to, 'blue']]).concat(extraArrows).forEach(([f, t, c]) => { board.arrow(f, t, c); board.arrows[board.arrows.length - 1].why = true; }); }   // kék: amit léptél, piros: a matt
         whyMarks.forEach(([s, k]) => board.mark(s, k));
         board.render();

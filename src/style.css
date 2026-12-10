@@ -550,7 +550,8 @@ button, .tile, .btn, .hbtn, summary { touch-action: manipulation; }
   .game.gm .side > .tournament-clock, .game.gm .side > .ritual, .game.gm .side > #devstars, .game.gm .side > .coach, .game.gm .side > .ctl { order: 0; }
   /* a figyelmeztető kártya a tábla jobb oldalán áll, nem takarja a táblát */
   .overlay:has(> .modal.dock) { justify-content: flex-end; align-items: center; padding: 8px; }
-  .overlay:has(> .modal.dock) .modal { max-width: calc(100vw - 340px); max-height: calc(100dvh - 16px); }
+  .overlay:has(> .modal.dock) .modal { max-width: calc(100vw - min(100vh - 84px, 56vw) - 48px); max-height: calc(100dvh - 16px); }   /* a tábla tényleges jobb széle mögött marad */
+  @supports (height: 100dvh) { .overlay:has(> .modal.dock) .modal { max-width: calc(100vw - min(100dvh - 84px, 56vw) - 48px); } }
   .game.gm .side > .opp { order: 5; }
   .game.gm .side > .moves { order: 6; }
 }
@@ -569,7 +570,7 @@ button, .tile, .btn, .hbtn, summary { touch-action: manipulation; }
   .coach .bubble { font-size: .95rem; padding-block: 10px; padding-left: 12px; }
   body.kinder .bubble { font-size: 1rem; }
   body:has(main#view .game) h1 { font-size: 1.1rem; margin-bottom: .15em; }
-  .tournament-clock { flex-wrap: nowrap; gap: 8px; }
+  .tournament-clock { flex-wrap: wrap; gap: 8px; }
   .tournament-clock .btn { padding: 8px 10px; font-size: .9rem; }
   .coach .bubble::before { top: 12px; }
   .boardhost { width: max(min(100%, 224px), min(100%, calc(100vh - 340px), 660px)); }
@@ -598,6 +599,8 @@ button, .tile, .btn, .hbtn, summary { touch-action: manipulation; }
   :root:not([data-theme="light"]) header.top { background: linear-gradient(135deg, #1b5f54 0%, #17524a 45%, #12403a 100%); }
   :root:not([data-theme="light"]) .card { border-color: rgba(255, 255, 255, .06); }
   :root:not([data-theme="light"]) .btn.secondary { color: var(--ink); }
+  :root:not([data-theme="light"]) .xplist li b { color: #8fe0ab; }
+  :root:not([data-theme="light"]) .btn:not(.secondary):not(.accent):not(.danger):not(.good) { background: #1a7a6a; box-shadow: 0 4px 0 #135c50; }
   :root:not([data-theme="light"]) .tag.green { color: #9be3b8; }
   :root:not([data-theme="light"]) .tag.blue { color: #a9c9f3; }
   :root:not([data-theme="light"]) .opt.good { color: #bff0d1; }
@@ -624,6 +627,8 @@ button, .tile, .btn, .hbtn, summary { touch-action: manipulation; }
 :root[data-theme="dark"] header.top { background: linear-gradient(135deg, #1b5f54 0%, #17524a 45%, #12403a 100%); }
 :root[data-theme="dark"] .card { border-color: rgba(255, 255, 255, .06); }
 :root[data-theme="dark"] .btn.secondary { color: var(--ink); }
+:root[data-theme="dark"] .xplist li b { color: #8fe0ab; }
+:root[data-theme="dark"] .btn:not(.secondary):not(.accent):not(.danger):not(.good) { background: #1a7a6a; box-shadow: 0 4px 0 #135c50; }
 :root[data-theme="dark"] .tag.green { color: #9be3b8; }
 :root[data-theme="dark"] .tag.blue { color: #a9c9f3; }
 :root[data-theme="dark"] .opt.good { color: #bff0d1; }
