@@ -2688,6 +2688,7 @@
         if (stepWrong >= 2 && hintLevel < stepWrong) { hinted = true; showHint(); setBubble(esc(why) + '<br>' + (lastBubble ? lastBubble.text : ''), lastBubble ? lastBubble.kind : 'tip'); }
         else setBubble(esc(why), 'tip');
         board.whySqs = newWhy;
+        board.arrows = board.arrows.filter(x => !x.hint || x.color === 'green');   // a tipp fenyegetés-nyilát a lépés magyarázata váltja; a zöld megoldás-nyíl marad
         if (board.arrows.some(x => x.hint)) hinted = true;   // a (korábban kért) tipp nyila már a táblán van: mellé nem rakunk magyarázó nyilakat
         if (!hinted && (replyMate || showOwn)) { (replyMate ? [[m.from, m.to, 'blue'], [replyMate.from, replyMate.to, 'red']] : [[m.from, m.to, 'blue']]).concat(extraArrows).forEach(([f, t, c]) => { board.arrow(f, t, c); board.arrows[board.arrows.length - 1].why = true; }); }   // kék: amit léptél, piros: a matt
         whyMarks.forEach(([s, k]) => board.mark(s, k));

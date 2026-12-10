@@ -456,7 +456,7 @@
       if (last !== undefined) this.last = last;
       this.render();
     }
-    clearMarks() { this.marks = new Map(); this.arrows = []; this.whySqs = []; }
+    clearMarks() { this.marks = new Map(); this.arrows = []; this.whySqs = []; this.hintSqs = []; }
     /* Animáció: a bábu „végigmegy” a lépésen, az ütésnél felvillan. steps: [{ from, to, piece, keep, capture, hit, burst }]
        keep: a bábu a célmezőn marad (a gyerek tervezett lépése); capture/hit: a hit mezőn rázkódás és felvillanás. */
     demo(steps, opts) {
