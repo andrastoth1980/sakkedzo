@@ -34,6 +34,7 @@ function literalsFromData() {
   groups['school.js'] = [].concat(...S.STEPS.map(s => [s.name, s.desc]
     .concat((s.pages || []).map(p => p.text))
     .concat(...(s.quiz || []).map(q => [q.q].concat(q.opts.map(o => o.t))))));
+  groups['traps.js'] = [].concat(...require('../src/traps.js').TRAPS.map(t => [t.name, t.desc, t.defText].concat(t.pages.map(p => p.text))));
   const K = require('../src/kpk.js');
   groups['kpk.js'] = [].concat(...K.PAWN_LESSONS.map(l => [l.name, l.tip, l.short]));
   const C = require('../src/coach.js');

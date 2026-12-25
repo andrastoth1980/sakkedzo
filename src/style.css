@@ -605,7 +605,7 @@ button, .tile, .btn, .hbtn, summary { touch-action: manipulation; }
   :root:not([data-theme="light"]) .tag.blue { color: #a9c9f3; }
   :root:not([data-theme="light"]) .opt.good { color: #bff0d1; }
   :root:not([data-theme="light"]) .stars .off { color: #4a5663; }
-  :root:not([data-theme="light"]) .toast { background: #11161b; border: 1px solid var(--line); }
+  :root:not([data-theme="light"]) .toast:not(.xp):not(.bad) { background: #11161b; border: 1px solid var(--line); }
   :root:not([data-theme="light"]) .modal { color: var(--ink); }
   :root:not([data-theme="light"]) .overlay { background: rgba(0, 0, 0, .62); }
   :root:not([data-theme="light"]) .sq.dot::after { background: rgba(10, 40, 25, .45); }
@@ -633,7 +633,7 @@ button, .tile, .btn, .hbtn, summary { touch-action: manipulation; }
 :root[data-theme="dark"] .tag.blue { color: #a9c9f3; }
 :root[data-theme="dark"] .opt.good { color: #bff0d1; }
 :root[data-theme="dark"] .stars .off { color: #4a5663; }
-:root[data-theme="dark"] .toast { background: #11161b; border: 1px solid var(--line); }
+:root[data-theme="dark"] .toast:not(.xp):not(.bad) { background: #11161b; border: 1px solid var(--line); }
 :root[data-theme="dark"] .modal { color: var(--ink); }
 :root[data-theme="dark"] .overlay { background: rgba(0, 0, 0, .62); }
 :root[data-theme="dark"] .sq.dot::after { background: rgba(10, 40, 25, .45); }

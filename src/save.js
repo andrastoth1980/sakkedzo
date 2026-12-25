@@ -22,6 +22,7 @@
       reviewPractice: {},
       kinder: { stars: 0, moves: {}, speakWas: false, skill: 5 },
       school: {},
+      traps: {},
       levelWins: {},
       rec: { bot: 1, w: 0, l: 0, skill: -1 },
       settings: { sound: true, speak: false, ritual: true, autoLevel: true, tournamentDate: '', rewards: {}, clock: '15+5', pin: '', childName: '', autoPhase: true, notation: 'simple', lang: '', mode: 'school' },
@@ -74,6 +75,12 @@
     if (st.settings.mode !== 'kinder') st.settings.mode = 'school';
     st.kinder.stars = Math.max(0, Math.floor(st.kinder.stars));
     for (const k of Object.keys(st.school)) if (!isObj(st.school[k])) delete st.school[k];
+    for (const k of Object.keys(st.traps)) {
+      const t = st.traps[k];
+      if (!isObj(t)) { delete st.traps[k]; continue; }
+      for (const f of ['practice', 'hits', 'defs']) if (t[f] !== undefined && !numOk(t[f])) t[f] = 0;
+      if (t.last !== undefined && typeof t.last !== 'string') delete t.last;
+    }
     if (!['A', 'B', 'C', 'D'].includes(st.phase)) st.phase = 'A';
     st.rec.bot = Number.isInteger(st.rec.bot) ? Math.min(5, Math.max(1, st.rec.bot)) : 1;
     if (st.rec.skill < 0) st.rec.skill = 10 + (st.rec.bot - 1) * 20;   // régi mentés: az ajánlott szintből indulunk
@@ -92,11 +99,12 @@
   const gameOk = g => isObj(g) && movesOk(g.moves) && ['train', 'tournament', 'endgame', 'pawn', 'develop'].includes(g.mode) &&
     (g.phase === undefined || ['A', 'B', 'C', 'D'].includes(g.phase)) && (g.records === undefined || recsOk(g.records)) &&
     (g.bagShown === undefined || numOk(g.bagShown)) && (g.autoKind === undefined || g.autoKind === null || g.autoKind === 'kinder' || g.autoKind === 'rec') && ['clockMs', 'botClockMs', 'clockInc', 'moveXp', 'savedXp', 'patient', 'warned', 'undone', 'hintsUsed', 'takebacks'].every(k => g[k] === undefined || g[k] === null || numOk(g[k])) && fenOk(g.startFen === undefined ? START_FEN : g.startFen) && (g.kid === 'w' || g.kid === 'b') &&
+    (g.trap === undefined || g.trap === null || (isObj(g.trap) && typeof g.trap.id === 'string')) &&
     Number.isInteger(g.bot) && g.bot >= 1 && g.bot <= 6;
   function validSave(o) {
     if (!isObj(o) || o.v !== 1 || typeof o.xp !== 'number' || !isFinite(o.xp)) return false;
     if (o.history !== undefined && !Array.isArray(o.history)) return false;
-    for (const k of ['stats', 'settings', 'badges', 'solved', 'openings', 'daily', 'streak', 'levelWins', 'rec', 'phaseStats', 'training', 'reviewPractice', 'school', 'kinder']) {
+    for (const k of ['stats', 'settings', 'badges', 'solved', 'openings', 'daily', 'streak', 'levelWins', 'rec', 'phaseStats', 'training', 'reviewPractice', 'school', 'traps', 'kinder']) {
       if (o[k] !== undefined && !isObj(o[k])) return false;
     }
     if (o.phase !== undefined && !['A', 'B', 'C', 'D'].includes(o.phase)) return false;
@@ -107,7 +115,7 @@
   function sanitize(o) {
     const out = plainCopy(o);
     if (typeof out.xp !== 'number' || !isFinite(out.xp)) out.xp = 0;
-    for (const k of ['stats', 'settings', 'badges', 'solved', 'openings', 'daily', 'streak', 'levelWins', 'rec', 'phaseStats', 'training', 'reviewPractice', 'school', 'kinder']) {
+    for (const k of ['stats', 'settings', 'badges', 'solved', 'openings', 'daily', 'streak', 'levelWins', 'rec', 'phaseStats', 'training', 'reviewPractice', 'school', 'traps', 'kinder']) {
       if (out[k] !== undefined && !isObj(out[k])) delete out[k];
     }
     if (!['A', 'B', 'C', 'D'].includes(out.phase)) delete out.phase;

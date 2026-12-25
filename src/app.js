@@ -316,10 +316,15 @@
     $('#start').onclick = () => {
       const kid = color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : color;
       const begin = () => go(startGame, bot === 'auto' ? { mode, kid, bot: botForSkill(recSkill(st())), auto: true, training: !!opts.training } : { mode, kid, bot, training: !!opts.training });
-      if (st().currentGame) modal({ cls: 'ask', title: T('Van egy félbehagyott játszmád'), body: ('<p>' + T('Ha újat kezdesz, a félbehagyott játszma elvész. Mit szeretnél?') + '</p>'),
-        buttons: [{ label: T('Folytatom a régit'), cls: 'good', onClick: () => go(startGame, { resume: st().currentGame }) }, { label: T('Új játszma'), cls: 'secondary', onClick: begin }] });
-      else begin();
+      newGameGuard(begin);
     };
+  }
+
+  /* Félbehagyott játszmánál előbb rákérdezünk, mielőtt az új felülírja. */
+  function newGameGuard(begin) {
+    if (st().currentGame) modal({ cls: 'ask', title: T('Van egy félbehagyott játszmád'), body: ('<p>' + T('Ha újat kezdesz, a félbehagyott játszma elvész. Mit szeretnél?') + '</p>'),
+      buttons: [{ label: T('Folytatom a régit'), cls: 'good', onClick: () => go(startGame, { resume: st().currentGame }) }, { label: T('Új játszma'), cls: 'secondary', onClick: begin }] });
+    else begin();
   }
 
   /* ---------------- JÁTSZMA ---------------- */
@@ -339,7 +344,7 @@
         startFen: cfg.startFen || SE.START_FEN, moves: [], records: [],
         phase: tour ? 'D' : ((cfg.mode === 'endgame' || cfg.mode === 'pawn' || cfg.mode === 'develop') ? (st().phase === 'D' ? 'C' : st().phase) : st().phase),
         hintsUsed: 0, takebacks: 0, endgameId: cfg.endgameId || null, lessonId: cfg.lessonId || null, training: !!cfg.training,
-        auto: !!cfg.auto, autoKind: cfg.auto ? (kinder() ? 'kinder' : 'rec') : null,
+        trap: cfg.trap || null, auto: !!cfg.auto, autoKind: cfg.auto ? (kinder() ? 'kinder' : 'rec') : null,
         clockMs: ck ? ck.ms : null, botClockMs: ck ? ck.ms : null, clockInc: ck ? ck.inc : 0
       };
     }
@@ -354,6 +359,10 @@
     g.botCfg = (g.mode === 'endgame' || g.mode === 'pawn') ? { depth: 4, timeMs: 900 } : BOTS[g.bot].cfg;
     if (BOTS[g.bot] && BOTS[g.bot].trick && !g.trick) { const plans = TRICKS[g.kid === 'w' ? 'b' : 'w']; g.trick = { plan: plans[Math.floor(Math.random() * plans.length)], i: 0 }; }
     g.book = (g.mode === 'endgame' || g.mode === 'pawn') ? new Map() : SE.buildBook(SE, g.kid);
+    const trap = g.trap && SE.trapById(g.trap.id);
+    if (!trap) g.trap = null;
+    g.trapMap = trap ? SE.buildTrap(SE, trap, !!g.trap.defend) : null;
+    if (trap && !g.moves.length) g.pendingBubble = { text: T('🦊 Kezdj úgy, ahogy a trükknél tanultad! Minden lépés után nézd meg: hibázott az ellenfél? Lehet, hogy most jól védekezik.'), kind: 'tip' };
     rebuild(g);
     if (!g.askedPositions && g.phase === 'B' && g.warnedPly === g.moves.length) g.askedPositions = [g.pos.key()];
     activeGame = g;
@@ -399,7 +408,7 @@
       warned: g.warned || 0, warnedPly: g.warnedPly, undone: g.undone || 0, xpPlies: g.xpPlies || [], savedXp: g.savedXp || 0, savedXpPly: g.savedXpPly,
       reminded: g.reminded || [], askedPositions: g.askedPositions || [], assistedPly: g.assistedPly, rethinkPly: g.rethinkPly,
       lockSq: g.lockSq, lockPly: g.lockPly, patient: g.patient || 0, patientHinted: !!g.patientHinted, auto: !!g.auto, autoKind: g.autoKind || null,
-      trick: g.trick || null, devNoted: !!g.devNoted, oppDev: !!g.oppDev, planEndNoted: !!g.planEndNoted
+      trick: g.trick || null, trap: g.trap || null, devNoted: !!g.devNoted, oppDev: !!g.oppDev, planEndNoted: !!g.planEndNoted
     };
     return save();
   }
@@ -416,7 +425,7 @@
         <div class="side">
           <div class="card opp"><span class="av">${opp.emoji}</span><div><div class="nm">${esc(T(opp.name))}${g.auto ? ` <span class="tag blue" id="lvl" title="${esc(T('Automatikus nehézség'))}">🎚️ ${Math.round(skillNow(g))}</span>` : ''}</div>
             <div class="thinking" id="think"></div><div class="bag" id="bag" role="img" hidden></div></div>
-            <div class="right"><span class="tag blue phasebadge">${isEnd ? esc(T(eg.name)) : g.mode === 'develop' ? T('⭐ Fejlődési verseny') : esc(T(PHASES[ph].name))}</span></div></div>
+            <div class="right"><span class="tag blue phasebadge">${isEnd ? esc(T(eg.name)) : g.mode === 'develop' ? T('⭐ Fejlődési verseny') : esc(T(PHASES[ph].name))}</span>${g.trap ? ` <span class="tag">${T('🦊 Trükk')}</span>` : ''}</div></div>
           ${tour ? `<div class="card row tournament-clock">
             ${g.clockMs != null ? `<div><b>${T('Te')}</b><span class="clock" id="kidclock"></span></div><div><b>${T('Ellenfél')}</b><span class="clock" id="botclock"></span></div>` : ''}
             <button class="btn accent" id="pressclock" disabled>${T('Óra ⏱')}</button></div>` : ''}
@@ -702,6 +711,8 @@
     SE.checkBadges();
   }
   function noteWarning(g) {
+    const te = g.trapMap && g.trapMap.kid.get(g.pos.key());
+    if (te && te.phase !== 'setup') g.trap.helped = true;   // a bagoly a kulcsállásban szólt: ez már nem „segítség nélkül”
     const ply = g.moves.length;
     g.assistedPly = ply;
     if (g.warnedPly !== ply) {
@@ -712,6 +723,8 @@
   }
 
   function askBeforeMove(g, pend) {
+    const te = g.trapMap && g.trapMap.kid.get(g.pos.key());
+    if (te && te.phase === 'setup') return false;   // a trükk betanult kezdését ne szakítsa meg a veszély-kérdés
     if (!SE.selfCheckDue(g.phase, countKidMoves(g), st().phaseStats.good) || !rememberPrompt(g, 'ask')) return false;
     // sakkban a régi, szöveges kérdés marad; egyébként a gyerek MUTAT: koppint a veszélyben lévő bábuja, vagy 👍 (nincs veszély)
     if (g.pos.inCheck() || !g.an || !g.board) {
@@ -843,7 +856,7 @@
     g.pendingBubble = null;
     if (askBeforeMove(g, pend)) return;
     if (g.lessonTip) { setBubble(pend ? pend.text : g.lessonTip, pend ? pend.kind : 'tip'); if (pend) applyVis(g, pend.vis); return; }
-    if (g.phase === 'A') {
+    if (g.phase === 'A' && !trapNow(g)) {   // trükk-játszmában a gép hibájánál a bagoly nem szól előre
       const dg = g.an.danger.filter(x => x.gain >= 200);
       if (g.an.mate1 && rememberPrompt(g, 'mate')) {
         setBubble(T('Psszt… mattot adhatsz egy lépésben! Keresd meg! 👑'), 'tip');
@@ -1133,6 +1146,9 @@
     const fb = g.mode !== 'endgame' ? SE.openingFeedback(g.opening, pos, m, wasThreatened) : { tip: null, praise: null };
     const planMoves = g.book.get(pos.key());
     const followedPlan = !!(planMoves && planMoves.includes(uci));
+    const taught = g.trapMap && g.trapMap.kid.get(pos.key());
+    if (taught && taught.u === uci) { fb.tip = null; fb.praise = null; }   // a tanult trükk lépését ne szidja a megnyitás-szabály
+    const trapBubble = g.trap ? trapAfterMove(g, pos, m, uci, cls) : null;
     recordSafeMove(g, m, cls);
     patienceStar(g, cls, ply);
     g.rethinkPly = null;
@@ -1153,7 +1169,7 @@
     if (fb.tip && (g.phase === 'A' || g.phase === 'B')) g.pendingBubble = { text: '💡 ' + fb.tip.text, kind: 'tip', vis: fb.tip.id === 'castle-soon' ? null : { arrows: [[m.from, m.to, 'blue']] } };
     else if (fb.praise && g.mode !== 'develop' && (g.phase === 'A' || g.phase === 'B')) g.pendingBubble = { text: fb.praise.text, kind: 'good', vis: { arrows: [[m.from, m.to, 'blue']] } };
     // eltérés a tanult tervtől (csak az első alkalommal szól)
-    if (planMoves && planMoves.length && !followedPlan && !g.devNoted && g.mode !== 'pawn' && g.mode !== 'endgame') {
+    if (planMoves && planMoves.length && !followedPlan && !g.devNoted && !g.trap && g.mode !== 'pawn' && g.mode !== 'endgame') {
       g.devNoted = true;
       const pm = pos.moveFromUci(planMoves[0]);
       const planSan = pm ? pos.san(pm, 'hu') : planMoves[0];
@@ -1163,10 +1179,12 @@
     if (g.mode === 'develop') devScore(g, pos, m);
     if (g.mode === 'tournament') g.awaitingClock = true;
     applyMove(g, m, san);
-    if (followedPlan && !g.book.get(g.pos.key()) && !g.planEndNoted && g.mode !== 'pawn' && g.mode !== 'endgame') {
+    if (followedPlan && !g.book.get(g.pos.key()) && !g.planEndNoted && !g.trap && g.mode !== 'pawn' && g.mode !== 'endgame') {
       g.planEndNoted = true;
       if (g.phase === 'A' || g.phase === 'B' || g.mode === 'develop') g.pendingBubble = { text: T('🎉 Kész a terv! Innentől a 3 aranyszabály vezet: közép, bábuk ki, sánc – és figyelj a bábuidra!'), kind: 'good' };
     }
+    if (trapBubble) g.pendingBubble = Object.assign(trapBubble, { vis: { arrows: [[m.from, m.to, 'blue']] } });
+    persist(g);
     if (g.mode === 'develop') renderDevStars(g);
     if (checkEnd(g)) return;
     if (g.mode === 'develop' && countKidMoves(g) >= 10) { endGame(g, { over: true, winner: -1, reason: 'devdone', success: true }); return; }
@@ -1259,12 +1277,14 @@
       let m = null;
       const bm = g.book.get(g.pos.key());
       const bot = BOTS[g.bot];
-      if (bm && bm.length && (!bot || Math.random() < bot.book)) m = g.pos.moveFromUci(bm[Math.floor(Math.random() * bm.length)]);
+      const tm = g.trapMap && g.trapMap.bot.get(g.pos.key());
+      if (tm) m = g.pos.moveFromUci(tm.u);   // trükk-játszma: a tanult kezdés, benne a szándékos hiba (vagy a jó védekezés)
+      if (!m && bm && bm.length && (!bot || Math.random() < bot.book)) m = g.pos.moveFromUci(bm[Math.floor(Math.random() * bm.length)]);
       if (!m && g.trick) m = trickMove(g);
       if (!m && g.mode === 'pawn') m = SE.KPK.bestMove(g.pos, null, g.reps);
       const play = m => {
         if (!m) { checkEnd(g); return; }
-        if (bm && bm.length && !bm.includes(g.pos.uci(m)) && !g.oppDev && (g.phase === 'A' || g.phase === 'B' || g.mode === 'develop')) {
+        if (bm && bm.length && !bm.includes(g.pos.uci(m)) && !g.oppDev && !g.trap && (g.phase === 'A' || g.phase === 'B' || g.mode === 'develop')) {
           g.oppDev = true;
           g.pendingBubble = { text: T('🧭 Az ellenfél letért a megszokott útról! Innentől a 3 aranyszabály vezet: közép, bábuk ki, sánc. Ha furcsát lépett, örülj – használd ki!'), kind: 'tip', vis: { arrows: [[m.from, m.to, 'red']] } };
         }
@@ -1312,6 +1332,17 @@
       setBubble(g.phase === 'A' && best ? T('Jó lépés most: <b>{move}</b> (zöld nyíl)', { move: esc(g.pos.san(best, 'hu')) }) : esc(T(g.lesson.short)), 'tip');
       return;
     }
+    const te = g.trapMap && g.trapMap.kid.get(g.pos.key());
+    if (te && te.phase !== 'setup') g.trap.helped = true;   // visszalépés és folytatás után is megmarad
+    if (te && te.phase === 'setup') {   // a trükk kezdésénél a tanult lépést mutatjuk
+      const m = g.pos.moveFromUci(te.u);
+      g.board.clearMarks();
+      g.board.arrow(m.from, m.to, 'green');
+      g.board.render();
+      setBubble(T('🦊 A trükk kezdése szerint most ez jön: <b>{move}</b> (zöld nyíl).', { move: esc(g.pos.san(m, 'hu')) }), 'tip');
+      persist(g);
+      return;
+    }
     const h = SE.hintFor(g.pos);
     if (h.danger.length || SE.mateThreat(g.pos)) noteWarning(g);
     g.board.clearMarks();
@@ -1350,6 +1381,7 @@
     g.planEndNoted = false;
     g.rethinkPly = null;
     g.assistedPly = null;
+    if (g.trap && g.trap.mark && g.trap.mark.ply >= cut) g.trap.mark = null;
     g.takebacks++;
     rebuild(g);
     g.board.clearMarks();
@@ -1428,20 +1460,21 @@
         xp.push([first ? 40 : 10, T('Mattot adtál!')]);
       } else if (status.reason === 'stalemate') phaseMsg = T('Patt lett! Legközelebb hagyj lépési lehetőséget a királynak, amíg nem adsz mattot.');
     } else if (!qualifying) {
-      phaseMsg = T('Ez a játszma nagyon rövid volt, ezért nem számít bele az eredményekbe.');
+      phaseMsg = T('Ez a játszma nagyon rövid volt, ezért nem számít bele az eredményekbe.') + ' ';
     } else {
       s.stats.games++;
       if (res === 'win') s.stats.wins++; else if (res === 'draw') s.stats.draws++; else s.stats.losses++;
       if (g.mode === 'tournament' && status.reason !== 'resign') s.stats.tourney++;
       if (g.opening.castled) s.stats.castles++;
       xp.push([kidMoves >= 6 && finished ? 20 : 5, T('Lejátszott játszma')]);
-      if (res === 'win') { xp.push([10 * (BOTS[g.bot].level || g.bot), T('Győzelem: {name}', { name: T(BOTS[g.bot].name) })]); s.levelWins[g.bot] = (s.levelWins[g.bot] || 0) + 1; }
+      if (res === 'win') { xp.push([10 * (BOTS[g.bot].level || g.bot), T('Győzelem: {name}', { name: T(BOTS[g.bot].name) })]); if (!g.trap) s.levelWins[g.bot] = (s.levelWins[g.bot] || 0) + 1; }
       if (SE.cleanGameBonus(g, kidMoves, blunders, finished)) xp.push([50, T('Lógó bábu nélkül! 🛡️')]);
       if (g.opening.castled && g.opening.castledAt <= 10) xp.push([15, T('Sáncolás a 10. lépésig')]);
       if (g.opening.developedAt10 === 4) xp.push([15, T('Minden huszár és futó kint a 10. lépésig')]);
       // ajánlott ellenfél
       const rec = s.rec;
-      if (g.auto) phaseMsg += updateSkill(g, res, blunders, status);
+      if (g.trap) { /* az ajándék hiba miatt a trükk-játszma nem állítja az ajánlott ellenfelet */ }
+      else if (g.auto) phaseMsg += updateSkill(g, res, blunders, status);
       else if (g.bot <= 5 && g.bot >= rec.bot) {
         if (res === 'win') { rec.w++; rec.l = 0; if (rec.w >= 2 && rec.bot < 5) { rec.bot++; rec.w = 0; phaseMsg += T('Ügyes vagy! Mostantól {name} az ajánlott ellenfél.', { name: T(BOTS[rec.bot].name) }) + ' '; } }
         else if (res === 'loss' && g.bot === rec.bot) { rec.l++; rec.w = 0; if (rec.l >= 3 && rec.bot > 1) { rec.bot--; rec.l = 0; } }
@@ -1449,10 +1482,11 @@
       // fázis
       // az A/B fokozatban a bagoly minden beavatkozása hibának számít (különben a bagoly „menti meg” a fokozást)
       const errors = (g.phase === 'A' || g.phase === 'B') ? Math.max(blunders, (g.warned || 0) + (g.undone || 0)) : blunders;
-      if (kidMoves >= 8 && s.settings.autoPhase && g.mode === 'train' && !kinder()) phaseMsg += updatePhase(errors);
+      if (kidMoves >= 8 && s.settings.autoPhase && g.mode === 'train' && !g.trap && !kinder()) phaseMsg += updatePhase(errors);
       SE.touchDaily().games++;
       if (g.training && trainingAdvance(2, true)) phaseMsg += T('A mai edzés kész! 🏆') + ' ';
     }
+    if (g.trap) phaseMsg += trapEndText(g.trap) + ' ';
     if (g.moveXp) xp.push([g.moveXp, T('Ügyes lépések a játszmában')]);
     const hist = {
       id: g.id, date: SE.today(), mode: g.mode, bot: g.bot, kid: g.kid, startFen: g.startFen, moves: g.moves, records: g.records,
@@ -1502,6 +1536,11 @@
           { label: T('🔍 Nézzük át!'), cls: 'accent', onClick: () => go(review, hist) },
           { label: T('🔄 Újra'), cls: 'secondary', onClick: () => go(startGame, { mode: 'develop', kid: Math.random() < 0.5 ? 'w' : 'b', bot: 2, training: g.training && !g.trainNext }) },
           { label: T('🏫 Iskola'), cls: 'secondary', onClick: () => go(schoolView) }
+        ] : g.trap ? [
+          ...retryBtn,
+          { label: T('🔍 Nézzük át!'), cls: 'accent', onClick: () => go(review, hist) },
+          { label: T('🔄 Újra'), cls: 'secondary', onClick: () => trapGame(g.trap.id) },
+          { label: T('🦊 Ravasz trükkök'), cls: 'secondary', onClick: () => go(trapList) }
         ] : [
           ...retryBtn,
           { label: T('🔍 Nézzük át!'), cls: 'accent', onClick: () => go(review, hist) },
@@ -1761,8 +1800,10 @@
       ${finalDays() ? ('<p class="notice">' + T('🏆 A verseny előtti napokban már nincs új anyag – ismételj, és játssz sokat! 💪') + '</p>') : ''}
       <div class="card"><div class="small muted">${T('Haladás: {a}/{b} lépés kész', { a: doneN, b: SCHOOL.length })}${best ? ' · ' + T('Legjobb fejlődési verseny: ⭐ {n}/8', { n: best }) : ''}</div>
         <div class="progress"><i style="width:${Math.round(100 * doneN / SCHOOL.length)}%"></i></div></div>
-      <div class="grid tiles section" id="steps"></div>`;
+      <div class="grid tiles section" id="steps"></div>
+      <div class="grid tiles section"><button class="tile big" id="traptile"><span class="ico">🦊</span><span class="t">${T('Ravasz trükkök')}</span><span class="d">${T('Kezdő csapdák: megnézed, gyakorlod, aztán játszmában is kipróbálod!')}</span><span>⭐ ${SE.TRAPS.reduce((a, t) => a + SE.trapStars(st().traps[t.id]), 0)}/${SE.TRAPS.length * 3}</span></button></div>`;
     view().appendChild(c);
+    $('#traptile').onclick = () => go(trapList);
     SCHOOL.forEach((s, i) => {
       const done = stepDone(s), unl = stepUnlocked(i), isNext = next && next.id === s.id;
       const el = document.createElement('button');
@@ -1935,6 +1976,233 @@
     el.innerHTML = `<b>⭐ ${T('{n} / 8 csillag', { n: devStars(g) })}</b> · ${T('{n}/10 lépés', { n: countKidMoves(g) })}<div class="row" style="margin-top:6px;gap:6px">${chip(T('Közép'), d.center, 2)} ${chip(T('Bábuk'), d.minors.length, 4)} ${chip(T('Sánc'), d.castled ? 1 : 0, 1)} <span class="tag blue">${T('+1 ⭐ ha nem hagysz lógó bábut')}</span></div>
       <p class="small muted">${T('Akkor jár csillag, ha a bábud biztonságos mezőre lép.')}</p>`;
   }
+
+  /* ---------------- RAVASZ TRÜKKÖK ----------------
+     Bemutató -> gyakorlás -> játszma, amelyben a gép (szólás nélkül) belelép a csapdába. Adatok és állás-térkép: traps.js. */
+  const trapRec = id => (st().traps[id] || (st().traps[id] = { practice: 0, hits: 0, defs: 0 }));
+  /* XP: az első siker többet ér, ismétlésért trükkönként naponta egyszer jár. */
+  function trapXP(r, first, n, reason) {
+    const today = SE.today(), again = r.last !== today;
+    r.last = today;
+    save();
+    if (first) addXP(n, reason); else if (again) addXP(5, reason);
+  }
+  /* A gyereknél most épp ott a csapda (a gép már hibázott, a megoldás következik)? */
+  function trapNow(g) {
+    if (!g.trapMap) return null;
+    const e = g.trapMap.kid.get(g.pos.key());
+    return e && e.phase === 'solution' ? e : null;
+  }
+  function trapList() {
+    view().appendChild(back(T('Megnyitás-iskola'), schoolView));
+    const c = document.createElement('div');
+    c.innerHTML = `<h1>${T('🦊 Ravasz trükkök')}</h1>
+      <p class="muted">${T('Előbb megnézed a trükköt, aztán gyakorlod, végül játszmában is kipróbálod. Az ellenfél nem szól, amikor hibázik – neked kell észrevenned!')}</p>
+      <div class="grid tiles" id="traps"></div>`;
+    view().appendChild(c);
+    SE.TRAPS.forEach(t => {
+      const el = document.createElement('button');
+      el.className = 'tile';
+      el.dataset.trap = t.id;
+      el.innerHTML = `<span class="ico">${t.icon}</span><span class="t">${esc(T(t.name))}</span><span class="d">${SE.kidHtml(esc(T(t.desc)))}</span><span>${starsHtml(SE.trapStars(st().traps[t.id]))}</span>`;
+      el.onclick = () => {
+        const r = st().traps[t.id];
+        if (!r || !r.practice) { go(trapDemo, t.id); return; }
+        modal({ title: `${t.icon} ${esc(T(t.name))}`, body: `<div>${starsHtml(SE.trapStars(r))}</div><p class="muted small">${T('⭐ megoldod gyakorláskor · ⭐⭐ játszmában is észreveszed, segítség nélkül · ⭐⭐⭐ akkor is jól lépsz, ha az ellenfél nem lép bele')}</p>`,
+          buttons: [{ label: T('⚔️ Játszma'), cls: 'good', onClick: () => trapGame(t.id) }, { label: T('🎯 Gyakorlás'), cls: 'accent', onClick: () => go(trapPractice, t.id) }, { label: T('👀 Bemutató'), cls: 'secondary', onClick: () => go(trapDemo, t.id) }] });
+      };
+      $('#traps').appendChild(el);
+    });
+  }
+
+  /* Bemutató: a tábla lépésenként lejátssza a trükköt; az utolsó oldal azt mutatja, mi van, ha az ellenfél jól védekezik. */
+  function trapDemo(id) {
+    const t = SE.trapById(id), kidColor = t.side === 'w' ? WHITE : BLACK;
+    const line = SE.trapLine(t), dl = SE.trapDefLine(t), base = t.setup.split(' ').length;
+    const pages = t.pages.map(p => Object.assign({ list: line }, p)).concat({ list: dl, n: dl.length, from: base, text: t.defText });
+    view().appendChild(back(T('Ravasz trükkök'), trapList));
+    const c = document.createElement('div');
+    c.innerHTML = `<h1>${t.icon} ${esc(T(t.name))}</h1>
+      <div class="game"><div><div class="boardhost" id="bh"></div></div>
+      <div class="side"><div class="coach"><span class="owl">🦉</span><div class="bubble" id="bubble"></div></div>
+        <div class="small muted" id="pageno"></div>
+        <div class="row"><button class="btn secondary small" id="prevp">${T('◀ Vissza')}</button><button class="btn secondary small" id="replay"${kt(T('Mutasd újra'))}>🎬</button><button class="btn accent" id="nextpg">${T('Tovább ▶')}</button></div></div></div>`;
+    view().appendChild(c);
+    const board = new Board($('#bh'));
+    let timer = 0, i = 0;
+    cleanup.push(() => { clearTimeout(timer); board.destroy(); });
+    board.orient = kidColor;
+    const show = () => {
+      clearTimeout(timer);
+      const P = pages[i];
+      let k = P.from != null ? P.from : i ? pages[i - 1].n : 0;
+      const pos = new Position();
+      let last = null;
+      for (let j = 0; j < k; j++) { last = pos.moveFromUci(P.list[j]); pos.make(last); }
+      setBubble(esc(T(P.text)), P.win ? 'good' : P.ask ? 'tip' : '');
+      $('#pageno').textContent = `${i + 1} / ${pages.length}`;
+      $('#prevp').disabled = i === 0;
+      $('#nextpg').textContent = i === pages.length - 1 ? T('Most te jössz! ▶') : T('Tovább ▶');
+      board.clearMarks();
+      board.setPos(pos, last);
+      const tick = () => {
+        const m = pos.moveFromUci(P.list[k]);
+        const mine = pos.turn === kidColor;
+        pos.make(m);
+        k++;
+        if (m.captured) sound.capture(); else sound.move();
+        board.clearMarks();
+        board.setPos(pos, m);
+        board.arrow(m.from, m.to, mine ? 'blue' : 'red');
+        if (k < P.n) timer = setTimeout(tick, 900);
+        else {
+          if ((P.arrows || []).length) board.arrows = [];   // a magyarázó nyilak a lépés nyila nélkül olvashatóbbak
+          (P.marks || []).forEach(([s, kind]) => board.mark(SE.sqIndex(s), kind));
+          (P.arrows || []).forEach(([a, b, col]) => board.arrow(SE.sqIndex(a), SE.sqIndex(b), col));
+        }
+        board.render();
+      };
+      timer = setTimeout(tick, 700);
+    };
+    $('#prevp').onclick = () => { if (i > 0) { i--; show(); } };
+    $('#replay').onclick = show;
+    $('#nextpg').onclick = () => { if (i < pages.length - 1) { i++; show(); } else go(trapPractice, id); };
+    show();
+  }
+
+  /* Gyakorlás: a gyerek lépi végig a trükköt; hibánál egyre erősebb segítség (kérdés, narancs keret, zöld nyíl). */
+  function trapPractice(id) {
+    const t = SE.trapById(id), kidColor = t.side === 'w' ? WHITE : BLACK;
+    const line = SE.trapLine(t), base = t.setup.split(' ').length;
+    const ask = t.pages.find(p => p.ask), win = t.pages.find(p => p.win);
+    view().appendChild(back(T('Ravasz trükkök'), trapList));
+    const c = document.createElement('div');
+    c.innerHTML = `<h1>${t.icon} ${esc(T(t.name))} <span class="tag blue">${T('🎯 Gyakorlás')}</span></h1>
+      <div class="game"><div><div class="boardhost" id="bh"></div></div>
+      <div class="side"><div class="coach"><span class="owl">🦉</span><div class="bubble" id="bubble"></div></div>
+        <div class="card"><div class="small muted">${T('Haladás')}</div><div class="progress"><i id="prog" style="width:0%"></i></div></div>
+        <div class="moves" id="moves"></div>
+        <div class="row"><button class="btn accent small" id="showme">${T('💡 Mutasd!')}</button></div></div></div>`;
+    view().appendChild(c);
+    const board = new Board($('#bh'));
+    let timer = 0, i = 0, wrong = 0;
+    const intro = kidColor === WHITE ? T('<b>Te világossal játszol.</b> Játszd végig a trükköt!') : T('<b>Te sötéttel játszol.</b> Játszd végig a trükköt!');
+    cleanup.push(() => { clearTimeout(timer); board.destroy(); });
+    board.orient = board.kidColor = kidColor;
+    const pos = new Position(), sans = [];
+    const make = m => {
+      sans.push(pos.san(m, 'hu'));
+      if (m.captured) sound.capture(); else sound.move();
+      pos.make(m);
+      i++;
+      wrong = 0;
+      board.clearMarks();
+      board.setPos(pos, m);
+      $('#prog').style.width = Math.round(100 * i / line.length) + '%';
+      $('#moves').innerHTML = movesHtml(sans, 1, true, -1);
+    };
+    const step = () => {
+      if (i >= line.length) { finish(); return; }
+      board.interactive = pos.turn === kidColor;
+      if (board.interactive) return;
+      timer = setTimeout(() => {
+        const m = pos.moveFromUci(line[i]);
+        make(m);
+        board.arrow(m.from, m.to, 'red');
+        board.render();
+        if (i === base + 1) setBubble(esc(T(ask.text)), 'tip');
+        else setBubble((i === 1 ? intro + '<br>' : '') + T('Az ellenfél lépése: <b>{move}</b>. Most te jössz!', { move: esc(sans[sans.length - 1]) }), '');
+        step();
+      }, i ? 800 : 500);
+    };
+    const reveal = () => {
+      const wm = pos.moveFromUci(line[i]);
+      board.clearMarks();
+      board.arrow(wm.from, wm.to, 'green');
+      board.render();
+      setBubble(T('Így kell: <b>{move}</b> (zöld nyíl). Lépd meg te!', { move: esc(pos.san(wm, 'hu')) }), 'tip');
+    };
+    board.onMove = m => {
+      const wm = pos.moveFromUci(line[i]);
+      if (m.from === wm.from && m.to === wm.to) {
+        make(m);
+        if (i < line.length) setBubble(`✅ <b>${esc(sans[sans.length - 1])}</b> – ${T('Ügyes!')}`, 'good');
+        step();
+        return;
+      }
+      wrong++;
+      sound.wrong();
+      board.setPos(pos, board.last);
+      if (wrong === 1) setBubble(i > base ? T('Nézz körül: mit támadsz most, és mit hagyott ott az ellenfél?') : T('Ez most nem a trükk kezdése. Emlékszel, mit mutatott a bagoly? Próbáld újra!'), 'tip');
+      else if (wrong === 2) { board.clearMarks(); board.mark(wm.from, 'hint'); board.render(); setBubble(SE.pieceMsg('thisPiece', typeOf(wm.piece)), 'tip'); }
+      else reveal();
+    };
+    $('#showme').onclick = () => { if (board.interactive) reveal(); };
+    const finish = () => {
+      board.interactive = false;
+      $('#showme').disabled = true;
+      const r = trapRec(id), first = !r.practice;
+      r.practice = (r.practice || 0) + 1;
+      trapXP(r, first, 15, T('Új trükk!'));
+      setBubble(esc(T(win.text)), 'good');
+      $('.side .row').innerHTML = `<button class="btn good" id="tgame">${T('⚔️ Jöhet a játszma!')}</button><button class="btn secondary small" id="tagain">${T('🔄 Újra')}</button>`;
+      $('#tgame').onclick = () => trapGame(id);
+      $('#tagain').onclick = () => go(trapPractice, id);
+    };
+    setBubble(intro, '');
+    board.setPos(pos, null);
+    step();
+  }
+
+  function trapGame(id) {
+    const t = SE.trapById(id);
+    newGameGuard(() => go(startGame, { mode: 'train', kid: t.side, bot: botForSkill(recSkill(st())), trap: { id, defend: SE.trapDefends(st().traps[id], Math.random()) } }));
+  }
+  /* Trükk-játszma: mi legyen a bagoly mondata a gyerek most lépett (pos: a lépés előtti állás) lépése után? */
+  function trapAfterMove(g, pos, m, uci, cls) {
+    const tr = g.trap, r = trapRec(tr.id), ply = g.moves.length, e = g.trapMap.kid.get(pos.key());
+    const helped = !!tr.helped;
+    if (!e || tr.done) return null;
+    if (e.phase === 'solution') {
+      if (e.u !== uci) { tr.mark = { ply, kind: cls.value >= g.an.best - 50 ? 'alt' : 'miss' }; return null; }
+      tr.mark = null;
+      if (!e.last) return null;
+      tr.done = 'hit';
+      toast(T('🦊 A trükk bejött!'), 'xp');   // a buborékot egy fontosabb figyelmeztetés felülírhatja, ez akkor is látszik
+      if (helped) { trapXP(r, false, 0, T('Trükk a játszmában')); return { text: T('🦊 Bejött a trükk! Most a bagoly segített – legközelebb próbáld magadtól észrevenni!'), kind: 'good' }; }
+      const first = !r.hits;
+      r.hits = (r.hits || 0) + 1;
+      trapXP(r, first, 25, T('Trükk a játszmában'));
+      return { text: T('🦊 Bejött a trükk! Észrevetted, hogy az ellenfél hibázott!'), kind: 'good' };
+    }
+    if (e.phase === 'defense') {
+      if (!SE.trapById(tr.id).good.split(' ').includes(uci)) { tr.mark = { ply, kind: 'weak' }; return null; }
+      tr.mark = null;
+      tr.done = 'defense';
+      toast(T('🦊 Az ellenfél jól védekezett, te is jól kezdtél!'), 'xp');
+      const first = !r.defs;
+      if (!helped) r.defs = (r.defs || 0) + 1;
+      trapXP(r, first && !helped, 15, T('Jó lépés csapda nélkül is'));
+      return { text: T('🦊 Az ellenfél most nem lépett bele a csapdába. Te is jól léptél, így is jól állsz – játssz tovább!'), kind: 'good' };
+    }
+    if (e.u === uci || g.trapMap.bot.has(afterKey(pos, m))) return null;
+    const want = pos.moveFromUci(e.u);
+    tr.mark = { ply, kind: 'off' };
+    const o = { move: esc(pos.san(want, 'hu')) };
+    return { text: g.phase === 'A' || g.phase === 'B' ? T('🧭 Ez most más út, mint a trükk kezdése ({move}). Így is játszhatsz tovább – vagy lépj vissza, és próbáld meg úgy!', o) : T('🧭 Ez most más út, mint a trükk kezdése ({move}). Így is játszhatsz tovább!', o), kind: 'tip' };
+  }
+  /* A trükk-játszma végén: mi történt a trükkel? */
+  function trapEndText(tr) {
+    const k = tr.mark && tr.mark.kind;
+    if (tr.done === 'hit') return T('🦊 A trükk bejött!');
+    if (tr.done) return T('🦊 Az ellenfél jól védekezett, te is jól kezdtél!');
+    if (k === 'miss') return T('🦊 Az ellenfél hibázott, de most nem vetted észre. Nézd meg újra a trükköt!');
+    if (k === 'alt') return T('🦊 Az ellenfél hibázott, és te is jó választ találtál!');
+    if (k === 'weak') return T('🦊 Az ellenfél most nem lépett bele a csapdába. A bemutató végén megnézheted, mi ilyenkor a jó folytatás!');
+    if (k === 'off') return T('🦊 Most nem jött elő a trükk, mert más volt a kezdés. Próbáld újra!');
+    return T('🦊 A trükk most félbemaradt. Próbáld újra!');
+  }
+  function afterKey(pos, m) { pos.make(m); const k = pos.key(); pos.undo(); return k; }
 
   /* ---- Csalafinta Csaba trükkjei (csak ha nem ad el bábut) ---- */
   const TRICKS = {

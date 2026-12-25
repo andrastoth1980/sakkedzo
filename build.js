@@ -22,7 +22,7 @@ const workerJs = 'SE.WORKER_SRC = ' + JSON.stringify(workerSrc) + ';';
 
 const parts = [
   ['engine.js'], ['worker (Web Worker forrás)', workerJs], ['i18n.js'], ['speak.js'], ['kinder.js'], ['save.js'], ['nyelvi táblák (src/lang/*.json)', langJs],
-  ['coach.js'], ['kpk.js'], ['openings.js'], ['puzzles.js'], ['puzzles-backrank.js'], ['school.js'], ['ui.js'], ['app.js']
+  ['coach.js'], ['kpk.js'], ['openings.js'], ['puzzles.js'], ['puzzles-backrank.js'], ['school.js'], ['traps.js'], ['ui.js'], ['app.js']
 ];
 const js = parts.map(([name, code]) => `/* ===== ${name} ===== */\n${code === undefined ? src(name) : code}`).join('\n');
 if (/<\/script/i.test(js)) throw new Error('A JS-ben nem lehet </script> szöveg.');
