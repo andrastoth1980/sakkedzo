@@ -187,6 +187,7 @@
     tiles.push({ ico: '♟️', t: T('Játék a gép ellen'), d: T('Válassz ellenfelet, és játssz!'), fn: () => go(gameSetup) });
     const ns = nextSchoolStep();
     tiles.push({ big: !!ns && !s.currentGame, ico: '🏫', t: T('Megnyitás-iskola'), d: ns ? T('Következik: {name}', { name: T(ns.name) }) : T('Kész! ✅ Ismételhetsz bármikor.'), fn: () => go(schoolView) });
+    tiles.push({ ico: '🦊', t: T('Ravasz trükkök'), d: T('Kezdő csapdák: megnézed, gyakorlod, aztán játszmában is kipróbálod!'), fn: () => { trapFromHome = true; go(trapList); } });
     tiles.push({ ico: '📖', t: T('Megnyitás-edző'), d: T('Gyakorold a saját tervedet (és a haladó vonalakat).'), fn: () => go(openingsList) });
     tiles.push({ ico: '🧩', t: T('Feladványok'), d: T('Ingyen bábu, mentés, villa, matt.'), fn: () => go(puzzleMenu) });
     tiles.push({ ico: '♔', t: T('Végjátékok'), d: T('Gyalogvégjáték és mattolás.'), fn: () => go(endgameMenu) });
@@ -1814,7 +1815,7 @@
       <div class="grid tiles section" id="steps"></div>
       <div class="grid tiles section"><button class="tile big" id="traptile"><span class="ico">🦊</span><span class="t">${T('Ravasz trükkök')}</span><span class="d">${T('Kezdő csapdák: megnézed, gyakorlod, aztán játszmában is kipróbálod!')}</span><span>⭐ ${SE.TRAPS.reduce((a, t) => a + SE.trapStars(st().traps[t.id]), 0)}/${SE.TRAPS.length * 3}</span></button></div>`;
     view().appendChild(c);
-    $('#traptile').onclick = () => go(trapList);
+    $('#traptile').onclick = () => { trapFromHome = false; go(trapList); };
     SCHOOL.forEach((s, i) => {
       const done = stepDone(s), unl = stepUnlocked(i), isNext = next && next.id === s.id;
       const el = document.createElement('button');
@@ -2004,8 +2005,9 @@
     const e = g.trapMap.kid.get(g.pos.key());
     return e && e.phase !== 'setup' ? e : null;
   }
+  let trapFromHome = true;   // a trükklista „vissza” gombja oda visz, ahonnan a gyerek jött
   function trapList() {
-    view().appendChild(back(T('Megnyitás-iskola'), schoolView));
+    view().appendChild(trapFromHome ? back(T('Főoldal'), home) : back(T('Megnyitás-iskola'), schoolView));
     const c = document.createElement('div');
     c.innerHTML = `<h1>${T('🦊 Ravasz trükkök')}</h1>
       <p class="muted">${T('Előbb megnézed a trükköt, aztán gyakorlod, végül játszmában is kipróbálod. Az ellenfél nem szól, amikor hibázik – neked kell észrevenned!')}</p>
