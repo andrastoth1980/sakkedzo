@@ -64,7 +64,7 @@ ok(S.validSave(old) && JSON.stringify(S.merge(S.defaultState(), old).traps) === 
 const bad = S.defaultState(); bad.traps = { pawn: { hits: 'x', practice: 2, last: 5 }, queen: 7 };
 S.tidy(bad);
 ok(bad.traps.pawn.hits === 0 && bad.traps.pawn.practice === 2 && !('last' in bad.traps.pawn) && !bad.traps.queen, 'sérült trükk-adatok tisztítása');
-const g = { mode: 'train', moves: [], records: [], bot: 2, startFen: E.START_FEN };
-ok(S.gameOk(g) === S.gameOk(Object.assign({ trap: { id: 'pawn', defend: false } }, g)) && !S.gameOk(Object.assign({ trap: 'pawn' }, g)), 'félbehagyott trükk-játszma ellenőrzése');
+const g = { id: 1, created: '2026-01-01', kid: 'w', mode: 'train', moves: [], records: [], bot: 2, startFen: E.START_FEN };
+ok(S.gameOk(g) && S.gameOk(Object.assign({ trap: { id: 'pawn', defend: false } }, g)) && !S.gameOk(Object.assign({ trap: 'pawn' }, g)), 'félbehagyott trükk-játszma ellenőrzése');
 console.log(fail ? `${fail} hiba` : `Rendben: ${X.TRAPS.length} trükk, ${n} ellenőrzés.`);
 process.exit(fail ? 1 : 0);

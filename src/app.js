@@ -1382,6 +1382,7 @@
     g.rethinkPly = null;
     g.assistedPly = null;
     if (g.trap && g.trap.mark && g.trap.mark.ply >= cut) g.trap.mark = null;
+    if (g.trap && g.trap.done && g.trap.donePly >= cut) g.trap.done = null;   // a visszavett siker nem siker
     g.takebacks++;
     rebuild(g);
     g.board.clearMarks();
@@ -2143,7 +2144,7 @@
       $('#showme').disabled = true;
       const r = trapRec(id), first = !r.practice;
       r.practice = (r.practice || 0) + 1;
-      trapXP(r, first, 15, T('Új trükk!'));
+      trapXP(r, first, 15, first ? T('Új trükk!') : T('Trükk ismétlése'));
       setBubble(esc(T(win.text)), 'good');
       $('.side .row').innerHTML = `<button class="btn good" id="tgame">${T('⚔️ Jöhet a játszma!')}</button><button class="btn secondary small" id="tagain">${T('🔄 Újra')}</button>`;
       $('#tgame').onclick = () => trapGame(id);
@@ -2167,22 +2168,28 @@
       if (e.u !== uci) { tr.mark = { ply, kind: cls.value >= g.an.best - 50 ? 'alt' : 'miss' }; return null; }
       tr.mark = null;
       if (!e.last) return null;
-      tr.done = 'hit';
+      const paid = !!tr.paid;   // visszalépés után a trükk újra megoldható, de jutalom játszmánként csak egyszer jár
+      tr.done = 'hit'; tr.donePly = ply; tr.paid = true;
       toast(T('🦊 A trükk bejött!'), 'xp');   // a buborékot egy fontosabb figyelmeztetés felülírhatja, ez akkor is látszik
-      if (helped) { trapXP(r, false, 0, T('Trükk a játszmában')); return { text: T('🦊 Bejött a trükk! Most a bagoly segített – legközelebb próbáld magadtól észrevenni!'), kind: 'good' }; }
-      const first = !r.hits;
-      r.hits = (r.hits || 0) + 1;
-      trapXP(r, first, 25, T('Trükk a játszmában'));
+      if (helped) { if (!paid) trapXP(r, false, 0, T('Trükk a játszmában')); return { text: T('🦊 Bejött a trükk! Most a bagoly segített – legközelebb próbáld magadtól észrevenni!'), kind: 'good' }; }
+      if (!paid) {
+        const first = !r.hits;
+        r.hits = (r.hits || 0) + 1;
+        trapXP(r, first, 25, T('Trükk a játszmában'));
+      }
       return { text: T('🦊 Bejött a trükk! Észrevetted, hogy az ellenfél hibázott!'), kind: 'good' };
     }
     if (e.phase === 'defense') {
       if (!SE.trapById(tr.id).good.split(' ').includes(uci)) { tr.mark = { ply, kind: 'weak' }; return null; }
       tr.mark = null;
-      tr.done = 'defense';
+      const paid = !!tr.paid;
+      tr.done = 'defense'; tr.donePly = ply; tr.paid = true;
       toast(T('🦊 Az ellenfél jól védekezett, te is jól kezdtél!'), 'xp');
-      const first = !r.defs;
-      if (!helped) r.defs = (r.defs || 0) + 1;
-      trapXP(r, first && !helped, 15, T('Jó lépés csapda nélkül is'));
+      if (!paid) {
+        const first = !r.defs;
+        if (!helped) r.defs = (r.defs || 0) + 1;
+        trapXP(r, first && !helped, 15, T('Jó lépés csapda nélkül is'));
+      }
       return { text: T('🦊 Az ellenfél most nem lépett bele a csapdába. Te is jól léptél, így is jól állsz – játssz tovább!'), kind: 'good' };
     }
     if (e.u === uci || g.trapMap.bot.has(afterKey(pos, m))) return null;

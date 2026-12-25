@@ -27,7 +27,7 @@
     },
     {
       id: 'bishop', side: 'w', icon: '♝', name: 'Az ottfelejtett futó', desc: 'Világossal: egy gyalog egyszerre két dolgot támad.',
-      setup: 'e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 d7d6 d2d4', alts: ['e2e4 e7e5 f1c4 b8c6 g1f3', 'e2e4 e7e5 f1c4 f8c5 g1f3 b8c6'], mistake: 'g8f6', solution: 'd4c5', defense: 'e5d4 c3d4 c5b6', good: 'c3d4',
+      setup: 'e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 d7d6 d2d4', alts: ['e2e4 e7e5 f1c4 b8c6 g1f3'], mistake: 'g8f6', solution: 'd4c5', defense: 'e5d4 c3d4 c5b6', good: 'c3d4',
       pages: [
         { n: 6, marks: [['c5', 'target']], text: 'Mindkét futó kijött. Jegyezd meg jól a sötét futót a c5 mezőn!' },
         { n: 9, arrows: [['d4', 'c5', 'green'], ['d4', 'e5', 'green']], text: 'A c3 gyalog előkészíti a d4 lépést. A d4 gyalog egyszerre támadja a futót és az e5 gyalogot!' },
@@ -45,7 +45,7 @@
         { n: 7, ask: true, marks: [['e8', 'danger']], arrows: [['e5', 'e8', 'red']], text: 'A vezér mohón leüti az e5 gyalogot, és még sakkot is ad. Ne ijedj meg! Melyik bábud figyeli az e5 mezőt?' },
         { n: 8, win: true, text: 'A huszár leüti a vezért, és a sakknak is vége! Ha sakkot kapsz, mindig nézd meg: le tudod-e ütni azt, aki a sakkot adja?' }
       ],
-      defText: 'Ha a vezér okosan visszamegy az f3 mezőre, a huszárod kijön, és elzárja az utat az f7 felé. Te közben fejlődtél!'
+      defText: 'Ha a vezér visszamegy az f3 mezőre, vigyázz: megint mattal fenyeget az f7-en! A huszárod kijön, és elzárja az útját – te közben fejlődtél is.'
     }
   ];
   const list = s => String(s || '').trim().split(/\s+/).filter(Boolean);
