@@ -18,7 +18,7 @@ for (const t of X.TRAPS) {
     for (const u of ms) {
       const m = p.moveFromUci(u);
       ok(!!m, `${t.id}: szabályos ${u}`);
-      if (p.turn === kid) ok(C.classifyMove(p, m, C.analyzeTurn(p)).kind !== 'blunder', `${t.id}: ${u} nem hiba`);
+      if (p.turn === kid) ok(u === t.bait || C.classifyMove(p, m, C.analyzeTurn(p)).kind !== 'blunder', `${t.id}: ${u} nem hiba`);
       p.make(m);
     }
   }
@@ -29,9 +29,13 @@ for (const t of X.TRAPS) {
   ok(after.v - before.v >= 80, `${t.id}: a hiba legalább egy gyalogot ér (${before.v} -> ${after.v})`);
   ok(dv.v > -80, `${t.id}: a jó védekezés után is játszható (${dv.v})`);
   // a jó védekezésre elfogadott lépések tényleg jók (a legjobbhoz képest legfeljebb fél gyalog a veszteség), és köztük van a tanult lépés
-  const dp = play(setup.concat(sp(t.defense)[0])), dan = C.analyzeTurn(dp);
-  ok(sp(t.good).includes(sp(t.defense)[1]), `${t.id}: a tanult folytatás elfogadott`);
-  for (const u of sp(t.good)) { const m = dp.moveFromUci(u); ok(!!m && C.classifyMove(dp, m, dan).value >= dan.best - 50, `${t.id}: elfogadott jó lépés ${u}`); }
+  t.good.split('|').map(x => sp(x.trim())).forEach((good, i) => {
+    const dp = play(setup.concat(sp(t.defense).slice(0, 2 * i + 1))), dan = C.analyzeTurn(dp);
+    ok(good.includes(sp(t.defense)[2 * i + 1]), `${t.id}: a tanult folytatás elfogadott`);
+    for (const u of good) { const m = dp.moveFromUci(u); ok(!!m && C.classifyMove(dp, m, dan).value >= dan.best - 50, `${t.id}: elfogadott jó lépés ${u}`); }
+    const e = X.buildTrap(E, t, true).kid.get(dp.key());
+    ok(e.good.join(' ') === good.join(' ') && e.last === (i === t.good.split('|').length - 1), `${t.id}: a védekezés ${i + 1}. lépése a térképen`);
+  });
   // állás-térkép
   for (const d of [false, true]) {
     const map = X.buildTrap(E, t, d);
@@ -43,6 +47,8 @@ for (const t of X.TRAPS) {
     const p = play(['a2a3']);
     ok(!map.bot.has(p.key()) && !map.kid.has(p.key()), `${t.id}: ismeretlen állásban nincs kényszerített lépés`);
   }
+  const end = play(line);
+  ok(/^Matt/.test(t.pages[t.pages.length - 1].text) === (end.inCheck() && !end.legalMoves().length), `${t.id}: a matt tényleg matt`);
   const m = X.buildTrap(E, t, false);
   ok([...m.kid.values()].filter(x => x.last).length === 1, `${t.id}: pontosan egy záró lépés`);
   // oldalak

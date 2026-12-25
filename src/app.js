@@ -473,7 +473,7 @@
       else toast(T('⚠️ A mentés nem sikerült ebben a böngészőben – a játszma bezáráskor elveszhet.'), 'bad');
     };
     if (g.mode === 'develop') renderDevStars(g);
-    g.bagShown = bagOn(g) ? SE.freeLosses(g.startFen, g.moves, g.kidColor).length : 0;
+    g.bagShown = bagOn(g) ? bagLosses(g).length : 0;
     renderBag(g, true);
     if (isEnd) {
       g.lessonTip = (g.lesson ? `<b>${g.lesson.goal === 'win' ? T('🎯 Cél: vidd be a gyalogot, és legyen belőle vezér!') : T('🎯 Cél: állítsd meg a gyalogot! (Ha {n} lépésig kitartasz, sikerült.)', { n: PAWN_HOLD })}</b><br>` : '') + esc(T(eg.tip));
@@ -488,11 +488,17 @@
 
   /* Felolvasás: a bagoly buborékának szövege kimondható alakban (bábunevek, szavas jelölés). */
   /* Az ellenfél zsákja: a gépnek ingyen odaadott bábuk (olvasás nélkül látszik, mi vész el, ha a gyerek ottfelejt valamit). */
+  function bagLosses(g) {
+    const l = SE.freeLosses(g.startFen, g.moves, g.kidColor), t = g.trap && SE.trapById(g.trap.id);
+    const n = t && t.bait ? t.setup.split(' ').length : 0;
+    if (n && g.moves[n - 1] === t.bait && g.moves[n] === t.mistake) { const i = l.findIndex(p => typeOf(p) === SE.QUEEN); if (i >= 0) l.splice(i, 1); }   // a szándékos vezéráldozat nem ottfelejtett bábu
+    return l;
+  }
   function bagOn(g) { return (g.mode === 'train' || g.mode === 'develop') && g.phase !== 'D'; }
   function renderBag(g, quiet) {
     const el = $('#bag');
     if (!el) return;
-    const bag = bagOn(g) ? SE.freeLosses(g.startFen, g.moves, g.kidColor) : [];
+    const bag = bagOn(g) ? bagLosses(g) : [];
     const grew = bag.length > (g.bagShown || 0);
     g.bagShown = bag.length;
     el.hidden = !bag.length;
@@ -907,6 +913,8 @@
     const tAnalysis = Date.now();
     if (!g.an) g.an = SE.analyzeTurn(pos);
     const cls = SE.classifyMove(pos, m, g.an);
+    const te = g.trapMap && g.trapMap.kid.get(pos.key());
+    if (te && te.u === pos.uci(m) && cls.kind === 'blunder') cls.kind = 'ok';   // a tanult csali (vezéráldozat) nem hiba: a bagoly ne beszélje le róla
     refundClock(g, tAnalysis);
     const ph = g.phase;
     const bad = cls.kind === 'blunder' || cls.kind === 'stalemate';
@@ -1382,6 +1390,7 @@
     g.rethinkPly = null;
     g.assistedPly = null;
     if (g.trap && g.trap.mark && g.trap.mark.ply >= cut) g.trap.mark = null;
+    if (g.trap && g.trap.morePly >= cut) g.trap.morePly = null;
     if (g.trap && g.trap.done && g.trap.donePly >= cut) g.trap.done = null;   // a visszavett siker nem siker
     g.takebacks++;
     rebuild(g);
@@ -1431,7 +1440,8 @@
     const blunders = g.records.filter(r => r.kind === 'blunder').length + (g.undone || 0);
     const finished = status.reason !== 'resign' && !((status.reason === 'flag' || status.reason === 'flagdraw') && status.flagged === g.kidColor);
     // csak a „valódi” játszma számít (legalább 6 saját lépés, vagy győzelem)
-    const qualifying = kidMoves >= 6 || res === 'win';
+    // (a trükk gyors mattja külön jutalmat kap: ne lehessen vele korlátlanul győzelmeket és XP-t gyűjteni)
+    const qualifying = g.trap ? kidMoves >= 10 : (kidMoves >= 6 || res === 'win');
     const missed = g.records.filter(r => r.kind === 'missed' || r.kind === 'missedMate').length;
     const xp = [];
     let phaseMsg = '';
@@ -1461,7 +1471,7 @@
         xp.push([first ? 40 : 10, T('Mattot adtál!')]);
       } else if (status.reason === 'stalemate') phaseMsg = T('Patt lett! Legközelebb hagyj lépési lehetőséget a királynak, amíg nem adsz mattot.');
     } else if (!qualifying) {
-      phaseMsg = T('Ez a játszma nagyon rövid volt, ezért nem számít bele az eredményekbe.') + ' ';
+      if (!(g.trap && res === 'win')) phaseMsg = T('Ez a játszma nagyon rövid volt, ezért nem számít bele az eredményekbe.') + ' ';
     } else {
       s.stats.games++;
       if (res === 'win') s.stats.wins++; else if (res === 'draw') s.stats.draws++; else s.stats.losses++;
@@ -1515,7 +1525,7 @@
     const reason = status.reason === 'flag' ? flagText : status.reason === 'flagdraw' ?
       flagText + ' ' + T('A másik fél nem tud mattot adni, ezért döntetlen.') : T(REASONS[status.reason] || '');
     const kidEnd = kinder() && g.mode === 'train';
-    const bagFinal = bagOn(g) ? SE.freeLosses(g.startFen, g.moves, g.kidColor) : [];
+    const bagFinal = bagOn(g) ? bagLosses(g) : [];
     const retryEx = (g.mode === 'train' || g.mode === 'tournament') ? firstReviewExercise(hist, positionsOf(hist)) : null;   // egyetlen saját hiba kijavítása
     const retryBtn = retryEx ? [{ label: kinder() ? '🛟' : '🛟 ' + T('Javítsd ki a hibádat!'), title: T('Javítsd ki a hibádat!'), cls: 'accent', onClick: () => go(reviewRetry, hist, retryEx) }] : [];
     setTimeout(() => {
@@ -1988,11 +1998,11 @@
     save();
     if (first) addXP(n, reason); else if (again) addXP(5, reason);
   }
-  /* A gyereknél most épp ott a csapda (a gép már hibázott, a megoldás következik)? */
+  /* Kulcsállás: a gép már hibázott vagy épp jól védekezett, és a gyerek válasza következik? Ilyenkor a bagoly magától nem súg. */
   function trapNow(g) {
     if (!g.trapMap) return null;
     const e = g.trapMap.kid.get(g.pos.key());
-    return e && e.phase === 'solution' ? e : null;
+    return e && e.phase !== 'setup' ? e : null;
   }
   function trapList() {
     view().appendChild(back(T('Megnyitás-iskola'), schoolView));
@@ -2163,7 +2173,24 @@
   function trapAfterMove(g, pos, m, uci, cls) {
     const tr = g.trap, r = trapRec(tr.id), ply = g.moves.length, e = g.trapMap.kid.get(pos.key());
     const helped = !!tr.helped;
-    if (!e || tr.done) return null;
+    if (tr.done) return null;
+    const defended = () => {
+      const paid = !!tr.paid;
+      tr.done = 'defense'; tr.donePly = ply; tr.paid = true;
+      toast(T('🦊 Az ellenfél jól védekezett, te is jól kezdtél!'), 'xp');
+      if (!paid) {
+        const first = !r.defs;
+        if (!helped) r.defs = (r.defs || 0) + 1;
+        trapXP(r, first && !helped, 15, T('Jó lépés csapda nélkül is'));
+      }
+      return { text: T('🦊 Az ellenfél most nem lépett bele a csapdába. Te is jól léptél, így is jól állsz – játssz tovább!'), kind: 'good' };
+    };
+    if (tr.morePly != null) {   // a kivédett támadás után még egy huszárt vagy futót is ki kell hozni
+      const t = typeOf(m.piece), home = g.kidColor === WHITE ? 0 : 7;
+      return (t === SE.KNIGHT || t === SE.BISHOP) && (m.from >> 4) === home && (m.to >> 4) !== home && cls.kind !== 'blunder' &&
+        !g.records.some(x => x.kind === 'blunder' && x.ply > tr.morePly) ? defended() : null;   // ha közben bábut hagyott ott, nem „áll jól”
+    }
+    if (!e) return null;
     if (e.phase === 'solution') {
       if (e.u !== uci) { tr.mark = { ply, kind: cls.value >= g.an.best - 50 ? 'alt' : 'miss' }; return null; }
       tr.mark = null;
@@ -2180,17 +2207,10 @@
       return { text: T('🦊 Bejött a trükk! Észrevetted, hogy az ellenfél hibázott!'), kind: 'good' };
     }
     if (e.phase === 'defense') {
-      if (!SE.trapById(tr.id).good.split(' ').includes(uci)) { tr.mark = { ply, kind: 'weak' }; return null; }
+      if (!e.good.includes(uci)) { tr.mark = { ply, kind: 'weak' }; return null; }
       tr.mark = null;
-      const paid = !!tr.paid;
-      tr.done = 'defense'; tr.donePly = ply; tr.paid = true;
-      toast(T('🦊 Az ellenfél jól védekezett, te is jól kezdtél!'), 'xp');
-      if (!paid) {
-        const first = !r.defs;
-        if (!helped) r.defs = (r.defs || 0) + 1;
-        trapXP(r, first && !helped, 15, T('Jó lépés csapda nélkül is'));
-      }
-      return { text: T('🦊 Az ellenfél most nem lépett bele a csapdába. Te is jól léptél, így is jól állsz – játssz tovább!'), kind: 'good' };
+      if (!e.last) { tr.morePly = ply; return { text: T('🦊 Az ellenfél kivédte a mattot, és te jól visszavonultál. Most ne erőltesd a támadást: hozz ki még egy huszárt vagy futót!'), kind: 'tip' }; }
+      return defended();
     }
     if (e.u === uci || g.trapMap.bot.has(afterKey(pos, m))) return null;
     const want = pos.moveFromUci(e.u);

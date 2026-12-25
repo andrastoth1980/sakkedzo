@@ -1,6 +1,6 @@
 /* Sakkedző – „Ravasz trükkök”: kezdő csapdák, amelyekbe a gép szándékosan belelép, hogy a gyerek alkalmazhassa őket.
-   setup: a közös kezdés; mistake: a gép hibája; solution: a gyerek megoldása (köztük a gép kényszerű válaszai);
-   defense: a gép helyes védekezése, utána egy jó folytatás; good: a gyerek ilyenkor elfogadott jó lépései; alts: ugyanaz a kezdés más sorrendben.
+   setup: a közös kezdés; bait: szándékos áldozat (az edző hibának látná); mistake: a gép hibája; solution: a gyerek megoldása (köztük a gép kényszerű válaszai);
+   defense: a gép helyes védekezése, utána egy jó folytatás; good: a gyerek ilyenkor elfogadott jó lépései (több lépésnél | választja el őket); alts: ugyanaz a kezdés más sorrendben.
    pages: a bemutató oldalai, n = ennyi fél-lépés látszik a (setup + mistake + solution) sorból; ask: a hiba utáni, win: a megoldás utáni oldal. */
 (function (EXP) {
   'use strict';
@@ -46,6 +46,47 @@
         { n: 8, win: true, text: 'A huszár leüti a vezért, és a sakknak is vége! Ha sakkot kapsz, mindig nézd meg: le tudod-e ütni azt, aki a sakkot adja?' }
       ],
       defText: 'Ha a vezér visszamegy az f3 mezőre, vigyázz: megint mattal fenyeget az f7-en! A huszárod kijön, és elzárja az útját – te közben fejlődtél is.'
+    },
+    {
+      id: 'mate', side: 'w', icon: '⚡', name: 'Susztermatt', desc: 'Világossal: gyors matt – de csak akkor, ha az ellenfél nem figyel.',
+      setup: 'e2e4 e7e5 d1h5 b8c6 f1c4', mistake: 'g8f6', solution: 'h5f7', defense: 'g7g6 h5f3 g8f6 g1e2', good: 'h5f3 h5e2 h5d1 | g1e2 b1c3',
+      pages: [
+        { n: 5, arrows: [['h5', 'f7', 'green'], ['c4', 'f7', 'green']], text: 'A vezér és a futó együtt támadja az f7 mezőt. Azt a gyalogot csak a király védi!' },
+        { n: 6, ask: true, arrows: [['f6', 'h5', 'red']], text: 'Az ellenfél megtámadta a vezéredet, de nem vette észre, mire készülsz. Van jobb lépésed, mint elszaladni?' },
+        { n: 7, win: true, arrows: [['c4', 'f7', 'green']], text: 'Matt! A vezért a futó védi, ezért a király nem ütheti le. De vigyázz: ez csak figyelmetlen ellenfél ellen működik!' }
+      ],
+      defText: 'Ha az ellenfél g6-ot lép, a vezérnek vissza kell mennie, és a huszár megint elzárja az útját. Nincs matt, a vezér csak az időt vitte! Hozd ki a többi bábudat – rendes játszmában pedig a huszárral és a futóval kezdj!'
+    },
+    {
+      id: 'sac', side: 'b', icon: '🧨', name: 'Az elhamarkodott áldozat', desc: 'Sötéttel: az ellenfél túl korán támad a futójával.',
+      setup: 'e2e4 e7e5 g1f3 b8c6 f1c4 f8c5', mistake: 'c4f7', solution: 'e8f7', defense: 'c2c3 g8f6', good: 'g8f6 d7d6 d8e7',
+      pages: [
+        { n: 6, arrows: [['c4', 'f7', 'red']], text: 'A világos futó az f7 gyalogot nézi. Azt csak a királyod védi!' },
+        { n: 7, ask: true, marks: [['e8', 'danger']], arrows: [['f7', 'e8', 'red']], text: 'A futó leütötte a gyalogot, és sakkot ad. Védi valami ezt a futót?' },
+        { n: 8, win: true, text: 'Senki sem védte! A király leüti a futót, és egy futót nyertél egy gyalogért. Sáncolni már nem tudsz, ezért mostantól nagyon figyelj a királyodra!' }
+      ],
+      defText: 'Ha világos nyugodtan játszik, te is kihozod a másik huszárodat. Nincs csapda, de jól állsz!'
+    },
+    {
+      id: 'fool', side: 'b', icon: '🙈', name: 'Bolondmatt', desc: 'Sötéttel: matt már a második lépésben!',
+      setup: 'f2f3 e7e5', mistake: 'g2g4', solution: 'd8h4', defense: 'e2e4 g8f6', good: 'g8f6 b8c6 f8c5 d7d5 d7d6',
+      pages: [
+        { n: 2, text: 'Világos az f-gyaloggal kezdett. Ez gyengíti a királya környékét. Te pedig középre léptél!' },
+        { n: 3, ask: true, marks: [['e1', 'target']], text: 'Most a g-gyalog is előrement. Nézd meg a világos királyt: melyik bábud tud neki rögtön sakkot adni?' },
+        { n: 4, win: true, arrows: [['h4', 'e1', 'green']], text: 'Matt! A vezér most kivételesen korán jöhetett ki, mert azonnal mattot ad. Te se told el a gyalogokat a saját királyod elől!' }
+      ],
+      defText: 'Ha világos középre lép, nincs matt. Hozd ki a huszárodat, és játssz tovább a terved szerint!'
+    },
+    {
+      id: 'legal', side: 'w', icon: '🎩', name: 'Légal-matt', desc: 'Világossal, haladóknak: a vezér a csali, és három kisebb bábu ad mattot!',
+      setup: 'e2e4 e7e5 g1f3 d7d6 f1c4 c8g4 b1c3 h7h6 f3e5', bait: 'f3e5', mistake: 'g4d1', solution: 'c4f7 e8e7 c3d5', defense: 'd6e5 d1g4', good: 'd1g4',
+      pages: [
+        { n: 6, arrows: [['g4', 'f3', 'red']], text: 'A sötét futó a huszárodat támadja, és mögötte ott áll a vezéred. Úgy tűnik, a huszár nem mozdulhat – de tényleg így van?' },
+        { n: 9, arrows: [['g4', 'd1', 'red']], text: 'Kijön a másik huszár, aztán az első leüti az e5 gyalogot, és otthagyja a vezért! Ez szándékos csali.' },
+        { n: 10, ask: true, marks: [['e8', 'target']], text: 'Sötét leütötte a vezéredet, és nem nézte meg, mire készülsz. Melyik bábuddal tudsz sakkot adni?' },
+        { n: 13, win: true, marks: [['e7', 'target']], text: 'Matt a futóval és a két huszárral! Csak akkor hagyd ott a vezéredet, ha végigszámoltad, hogy nyersz vele!' }
+      ],
+      defText: 'Ha sötét inkább a huszárt üti le, a vezéred leüti a futót a g4 mezőn. Így is van egy gyalog előnyöd.'
     }
   ];
   const list = s => String(s || '').trim().split(/\s+/).filter(Boolean);
@@ -55,14 +96,15 @@
   const trapDefLine = t => list(t.setup).concat(list(t.defense));
 
   /* Állás-kulcs -> lépés térkép a gépnek és a gyereknek: így más lépéssorrendből és visszalépés után is működik.
-     A gyerek térképén: phase 'setup' | 'solution' (last: ez zárja a trükköt) | 'defense' (a gép jól védekezett). */
+     A gyerek térképén: phase 'setup' | 'solution' | 'defense' (a gép jól védekezett); last: ez zárja a trükköt; good: a védekezésre elfogadott lépések. */
   function buildTrap(SE, t, defend) {
     const kid = t.side === 'w' ? SE.WHITE : SE.BLACK, bot = new Map(), kidMap = new Map();
     const walk = (pos, moves, phase) => moves.forEach((u, i) => {
       const m = pos.moveFromUci(u);
       if (!m) throw new Error('Szabálytalan trükk: ' + t.id + ' ' + u);
       const map = pos.turn === kid ? kidMap : bot, k = pos.key();
-      if (!map.has(k)) map.set(k, { u, phase, last: phase === 'solution' && i === moves.length - 1 });
+      // last: utána már nem jön a gyerektől várt lépés
+      if (!map.has(k)) map.set(k, { u, phase, last: pos.turn === kid && phase !== 'setup' && i >= moves.length - 2, good: phase === 'defense' ? list(t.good.split('|')[i >> 1]) : null });
       pos.make(m);
     });
     const main = new SE.Position();
