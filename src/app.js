@@ -171,18 +171,31 @@
           <p class="small muted" style="margin-top:8px">${T('Ha minden nap teljesíted, nő a 🔥 sorozatod. Hetente egy kihagyott nap nem nullázza le.')}</p>
         </div>
         <div class="card">
-          <h3>${T('🦉 A bagoly most így segít')}</h3>
-          <p><span class="tag blue">${esc(T(ph.name))}</span></p>
-          <p class="small">${esc(T(ph.desc))}</p>
-          <div class="phase-steps">${PHASE_ORDER.map(p => `<span class="${p === s.phase ? 'on' : ''}">${T(PHASES[p].short)}</span>`).join('')}</div>
+          <h3 id="phhead">${T('🦉 A bagoly most így segít')}</h3>
+          <p><span class="tag blue" id="phname">${esc(T(ph.name))}</span></p>
+          <p class="small" id="phdesc">${esc(T(ph.desc))}</p>
+          <div class="phase-steps" role="group" aria-labelledby="phhead">${PHASE_ORDER.map(p => `<button type="button" data-ph="${p}" aria-pressed="${p === s.phase}"${p !== s.phase && (p === 'D' || s.phase === 'D') ? ' aria-disabled="true">🔒 ' : '>'}${esc(T(PHASES[p].short))}</button>`).join('')}</div>
         </div>
       </div>
       <div class="grid tiles section" id="tiles"></div>
       <div class="card section"><h3>${T('🏆 Verseny-küldetések')}</h3>${questsHtml}</div>`;
+    // a gyerek maga válthat Segítő/Kérdező/Önálló között; a Verseny módot csak a szülő kapcsolja be és ki
+    $$('.phase-steps [data-ph]').forEach(b => b.onclick = () => {
+      const p = b.dataset.ph, x = st();
+      if (p === x.phase) return;
+      if (p === 'D' || x.phase === 'D') { toast(T('🔒 A Verseny módot csak a szülő tudja be- és kikapcsolni.')); return; }
+      x.phase = p;
+      x.phaseStats = { games: 0, good: 0, bad: 0 };
+      if (!save()) renderHeader();   // a fejléc jelzi, ha nem lehet menteni
+      $('#phname').textContent = T(PHASES[p].name);
+      $('#phdesc').textContent = T(PHASES[p].desc);
+      $$('.phase-steps [data-ph]').forEach(e => e.setAttribute('aria-pressed', String(e.dataset.ph === p)));
+      toast(T('{mode} bekapcsolva! A következő új játszmától érvényes. 🦉', { mode: T(PHASES[p].name) }));
+    });
     const tiles = [];
     const practice = Object.entries(s.reviewPractice).find(([, task]) => typeof task?.date === 'string' && SE.daysBetween(task.date, SE.today()) > 0);
     if (practice) tiles.push({ ico: '🔁', t: T('Emlékszel még?'), d: T('Ismerős veszély egy új állásban.'), fn: () => startReviewFollowup(...practice) });
-    if (s.currentGame) tiles.push({ big: true, ico: '▶️', t: T('Folytatás'), d: T('Folytasd a félbehagyott játszmát!'), fn: () => go(startGame, { resume: s.currentGame }) });
+    if (s.currentGame) tiles.push({ big: true, ico: '▶️', t: T('Folytatás'), d: T('Folytasd a félbehagyott játszmát!') + (s.currentGame.mode === 'train' && PHASES[s.currentGame.phase] ? ' (' + esc(T(PHASES[s.currentGame.phase].name)) + ')' : ''), fn: () => go(startGame, { resume: s.currentGame }) });
     tiles.push({ big: !s.currentGame, ico: '📅', t: T('Napi edzés'), d: tr.step >= 3 ? T('Mára kész! Holnap új jön. ✅') : T('Lépés {a}/3: {what}', { a: tr.step + 1, what: trSteps[tr.step] }), fn: () => runTraining() });
     tiles.push({ ico: '♟️', t: T('Játék a gép ellen'), d: T('Válassz ellenfelet, és játssz!'), fn: () => go(gameSetup) });
     const ns = nextSchoolStep();
@@ -1494,7 +1507,7 @@
       // fázis
       // az A/B fokozatban a bagoly minden beavatkozása hibának számít (különben a bagoly „menti meg” a fokozást)
       const errors = (g.phase === 'A' || g.phase === 'B') ? Math.max(blunders, (g.warned || 0) + (g.undone || 0)) : blunders;
-      if (kidMoves >= 8 && s.settings.autoPhase && g.mode === 'train' && !g.trap && !kinder()) phaseMsg += updatePhase(errors);
+      if (kidMoves >= 8 && s.settings.autoPhase && g.mode === 'train' && g.phase === s.phase && !g.trap && !kinder()) phaseMsg += updatePhase(errors);
       SE.touchDaily().games++;
       if (g.training && trainingAdvance(2, true)) phaseMsg += T('A mai edzés kész! 🏆') + ' ';
     }

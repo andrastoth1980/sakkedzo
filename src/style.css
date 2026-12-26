@@ -175,8 +175,8 @@ main#view {
 .quest .qt { flex: 1; min-width: 0; }
 .quest.done .qt { text-decoration: line-through; color: var(--muted); }
 .phase-steps { display: flex; gap: 6px; flex-wrap: wrap; }
-.phase-steps span { padding: 4px 12px; border-radius: 99px; background: var(--track); font-size: .85rem; font-weight: 800; color: var(--muted); }
-.phase-steps span.on { background: var(--primary); color: #fff; }
+.phase-steps button { min-height: 44px; padding: 8px 16px; border: 1px solid transparent; cursor: pointer; font-family: inherit; border-radius: 99px; background: var(--track); font-size: .85rem; font-weight: 800; color: var(--ink); }
+.phase-steps button[aria-pressed="true"] { background: #1f7a6b; color: #fff; }
 
 /* ---------- tábla ---------- */
 .game { display: grid; grid-template-columns: minmax(0, auto) minmax(280px, 1fr); gap: 22px; align-items: start; }

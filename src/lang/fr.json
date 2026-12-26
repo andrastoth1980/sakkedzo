@@ -109,6 +109,8 @@
  "Önálló": "Autonome",
  "Játék közben nincs segítség. A végén együtt átnézzük a hibákat.": "Pas d'aide pendant la partie. À la fin, on regarde les erreurs ensemble.",
  "Verseny mód": "Mode Tournoi",
+ "🔒 A Verseny módot csak a szülő tudja be- és kikapcsolni.": "🔒 Seul un parent peut activer ou désactiver le mode Tournoi.",
+ "{mode} bekapcsolva! A következő új játszmától érvényes. 🦉": "{mode} activé ! Il commence à ta prochaine nouvelle partie. 🦉",
  "Verseny": "Tournoi",
  "Mint egy igazi versenyen: érintett bábu lép, nincs visszalépés, a végén átnézés. (A szülő kapcsolhatja be, vagy a Verseny-próbában van.)": "Comme dans un vrai tournoi : pièce touchée, pièce jouée, pas de retour en arrière, analyse à la fin. (Les parents peuvent l'activer, ou on le trouve dans la Répétition de tournoi.)",
  "Ingyen bábu": "Pièce gratuite",

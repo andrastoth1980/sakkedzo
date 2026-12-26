@@ -109,6 +109,8 @@
  "Önálló": "Independent",
  "Játék közben nincs segítség. A végén együtt átnézzük a hibákat.": "No help during the game. At the end we go over the mistakes together.",
  "Verseny mód": "Tournament mode",
+ "🔒 A Verseny módot csak a szülő tudja be- és kikapcsolni.": "🔒 Only a parent can turn Tournament mode on or off.",
+ "{mode} bekapcsolva! A következő új játszmától érvényes. 🦉": "{mode} is on! It starts with your next new game. 🦉",
  "Verseny": "Tournament",
  "Mint egy igazi versenyen: érintett bábu lép, nincs visszalépés, a végén átnézés. (A szülő kapcsolhatja be, vagy a Verseny-próbában van.)": "Just like a real tournament: touch-move, no take-backs, review at the end. (A parent can switch it on, or you'll find it in Tournament practice.)",
  "Ingyen bábu": "Free piece",

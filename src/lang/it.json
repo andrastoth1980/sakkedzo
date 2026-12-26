@@ -109,6 +109,8 @@
  "Önálló": "Indipendente",
  "Játék közben nincs segítség. A végén együtt átnézzük a hibákat.": "Durante la partita non c'è aiuto. Alla fine guardiamo insieme gli errori.",
  "Verseny mód": "Modalità torneo",
+ "🔒 A Verseny módot csak a szülő tudja be- és kikapcsolni.": "🔒 Solo un genitore può attivare o disattivare la modalità torneo.",
+ "{mode} bekapcsolva! A következő új játszmától érvényes. 🦉": "{mode} attivata! Vale dalla tua prossima nuova partita. 🦉",
  "Verseny": "Torneo",
  "Mint egy igazi versenyen: érintett bábu lép, nincs visszalépés, a végén átnézés. (A szülő kapcsolhatja be, vagy a Verseny-próbában van.)": "Come in un vero torneo: pezzo toccato, pezzo mosso; non si torna indietro; alla fine l'analisi. (Può attivarla un genitore, oppure la trovi nella Prova di torneo.)",
  "Ingyen bábu": "Pezzo gratis",
