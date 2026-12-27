@@ -109,6 +109,29 @@
     return phase === 'B' && kidMoves % (recentGood ? 6 : 5) === 1;
   }
 
+  /* A figyelmeztetés, a mégis meglépett hiba és a visszavétel ugyanazon a
+     féllépésen egyetlen eset. A régi mentésben csak összesített számok voltak. */
+  function phaseErrors(game) {
+    if (game.reason === 'resign' || game.kidMoves < 8 || game.trap || (game.mode && game.mode !== 'train')) return null;
+    const plies = new Set((game.records || []).filter(r => r.kind === 'blunder').map(r => r.ply));
+    if (game.phase === 'A' || game.phase === 'B') {
+      for (const p of game.warnedPlies || []) plies.add(p);
+      for (const p of game.undonePlies || []) plies.add(p);
+      return Math.max(plies.size, game.warnedPlies ? 0 : game.warned || 0, game.undonePlies ? 0 : game.undone || 0);
+    }
+    return plies.size;
+  }
+
+  function phaseUpdate(phase, phaseStats, errors) {
+    const ps = { ...phaseStats }, order = 'ABC', i = order.indexOf(phase);
+    if (i < 0 || !Number.isInteger(errors) || errors < 0) return { phase, phaseStats: ps };
+    ps.games++;
+    ps.good = errors <= (i === 0 ? 3 : 1) ? ps.good + 1 : 0;
+    ps.bad = errors >= 4 ? ps.bad + 1 : 0;
+    const next = i < 2 && ps.good >= 3 ? i + 1 : i > 0 && ps.bad >= 2 ? i - 1 : i;
+    return { phase: order[next], phaseStats: next === i ? ps : { games: 0, good: 0, bad: 0 } };
+  }
+
   function isUnassisted(game) {
     return game.mode === 'tournament' || game.phase === 'C' || game.phase === 'D';
   }
@@ -628,7 +651,7 @@
     skillCfg, materialBalance, freeLosses, askCheck, ritualDue, threatMove, patientMove, SEEV, NAMES, art, Art, sqp, pieceMsg, pieceMsgKeys, see, threats, backRankMate, isBackRankMated, findMate, mateThreat, threatsAgainst, isMateMove, mateInOne, forkTargets,
     analyzeTurn, exactValue, classifyMove, explainBlunder, explainText, missedText,
     undevelopedMinors, newOpeningCtx, openingFeedback, hintFor, TIPS, pieceSafeAfter, castleOption, developmentStar,
-    selfCheckDue, isUnassisted, cleanGameBonus, reviewDanger, openingMistakes,
+    selfCheckDue, phaseErrors, phaseUpdate, isUnassisted, cleanGameBonus, reviewDanger, openingMistakes,
     MIXED_PUZZLES, mixedPosition, gradeMixedMove
   });
 })(typeof module !== 'undefined' && module.exports ? module.exports : (window.SE = window.SE || {}),

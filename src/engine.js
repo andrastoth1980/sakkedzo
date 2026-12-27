@@ -634,14 +634,57 @@
     }
   }
 
+  /* Szabad játék: az ellenfél egyetlen ütéssel legalább egy bástyát nyerne?
+     Az előző ütésünket, az átváltozást és a közvetlen visszaütést is beszámítjuk. */
+  const gainOf = m => MV[typeOf(m.captured)] + (m.promo ? MV[typeOf(m.promo)] - 100 : 0);
+  function givesAway(pos, m) {
+    pos.make(m);
+    const loss = pos.legalMoves().some(r => {
+      const net = gainOf(r) - gainOf(m);
+      if (net < 500) return false;
+      pos.make(r);
+      const repay = pos.legalMoves().some(t => t.to === r.to && net - gainOf(t) < 500);
+      pos.undo();
+      return !repay;
+    });
+    pos.undo();
+    return loss;
+  }
+
+  /* Figyelmetlen körben csak a pillanatnyi állást nézzük. A közvetlen mattot
+     felismerjük. Ha minden lépés anyagot veszít, megtartjuk az eredeti választást. */
+  function simpleChoice(pos, legal, rng, guard, original) {
+    const ranked = legal.map(move => {
+      pos.make(move);
+      const score = pos.inCheck() && !pos.legalMoves().length ? MATE - 1 : -evaluate(pos);
+      pos.undo();
+      return { move, score };
+    }).sort((a, b) => b.score - a.score);
+    if (ranked[0].score >= MATE - 1) return ranked[0];
+    if (!original) {
+      const choices = ranked.slice(0, 6).filter(r => r.score >= ranked[0].score - 180);
+      original = choices[Math.floor(rng() * choices.length)];
+      if (!guard || !givesAway(pos, original.move)) return original;
+    }
+    return ranked.find(r => r.move !== original.move && !givesAway(pos, r.move)) || original;
+  }
+
   /* Gépi lépésválasztás.
-     opts: depth, timeMs, material, useQ, noise (centigyalog zaj), randomChance, rng */
+     opts: depth, timeMs, material, useQ, noise (centigyalog zaj), randomChance, rng,
+     slip (figyelmetlenség esélye), queenGuard (nagy anyagvesztés kerülése) */
   function think(pos, opts) {
     opts = opts || {};
     const rng = opts.rng || Math.random;
     const legal = pos.legalMoves();
     if (!legal.length) return null;
     if (legal.length === 1) return { move: legal[0], score: 0 };
+    if (opts.slip && rng() < opts.slip) return simpleChoice(pos, legal, rng, opts.queenGuard);
+    const result = searchChoice(pos, opts, rng, opts.queenGuard ? legal.slice() : legal);
+    if (!opts.queenGuard || result.score > MATE / 2 || !givesAway(pos, result.move)) return result;
+    return simpleChoice(pos, legal, rng, true, result);
+  }
+
+  function searchChoice(pos, opts, rng, legal) {
     if (opts.randomChance && rng() < opts.randomChance) {
       return { move: legal[Math.floor(rng() * legal.length)], score: 0, random: true };
     }

@@ -213,6 +213,7 @@
     setTimeout(() => box.remove(), 4200);
   }
   function toast(text, kind) {
+    if (kind === 'xp' && hooks.deferCelebrations?.()) { setTimeout(() => toast(text, kind), 700); return; }   // szabad játékban és versenyen az XP-felirat a végéig vár
     let box = $('#toasts');
     if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
     const t = document.createElement('div');
@@ -630,7 +631,7 @@
 
   Object.assign(SE, {
     $, $$, esc, today, daysBetween, isoWeek, GLYPH, pieceHtml, figs, kidText, kidHtml: s => figs(kidText(s)),
-    S, save, replaceState, resetState, validSave, defaultState, storageOk: () => storageOk,
+    S, save, canWrite: () => !staleTab, replaceState, resetState, validSave, defaultState, storageOk: () => storageOk,
     sound, modal, toast, choosePromotion,
     LEVELS, levelIndex, addXP, celebrate, hooks, touchDaily, checkDaily, streakNow,
     BADGES, checkBadges, cleanStreak, gameHist,

@@ -5,6 +5,15 @@ const path = require('path');
 const i18n = require('./tools/i18n.js');
 const src = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 
+// A két worker külön példányban fut. Az ellenfélnek csak a motorra van szüksége.
+const bundle = files => 'var window = self;\n' + files.map(src).join('\n');
+const workerSrc = bundle(['engine.js', 'worker.js']);
+const analystSrc = bundle(['engine.js', 'i18n.js', 'coach.js', 'traps.js', 'lessons.js', 'worker.js']);
+if (require.main !== module) {
+  module.exports = { workerSrc, analystSrc };
+  return;   // a workerteszt pontosan a beépített forrást kapja, fájlírás nélkül
+}
+
 // Nyelvi táblák: egy közös kulcslista (a magyar szövegek) + nyelvenként a hozzá igazított fordítások.
 const packs = i18n.packs();
 const langJs = `(function (SE) {
@@ -16,13 +25,11 @@ for (const [code, arr] of Object.entries(packs.langs)) {
   if (missing) console.log(`FIGYELEM: ${code} – ${missing} szöveg fordítása hiányzik vagy hibás (magyarul jelenik meg). Részletek: node tools/i18n.js`);
 }
 
-// A gép gondolkodása Web Workerben fut: a worker forrása = az engine.js + a worker.js (szövegként beépítve, Blob-URL-ből indul).
-const workerSrc = 'var window = self;\n' + src('engine.js') + '\n' + src('worker.js');
-const workerJs = 'SE.WORKER_SRC = ' + JSON.stringify(workerSrc) + ';';
+const workerJs = 'SE.WORKER_SRC = ' + JSON.stringify(workerSrc) + ';\nSE.ANALYST_SRC = ' + JSON.stringify(analystSrc) + ';';
 
 const parts = [
-  ['engine.js'], ['worker (Web Worker forrás)', workerJs], ['i18n.js'], ['speak.js'], ['kinder.js'], ['save.js'], ['nyelvi táblák (src/lang/*.json)', langJs],
-  ['coach.js'], ['kpk.js'], ['openings.js'], ['puzzles.js'], ['puzzles-backrank.js'], ['school.js'], ['traps.js'], ['ui.js'], ['app.js']
+  ['engine.js'], ['worker (Web Worker forrás)', workerJs], ['i18n.js'], ['speak.js'], ['kinder.js'], ['free.js'], ['save.js'], ['nyelvi táblák (src/lang/*.json)', langJs],
+  ['coach.js'], ['kpk.js'], ['openings.js'], ['puzzles.js'], ['puzzles-backrank.js'], ['school.js'], ['traps.js'], ['lessons.js'], ['ui.js'], ['app.js']
 ];
 const js = parts.map(([name, code]) => `/* ===== ${name} ===== */\n${code === undefined ? src(name) : code}`).join('\n');
 if (/<\/script/i.test(js)) throw new Error('A JS-ben nem lehet </script> szöveg.');
