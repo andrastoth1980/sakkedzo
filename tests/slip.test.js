@@ -49,3 +49,13 @@ for (let i = 0; i < 80 && !pos.status().over; i++) {
   pos.make(m);
 }
 console.log('OK   Figyelmetlen lépés, vezérvédelem, matt, kényszer, előléptetés és állásmegőrzés.');
+
+// Nyerő állásban a figyelmetlen gép se adjon szándékosan pattot (Helium észrevétele): itt Vb6 patt lenne.
+const won = new E.Position('k7/8/8/4K3/8/8/8/1Q6 w - - 0 1');
+for (let i = 0; i < 40; i++) {
+  const r = E.think(won, { slip: 1, queenGuard: true, rng: () => (i + 0.5) / 40 });
+  won.make(r.move);
+  assert.ok(won.legalMoves().length > 0, 'patt');
+  won.undo();
+}
+console.log('OK   Nyerő állásban nem választ pattot.');

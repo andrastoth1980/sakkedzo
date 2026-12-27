@@ -13,7 +13,7 @@ for (let s = 0; s <= 100; s += 0.25) {
   for (const rng of [lo, hi]) {
     const c = freeCfg(s, rng);
     assert.ok(c.depth >= 1 && c.depth <= 6 && c.noise >= 0);
-    assert.ok(c.slip >= 0 && c.slip <= 1 && !c.randomChance && c.queenGuard);
+    assert.ok(c.slip >= 0 && c.slip <= 1 && !c.randomChance && c.queenGuard === (c.depth < 3));
     assert.ok(c.timeMs > 0 && c.timeMs <= (s < 30 ? 200 : 900) && c.maxNodes > 0);
     assert.equal(typeof c.useQ, 'boolean');
     assert.deepEqual(JSON.parse(JSON.stringify(c)), c);
@@ -57,6 +57,7 @@ assert.deepEqual(play(base, 'loss', { finished: false }), base);
 const early = play(base, 'loss', { reason: 'resign', kidMoves: 3, finished: false });
 assert.equal(early.rating, base.rating);
 assert.equal(early.games, base.games);
+assert.equal(early.history.length, base.history.length);   // a rögtön abbahagyott játszma nem kerül az előzményekbe
 assert.equal(early.day.rewarded, 0);
 near(play(base, 'loss', { reason: 'resign' }).rating, 869.43);
 const quick = { kidMoves: 2, moves: ['f2f3', 'e7e5', 'g2g4', 'd8h4'], kid: 'w' };

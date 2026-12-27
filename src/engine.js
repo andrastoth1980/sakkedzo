@@ -656,7 +656,7 @@
   function simpleChoice(pos, legal, rng, guard, original) {
     const ranked = legal.map(move => {
       pos.make(move);
-      const score = pos.inCheck() && !pos.legalMoves().length ? MATE - 1 : -evaluate(pos);
+      const score = pos.legalMoves().length ? -evaluate(pos) : pos.inCheck() ? MATE - 1 : 0;   // a patt döntetlen, nem előny
       pos.undo();
       return { move, score };
     }).sort((a, b) => b.score - a.score);
@@ -680,7 +680,7 @@
     if (legal.length === 1) return { move: legal[0], score: 0 };
     if (opts.slip && rng() < opts.slip) return simpleChoice(pos, legal, rng, opts.queenGuard);
     const result = searchChoice(pos, opts, rng, opts.queenGuard ? legal.slice() : legal);
-    if (!opts.queenGuard || result.score > MATE / 2 || !givesAway(pos, result.move)) return result;
+    if (!opts.queenGuard || Math.abs(result.score) > MATE / 2 || !givesAway(pos, result.move)) return result;
     return simpleChoice(pos, legal, rng, true, result);
   }
 

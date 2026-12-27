@@ -114,6 +114,7 @@ assert.equal(at('rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2'
 assert.equal(at('6k1/8/8/8/8/r7/8/1R4K1 w - - 0 1', 'save', sq('b1')), false);
 assert.equal(at('6k1/8/8/8/8/8/r7/N5K1 w - - 0 1', 'save', sq('a1')), true);
 assert.equal(at('rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2', 'preventMate', sq('e1')), false);
+assert.equal(L.lessonPracticeTheme({ fen: 'rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2', type: 'preventMate', backRank: true, targetSq: sq('e1') }), null);
 assert.equal(at('3r2k1/5ppp/8/8/8/N7/5PPP/6K1 w - - 0 1', 'preventMate', sq('g1')), true);
 assert.equal(L.lessonPracticeTheme({ fen: '6k1/8/8/8/8/r7/8/1R4K1 w - - 0 1', type: 'save', targetSq: sq('b1') }), null);
 console.log('OK   A „megmentetted / kivédted” szöveg csak valódi, már fennálló veszélynél jár.');

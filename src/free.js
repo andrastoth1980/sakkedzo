@@ -20,13 +20,14 @@
     [85,  3, 1,     15, 0.01, 650,  65536],
     [100, 4, 1,      0, 0,    900, 131072]
   ];
+  /* A vezérvédelem csak a sekély keresést egészíti ki: 3 féllépéstől a gép maga látja a visszaütést, és a jó áldozatot ne írja felül. */
   function freeCfg(level, rng = Math.random) {
     const s = clamp(Number(level) || 0, 0, 100);
     const i = ANCHORS.findIndex(a => a[0] >= s);
     const hi = ANCHORS[i], lo = ANCHORS[Math.max(0, i - 1)];
     const row = s === hi[0] || rng() < (s - lo[0]) / (hi[0] - lo[0]) ? hi : lo;
     const [, depth, q, noise, slip, timeMs, maxNodes] = row;
-    return { depth, useQ: rng() < q, noise, slip, queenGuard: true, timeMs, maxNodes };
+    return { depth, useQ: rng() < q, noise, slip, queenGuard: depth < 3, timeMs, maxNodes };
   }
 
   const FREE_KINDER_MAX = 35;
@@ -109,7 +110,7 @@
       games: state.games + (resign ? 0 : 1),
       lossRun: resign || weight < 0.85 ? state.lossRun : score === 0 ? state.lossRun + 1 : 0,
       nextColor: kinder || kid === 'b' ? 'w' : 'b', day,
-      history: state.history.concat(entry).slice(-FREE_HISTORY_MAX)
+      history: resign && kidMoves < 6 ? state.history : state.history.concat(entry).slice(-FREE_HISTORY_MAX)   // a rögtön abbahagyott játszma ne szorítsa ki a valódiakat
     };
   }
 

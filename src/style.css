@@ -185,7 +185,11 @@ main#view {
 .freeend .row, .lessonempty .row { justify-content: center; margin-top: 12px; }
 .movelist summary { cursor: pointer; font-weight: 800; color: var(--muted); padding: 10px 0; }
 .game.free .ctl[hidden], .freeend[hidden] { display: none; }
-@media (max-width: 860px) and (orientation: portrait) { .game.gm.free .side > .opp { order: -4; } .game.gm.free .side > .freeend { order: -3; } }
+@media (max-width: 1000px) { .game.gm.free .side > .opp { order: -4; } .game.gm.free .side > .freeend { order: -3; } }
+.freeend:focus { outline: none; }
+@media (max-width: 400px) { .opp { flex-wrap: wrap; } .opp .phasebadge { white-space: normal; } }
+.bigemoji.searching { animation: bob 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .bigemoji.searching { animation: none; } }
 
 /* ---------- tábla ---------- */
 .game { display: grid; grid-template-columns: minmax(0, auto) minmax(280px, 1fr); gap: 22px; align-items: start; }

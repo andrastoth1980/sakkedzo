@@ -201,7 +201,8 @@
     tiles.push({ big: !!s.freeGame, ico: '🎮', t: T('Csak játszom'), d: s.freeGame ? T('Folytasd a játszmádat!') : T('Senki nem szól közbe. Indulhat a játszma!'), fn: () => go(startFree) });
     tiles.push({ big: !s.currentGame, ico: '📅', t: T('Napi edzés'), d: tr.step >= 3 ? T('Mára kész! Holnap új jön. ✅') : T('Lépés {a}/3: {what}', { a: tr.step + 1, what: trSteps[tr.step] }), fn: () => runTraining() });
     tiles.push({ ico: '♟️', t: T('Játék a gép ellen'), d: T('Válassz ellenfelet, és játssz!'), fn: () => go(gameSetup) });
-    tiles.push({ ico: '🔍', t: T('Saját játékom fejlesztése'), d: T('Egy pillanat a játszmádból: mi lett volna jobb?'), fn: () => go(ownGames) });
+    const lesson = nextLesson();
+    tiles.push({ big: !!lesson, ico: '🔍', t: T('Saját játékom fejlesztése'), d: lesson ? T('Új feladat vár a saját játszmádból! ⭐') : T('Egy pillanat a játszmádból: mi lett volna jobb?'), fn: () => go(ownGames) });
     const ns = nextSchoolStep();
     tiles.push({ big: !!ns && !s.currentGame, ico: '🏫', t: T('Megnyitás-iskola'), d: ns ? T('Következik: {name}', { name: T(ns.name) }) : T('Kész! ✅ Ismételhetsz bármikor.'), fn: () => go(schoolView) });
     tiles.push({ ico: '🦊', t: T('Ravasz trükkök'), d: T('Kezdő csapdák: megnézed, gyakorlod, aztán játszmában is kipróbálod!'), fn: () => { trapFromHome = true; go(trapList); } });
@@ -1724,7 +1725,7 @@
       };
       box.appendChild(b);
     });
-    const res = h.result === 'win' ? T('Nyertél! 🎉') : h.result === 'draw' ? T('Döntetlen 🤝') : T('Ezt most az ellenfél nyerte.');
+    const res = isFree(h) && h.reason === 'resign' ? T('Befejeztük a játszmát.') : h.result === 'win' ? T('Nyertél! 🎉') : h.result === 'draw' ? T('Döntetlen 🤝') : T('Ezt most az ellenfél nyerte.');
     const bl = h.records.filter(r => r.kind === 'blunder').length;
     setBubble(`${res} ${moments.length ? T('Kattints a jobb oldali pontokra, és nézzük meg, mi történt!') : ''}${bl ? ' ' + T('Ebben a játszmában {n} lógó bábu volt – nézzük meg együtt, hol kellett volna vigyázni!', { n: bl }) : ''}`, '');
     $('#f0').onclick = () => show(0);
@@ -1829,7 +1830,7 @@
         <div><div class="boardhost" id="bh"></div></div>
         <div class="side">
           <div class="card opp"><span class="av">🤖</span><div><div class="nm">${T('Játszótárs')}</div><div class="thinking" id="think" aria-live="polite"></div></div></div>
-          <div class="card freeend" id="freeend" aria-live="polite" hidden></div>
+          <div class="card freeend" id="freeend" aria-live="polite" tabindex="-1" hidden></div>
           <div class="row ctl">
             <button class="btn small secondary" id="leave"${kt(T('⏸️ Szünet'))}>${kl(T('⏸️ Szünet'))}</button>
             <button class="btn small secondary" id="resign"${kt(T('🏳️ Feladom'))}>${kl(T('🏳️ Feladom'))}</button>
@@ -1891,15 +1892,15 @@
       ['♟️', T('Most a Játszótárs nyert.'), T('Köszönöm a játékot!')];
     const why = resigned ? '' : T(REASONS[status.reason] || '');
     const box = $('#freeend');
+    box.hidden = false;
     box.innerHTML = `<div class="bigemoji">${ico}</div><h2>${title}</h2><p>${line}</p>${why ? `<p class="small muted">${esc(why)}</p>` : ''}
       <div class="row"><button class="btn good" id="again"${kt(T('Még egy játszma'))}>${kinder() ? '▶️' : T('Még egy játszma')}</button><button class="btn secondary" id="fhome"${kt(T('Főoldal'))}>${kinder() ? '🏠' : T('Főoldal')}</button></div>`;
-    box.hidden = false;
     $('.game.free .ctl').hidden = true;
     $('#again').onclick = () => go(startFree);
     $('#fhome').onclick = () => go(home);
     if (kinder()) speakText(title + ' ' + line + ' ' + why, false);   // olvasni nem tudó gyereknek
     renderHeader();
-    $('#again').focus({ preventScroll: true });
+    box.focus({ preventScroll: true });   // nem a gombra: egy véletlen dupla Enter ne indítson új játszmát
     if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
   }
 
@@ -1980,7 +1981,7 @@
         if (busy || !allowed()) return;
         busy = true;
         const my = ++run, s = st();
-        const end = () => { if (my !== run) return; busy = false; drop(); if (st() !== s) kick(); if (API.onIdle) API.onIdle(); };
+        const end = () => { if (my !== run) return; busy = false; drop(); if (st() !== s) { skip.clear(); kick(); } if (API.onIdle) API.onIdle(); };
         work(my).then(end, end);
       }, 700);
     }
@@ -2006,7 +2007,7 @@
     const [ico, title, text] = full ? ['⭐', T('Mára kész vagy! ✅'), T('Holnap megint megnézhetünk egy lépést.')] :
       !Analyst.hasGames() ? ['🔍', T('Itt lesznek a saját játszmáid.'), T('Játssz egyet, és keresek benne egy érdekes pillanatot!')] :
       search ? ['🦉', T('Keresek egy érdekes pillanatot a játszmádból.'), ''] : ['🌟', T('Most nincs új feladatod.'), T('Játssz egyet, és keresek benne egy érdekes pillanatot!')];
-    c.innerHTML = `<h1>${T('🔍 Saját játékom fejlesztése')}</h1><div class="card lessonempty" aria-live="polite"><div class="bigemoji">${ico}</div><h2>${title}</h2>${text ? `<p>${text}</p>` : ''}
+    c.innerHTML = `<h1>${T('🔍 Saját játékom fejlesztése')}</h1><div class="card lessonempty" aria-live="polite"><div class="bigemoji${search ? ' searching' : ''}">${ico}</div><h2>${title}</h2>${text ? `<p>${text}</p>` : ''}
       <div class="row"><button class="btn good" id="lplay">🎮 ${T('Csak játszom')}</button><button class="btn secondary" id="lhome">${T('Főoldal')}</button></div></div>`;
     view().appendChild(c);
     $('#lplay').onclick = () => go(startFree);
@@ -2050,7 +2051,7 @@
         b.onclick = fn;
         row.appendChild(b);
       }
-      row.firstChild.focus({ preventScroll: true });
+      if (!list[0][1].includes('secondary')) row.firstChild.focus({ preventScroll: true });   // a „Mutasd!” ne süljön el véletlen Enterre
     };
     const clean = () => { board.clearMarks(); board.setPos(pos, null); };
 
@@ -2112,7 +2113,7 @@
         if (tried && !l.rewarded && day.rewarded < day.done) { l.rewarded = true; day.rewarded++; xp = 10; }
       }
       save();
-      if (xp) addXP(xp, T('Megpróbáltad!'));
+      if (xp) addXP(xp, solved ? T('Megoldottad!') : T('Megpróbáltad!'));
       Analyst.kick();
       const theme = SE.lessonPracticeTheme(l);
       buttons([

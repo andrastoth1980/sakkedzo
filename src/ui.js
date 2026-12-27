@@ -212,8 +212,17 @@
     host.insertBefore(box, host.firstChild);
     setTimeout(() => box.remove(), 4200);
   }
+  const later = [];
+  function flushToasts() {
+    if (hooks.deferCelebrations?.()) { setTimeout(flushToasts, 700); return; }
+    later.splice(0).forEach(t => { if (t.gen === gen && S.state.settings.mode !== 'kinder') toast(t.text, t.kind); });   // törölt mentés üzenete ne jelenjen meg
+  }
   function toast(text, kind) {
-    if (kind === 'xp' && hooks.deferCelebrations?.()) { setTimeout(() => toast(text, kind), 700); return; }   // szabad játékban és versenyen az XP-felirat a végéig vár
+    if ((kind === 'xp' || kind === 'joker') && hooks.deferCelebrations?.()) {   // szabad játékban és versenyen az XP-felirat a végéig vár
+      later.push({ text, kind, gen });
+      if (later.length === 1) setTimeout(flushToasts, 700);
+      return;
+    }
     let box = $('#toasts');
     if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
     const t = document.createElement('div');
@@ -304,7 +313,7 @@
     if (st.last !== t) {
       const gap = st.last ? daysBetween(st.last, t) : 99;
       if (gap === 1) st.count++;
-      else if (gap === 2 && st.jokerWeek !== isoWeek(t)) { st.count++; st.jokerWeek = isoWeek(t); toast(T('🃏 Joker: egy kihagyott nap nem számít!')); }
+      else if (gap === 2 && st.jokerWeek !== isoWeek(t)) { st.count++; st.jokerWeek = isoWeek(t); toast(T('🃏 Joker: egy kihagyott nap nem számít!'), 'joker'); }
       else st.count = 1;
       st.last = t;
     }

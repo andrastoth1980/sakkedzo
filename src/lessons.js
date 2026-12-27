@@ -320,7 +320,7 @@
     return l.type !== 'save' || C.threatsAgainst(p, p.turn).some(d => d.sq === l.targetSq);
   }
   function lessonPracticeTheme(l) {
-    if (l.type === 'save' && !lessonThreatened(l)) return null;
+    if (!lessonThreatened(l)) return null;   // a feladványok már fennálló veszélyről szólnak
     return { save: 'mentsd', capture: 'ingyen', mate1: l.backRank ? 'alapsor' : 'matt1',
       preventMate: l.backRank ? 'ablak' : null }[l.type] || null;
   }
